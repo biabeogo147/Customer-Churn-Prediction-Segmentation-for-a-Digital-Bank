@@ -1,6 +1,6 @@
 # Capstone Report
 
-The English report follows the eight modules in the Capstone assignment. Chapters 1–5 cover the business problem, the seed 42 data and EDA, cleaning, feature engineering, and model development. Appendix A records the fold-level results, test uncertainty, holdout groups, cluster profiles and retention scenarios. The team backlog tracks Chapters 6–8. [Capstone assignment](../../Customer%20Churn%20Prediction%20%26%20Segmentation%20for%20a%20Digital%20Bank.pdf) · [Team backlog](../project-management/BACKLOG.md)
+The English report follows the eight modules in the Capstone assignment. Chapters 1–7 cover the business problem, the seed 42 data and EDA, cleaning, feature engineering, modeling, the local demo and the simulated Q2 monitoring exercise. Appendix A records the fold-level results, test uncertainty, holdout groups, cluster profiles and retention scenarios. The team backlog tracks the final presentation and submission. [Capstone assignment](../../Customer%20Churn%20Prediction%20%26%20Segmentation%20for%20a%20Digital%20Bank.pdf) · [Team backlog](../project-management/BACKLOG.md)
 
 ## Build the PDF
 
@@ -34,3 +34,7 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build main.tex
 ```
 
 The appendix and Chapters 4–5 read the generated tables from `assets/audit` and the audit figures from the Module 5 output folders. [Source tables and figures](../../04_model_development/output/audit/README.md)
+
+## Regenerate Module 6–7 evidence
+
+Run the local Compose demo and the monitoring job from the project root. The job writes the simulation tables and the figure used in Chapter 7. The screenshot images show the reference demo running locally. [Demo](../../05_model_deployment/README.md) · [Monitoring outputs](../../06_model_monitoring/README.md)

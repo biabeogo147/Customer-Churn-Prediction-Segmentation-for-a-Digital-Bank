@@ -1,0 +1,76 @@
+scenario,from_cluster,to_cluster,from_persona,to_persona,customers,row_share
+normal,0,0,Payroll interruption,Payroll interruption,0,0.0
+normal,0,1,Payroll interruption,Established active customers,12,0.46153846153846156
+normal,0,2,Payroll interruption,Regular account use,0,0.0
+normal,0,3,Payroll interruption,Low recent engagement,13,0.5
+normal,0,4,Payroll interruption,Support backlog,1,0.038461538461538464
+normal,1,0,Established active customers,Payroll interruption,0,0.0
+normal,1,1,Established active customers,Established active customers,496,0.8065040650406504
+normal,1,2,Established active customers,Regular account use,3,0.004878048780487805
+normal,1,3,Established active customers,Low recent engagement,99,0.16097560975609757
+normal,1,4,Established active customers,Support backlog,17,0.027642276422764227
+normal,2,0,Regular account use,Payroll interruption,0,0.0
+normal,2,1,Regular account use,Established active customers,0,0.0
+normal,2,2,Regular account use,Regular account use,146,0.948051948051948
+normal,2,3,Regular account use,Low recent engagement,7,0.045454545454545456
+normal,2,4,Regular account use,Support backlog,1,0.006493506493506494
+normal,3,0,Low recent engagement,Payroll interruption,2,0.006309148264984227
+normal,3,1,Low recent engagement,Established active customers,70,0.22082018927444794
+normal,3,2,Low recent engagement,Regular account use,4,0.012618296529968454
+normal,3,3,Low recent engagement,Low recent engagement,234,0.7381703470031545
+normal,3,4,Low recent engagement,Support backlog,7,0.022082018927444796
+normal,4,0,Support backlog,Payroll interruption,0,0.0
+normal,4,1,Support backlog,Established active customers,12,0.48
+normal,4,2,Support backlog,Regular account use,4,0.16
+normal,4,3,Support backlog,Low recent engagement,9,0.36
+normal,4,4,Support backlog,Support backlog,0,0.0
+telemetry,0,0,Payroll interruption,Payroll interruption,0,0.0
+telemetry,0,1,Payroll interruption,Established active customers,12,0.46153846153846156
+telemetry,0,2,Payroll interruption,Regular account use,0,0.0
+telemetry,0,3,Payroll interruption,Low recent engagement,13,0.5
+telemetry,0,4,Payroll interruption,Support backlog,1,0.038461538461538464
+telemetry,1,0,Established active customers,Payroll interruption,0,0.0
+telemetry,1,1,Established active customers,Established active customers,496,0.8065040650406504
+telemetry,1,2,Established active customers,Regular account use,3,0.004878048780487805
+telemetry,1,3,Established active customers,Low recent engagement,99,0.16097560975609757
+telemetry,1,4,Established active customers,Support backlog,17,0.027642276422764227
+telemetry,2,0,Regular account use,Payroll interruption,0,0.0
+telemetry,2,1,Regular account use,Established active customers,0,0.0
+telemetry,2,2,Regular account use,Regular account use,146,0.948051948051948
+telemetry,2,3,Regular account use,Low recent engagement,7,0.045454545454545456
+telemetry,2,4,Regular account use,Support backlog,1,0.006493506493506494
+telemetry,3,0,Low recent engagement,Payroll interruption,2,0.006309148264984227
+telemetry,3,1,Low recent engagement,Established active customers,70,0.22082018927444794
+telemetry,3,2,Low recent engagement,Regular account use,4,0.012618296529968454
+telemetry,3,3,Low recent engagement,Low recent engagement,234,0.7381703470031545
+telemetry,3,4,Low recent engagement,Support backlog,7,0.022082018927444796
+telemetry,4,0,Support backlog,Payroll interruption,0,0.0
+telemetry,4,1,Support backlog,Established active customers,12,0.48
+telemetry,4,2,Support backlog,Regular account use,4,0.16
+telemetry,4,3,Support backlog,Low recent engagement,9,0.36
+telemetry,4,4,Support backlog,Support backlog,0,0.0
+financial,0,0,Payroll interruption,Payroll interruption,0,0.0
+financial,0,1,Payroll interruption,Established active customers,12,0.46153846153846156
+financial,0,2,Payroll interruption,Regular account use,0,0.0
+financial,0,3,Payroll interruption,Low recent engagement,13,0.5
+financial,0,4,Payroll interruption,Support backlog,1,0.038461538461538464
+financial,1,0,Established active customers,Payroll interruption,50,0.08169934640522876
+financial,1,1,Established active customers,Established active customers,447,0.7303921568627451
+financial,1,2,Established active customers,Regular account use,3,0.004901960784313725
+financial,1,3,Established active customers,Low recent engagement,95,0.15522875816993464
+financial,1,4,Established active customers,Support backlog,17,0.027777777777777776
+financial,2,0,Regular account use,Payroll interruption,0,0.0
+financial,2,1,Regular account use,Established active customers,0,0.0
+financial,2,2,Regular account use,Regular account use,146,0.948051948051948
+financial,2,3,Regular account use,Low recent engagement,7,0.045454545454545456
+financial,2,4,Regular account use,Support backlog,1,0.006493506493506494
+financial,3,0,Low recent engagement,Payroll interruption,20,0.06309148264984227
+financial,3,1,Low recent engagement,Established active customers,62,0.19558359621451105
+financial,3,2,Low recent engagement,Regular account use,4,0.012618296529968454
+financial,3,3,Low recent engagement,Low recent engagement,224,0.7066246056782335
+financial,3,4,Low recent engagement,Support backlog,7,0.022082018927444796
+financial,4,0,Support backlog,Payroll interruption,1,0.041666666666666664
+financial,4,1,Support backlog,Established active customers,10,0.4166666666666667
+financial,4,2,Support backlog,Regular account use,4,0.16666666666666666
+financial,4,3,Support backlog,Low recent engagement,9,0.375
+financial,4,4,Support backlog,Support backlog,0,0.0

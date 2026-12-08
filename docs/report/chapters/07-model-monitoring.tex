@@ -1,4 +1,51 @@
 \chapter{Model Monitoring}
-\section{Data Drift}
+\section{Time, Eligibility and Simulation Design}
+The monitoring exercise advances the reference data from December 2024 to June 2025. The December scores in Module 5 are a retrospective evaluation on January--March 2025 synthetic outcomes. We use the March snapshot to produce the second-quarter scores after the first-quarter event period has closed. This gives 1,307 eligible test customers after excluding the 193 with a Q1 churn event. The June snapshot describes changes and supports a new scoring comparison. It supplies no input to the March scores.
+
+The continuation carries forward the December ending balance and ticket backlog. It infers recurring payroll from recent receipts and estimates its amount from the smallest observed 2024 inflow in a receipt month because the source combines payroll and other credits. Records stop after a customer's first simulated event month. The pipeline reconciles account balances to the cent, transaction channels, app attempts and ticket backlogs. The feature builder uses October--December as the March baseline and January--March as recent behavior. The incident failure and recovery variables retain their original historical meaning. The customer features and classifiers use the same column contract as the December reference.
+
+Each scenario starts with the same March history. The reference seed is 202504. Normal operation continues customer behavior with seeded variation. The telemetry branch masks login counts in April and May for the same randomly selected share of eligible customers (nominally 20\%). All transaction records and true events match the normal branch. The financial branch stops payroll from April for a selected 15\% of eligible recurring recipients and uses the existing cash-flow mechanism to change subsequent ordinary inflows. Its outcomes use the same monthly hazard coefficients as the Q1 simulation with lagged true inflow decline, transaction decline and ticket backlog. Sharing RNG streams across branches makes the comparison easier to attribute to the changed mechanisms within the simulation.
+
+\section{Data Drift and Segment Migration}
+The monitoring table displays the December training reference and the current quarter. For alerts, we estimate the expected normal Q2 value for each measure as the median across 20 additional normal runs. We use the 95th percentile of absolute deviations from that median as the warning threshold. The distinction matters for payroll because a new interruption can bring the June rate closer to the December training value while still representing a substantial departure from normal Q2 behavior.
+
+In the telemetry branch, 21.2\% of April login records are missing on the original Q2 test cohort while successful app transactions average 5.14 per customer in both normal and telemetry operation. The Q2 outcomes and March-based predictions also match. At the June measurement, 246 of 1,137 matched survivors have a changed score when comparing the damaged login view to its normal counterpart. The mean absolute probability change across those 1,137 customers is 0.54 percentage points. The immediate action is to check logging coverage before using the change as evidence of disengagement.
+
+The financial branch raises the observed payroll-interruption rate among eligible June survivors from 0.4\% to 13.9\%. The median inflow change falls from \(-2.9\%\) to \(-3.9\%\). To profile migration, the saved K-means pipeline assigns segments at both dates. The transition matrix includes customers eligible at both cutoffs and displays counts and shares by starting segment. In the financial branch, 71 survivors join the payroll-interruption segment from other segments, compared with two in the normal branch. The temporal change complements the earlier simulation-seed sensitivity comparison in Chapter~5.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../../06_model_monitoring/output/q2_monitoring.png}
+  \caption{Observed login coverage, receipts and frozen-cluster transitions in the simulated Q2 monitoring exercise.}
+  \label{fig:module-seven-signals}
+\end{figure}
+
+\clearpage
 \section{Performance Tracking}
-\section{Retraining Triggers}
+The April--June results below use scores frozen at 31 March. AP baseline is the observed prevalence in the same cohort. Recall at 10\% uses 131 contacts in Q2, rounded up from 10\% of 1,307, while the value analysis retains the separate 150-contact budget from Module 5. The March probabilities and account balances give the same expected campaign value in all branches by design. In the telemetry comparison, the outcome labels also remain equal. Differences in the financial branch describe outcomes under a different simulated financial process. Q1 and Q2 start with different eligibility cohorts, which matters when comparing raw AP or expected value.
+
+\begin{table}[htbp]
+  \centering\small
+  \begin{tabular}{@{}lrrrrrr@{}}
+  \toprule
+  Period and scenario & Customers & Events & AP & Baseline & Recall@10\% & Net (EUR) \\
+  \midrule
+  Q1 benchmark & 1,500 & 193 & 0.177 & 0.129 & 17.1\% & 1,139.84 \\
+  Q2 normal & 1,307 & 170 & 0.172 & 0.130 & 16.5\% & 983.40 \\
+  Q2 telemetry & 1,307 & 170 & 0.172 & 0.130 & 16.5\% & 983.40 \\
+  Q2 financial & 1,307 & 174 & 0.176 & 0.133 & 16.7\% & 983.40 \\
+  \bottomrule
+  \end{tabular}
+  \caption{Retrospective Q1 and simulated forward Q2 holdout results. Economic values use the common campaign assumptions.}
+\end{table}
+
+\section{Review Triggers}
+An invalid ledger, duplicate key or inconsistent support count fails reconciliation and blocks publication of the new evidence. A warning on login coverage prompts a check of app instrumentation and an assessment of whether scoring inputs are usable. A financial warning prompts review of payroll and funding behavior by segment. The normal seed itself triggered one ticket-backlog warning, illustrating ordinary variability in a monitoring rule. With usable input and sufficient outcome counts, we flag the model for manual review if AP falls to or below the prevalence baseline and recall at 10\% simultaneously falls to or below 10\%. None of the three scenarios meets that performance review condition. The thresholds describe this generator's variability and can be recalibrated when observations from future real quarters become available.
+
+\IfFileExists{assets/module67/monitoring.png}{%
+  \begin{figure}[!htbp]
+    \centering
+    \includegraphics[height=155pt,keepaspectratio,trim=0 84bp 0 0,clip]{assets/module67/monitoring.png}
+    \caption{Local Monitoring page in the missing-login scenario.}
+  \end{figure}%
+}{}

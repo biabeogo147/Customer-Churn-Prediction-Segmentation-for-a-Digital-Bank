@@ -1,0 +1,7 @@
+scenario,level,metric,message,action
+normal,warning,open_ticket_rate,Tỷ lệ khách còn ticket mở vượt ngưỡng biến động bình thường.,"Kiểm tra nhóm khách, mẫu số và dữ liệu nguồn của chỉ số này."
+telemetry,warning,login_missing_rate,Tỷ lệ thiếu log đăng nhập vượt ngưỡng biến động bình thường.,Đối chiếu với giao dịch app và kiểm tra hệ thống ghi nhận trước khi liên hệ khách.
+telemetry,warning,open_ticket_rate,Tỷ lệ khách còn ticket mở vượt ngưỡng biến động bình thường.,"Kiểm tra nhóm khách, mẫu số và dữ liệu nguồn của chỉ số này."
+financial,warning,salary_loss_rate,Tỷ lệ gián đoạn nhận lương vượt ngưỡng biến động bình thường.,Rà soát nhóm gián đoạn nhận lương và ưu tiên xác minh thay đổi dòng tiền.
+financial,warning,inflow_change,Trung vị thay đổi dòng tiền vào vượt ngưỡng biến động bình thường.,Rà soát nhóm gián đoạn nhận lương và ưu tiên xác minh thay đổi dòng tiền.
+financial,warning,open_ticket_rate,Tỷ lệ khách còn ticket mở vượt ngưỡng biến động bình thường.,"Kiểm tra nhóm khách, mẫu số và dữ liệu nguồn của chỉ số này."

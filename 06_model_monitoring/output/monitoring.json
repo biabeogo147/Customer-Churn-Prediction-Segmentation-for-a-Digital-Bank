@@ -1,0 +1,1160 @@
+{
+  "normal": {
+    "scenario": "normal",
+    "reference_as_of": "2024-12-31",
+    "score_as_of": "2025-03-31",
+    "review_as_of": "2025-06-30",
+    "quality_status": "normal",
+    "alerts": [
+      {
+        "level": "warning",
+        "metric": "open_ticket_rate",
+        "message": "Tỷ lệ khách còn ticket mở vượt ngưỡng biến động bình thường.",
+        "action": "Kiểm tra nhóm khách, mẫu số và dữ liệu nguồn của chỉ số này."
+      }
+    ],
+    "metrics": [
+      {
+        "period": "2025Q1",
+        "customers": 1500,
+        "positives": 193,
+        "ap": 0.17703720369430687,
+        "ap_baseline": 0.12866666666666668,
+        "recall_at_10": 0.17098445595854922,
+        "expected_net_eur": 1139.8372732130765,
+        "selected_contacts": 150
+      },
+      {
+        "period": "2025Q2",
+        "customers": 1307,
+        "positives": 170,
+        "ap": 0.17164397246843854,
+        "ap_baseline": 0.13006885998469778,
+        "recall_at_10": 0.16470588235294117,
+        "expected_net_eur": 983.3997155313464,
+        "selected_contacts": 150
+      }
+    ],
+    "trends": [
+      {
+        "month": "2025-01",
+        "customers": 1307,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 5.960979342004591,
+        "median_inflow_eur": 606.55,
+        "salary_receipt_rate": 0.4452945677123183
+      },
+      {
+        "month": "2025-02",
+        "customers": 1307,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 5.627390971690895,
+        "median_inflow_eur": 582.32,
+        "salary_receipt_rate": 0.44223412394797246
+      },
+      {
+        "month": "2025-03",
+        "customers": 1307,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 5.442234123947973,
+        "median_inflow_eur": 627.75,
+        "salary_receipt_rate": 0.44376434583014535
+      },
+      {
+        "month": "2025-04",
+        "customers": 1307,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 5.14460596786534,
+        "median_inflow_eur": 514.24,
+        "salary_receipt_rate": 0.43993879112471307
+      },
+      {
+        "month": "2025-05",
+        "customers": 1260,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 4.944444444444445,
+        "median_inflow_eur": 496.25,
+        "salary_receipt_rate": 0.4388888888888889
+      },
+      {
+        "month": "2025-06",
+        "customers": 1193,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 4.7275775356244765,
+        "median_inflow_eur": 569.85,
+        "salary_receipt_rate": 0.4459346186085499
+      }
+    ],
+    "drift": [
+      {
+        "metric": "login_missing_rate",
+        "label": "Tỷ lệ thiếu log đăng nhập",
+        "reference": 0.0,
+        "current": 0.0,
+        "change": 0.0,
+        "normal_expected": 0.0,
+        "deviation_from_normal": 0.0,
+        "warning_threshold": 0.0,
+        "status": "normal",
+        "unit": "fraction"
+      },
+      {
+        "metric": "salary_loss_rate",
+        "label": "Tỷ lệ gián đoạn nhận lương",
+        "reference": 0.12023939064200218,
+        "current": 0.003883495145631068,
+        "change": -0.11635589549637111,
+        "normal_expected": 0.003865026551051959,
+        "deviation_from_normal": 1.846859457910882e-05,
+        "warning_threshold": 0.004140149604831455,
+        "status": "normal",
+        "unit": "fraction"
+      },
+      {
+        "metric": "inflow_change",
+        "label": "Trung vị thay đổi dòng tiền vào",
+        "reference": 0.0101238335583073,
+        "current": -0.028758211675470435,
+        "change": -0.03888204523377774,
+        "normal_expected": -0.028799798184041325,
+        "deviation_from_normal": 4.158650857088997e-05,
+        "warning_threshold": 0.005909713513716754,
+        "status": "normal",
+        "unit": "fraction"
+      },
+      {
+        "metric": "transaction_change",
+        "label": "Trung vị thay đổi giao dịch",
+        "reference": 0.1304347826086955,
+        "current": -0.125,
+        "change": -0.2554347826086955,
+        "normal_expected": -0.1428571428571429,
+        "deviation_from_normal": 0.017857142857142905,
+        "warning_threshold": 0.023809523809523725,
+        "status": "normal",
+        "unit": "fraction"
+      },
+      {
+        "metric": "transaction_trend",
+        "label": "Trung vị xu hướng giao dịch 6 tháng",
+        "reference": 0.2857142857142857,
+        "current": -0.34285714285714286,
+        "change": -0.6285714285714286,
+        "normal_expected": -0.4,
+        "deviation_from_normal": 0.05714285714285716,
+        "warning_threshold": 0.08571428571428569,
+        "status": "normal",
+        "unit": "txn_per_month"
+      },
+      {
+        "metric": "app_failure_rate",
+        "label": "Tỷ lệ lỗi app trên lượt thử",
+        "reference": 0.030568138318234017,
+        "current": 0.028440950343950517,
+        "change": -0.0021271879742835002,
+        "normal_expected": 0.029647456935034837,
+        "deviation_from_normal": -0.00120650659108432,
+        "warning_threshold": 0.0014610427749955177,
+        "status": "normal",
+        "unit": "fraction"
+      },
+      {
+        "metric": "open_ticket_rate",
+        "label": "Tỷ lệ khách còn ticket mở",
+        "reference": 0.03685714285714286,
+        "current": 0.022867194371152155,
+        "change": -0.013989948485990705,
+        "normal_expected": 0.0317373717994836,
+        "deviation_from_normal": -0.008870177428331443,
+        "warning_threshold": 0.008653143523614997,
+        "status": "warning",
+        "unit": "fraction"
+      }
+    ],
+    "transitions": [
+      {
+        "from_cluster": 0,
+        "to_cluster": 0,
+        "from_persona": "Payroll interruption",
+        "to_persona": "Payroll interruption",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 0,
+        "to_cluster": 1,
+        "from_persona": "Payroll interruption",
+        "to_persona": "Established active customers",
+        "customers": 12,
+        "row_share": 0.46153846153846156
+      },
+      {
+        "from_cluster": 0,
+        "to_cluster": 2,
+        "from_persona": "Payroll interruption",
+        "to_persona": "Regular account use",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 0,
+        "to_cluster": 3,
+        "from_persona": "Payroll interruption",
+        "to_persona": "Low recent engagement",
+        "customers": 13,
+        "row_share": 0.5
+      },
+      {
+        "from_cluster": 0,
+        "to_cluster": 4,
+        "from_persona": "Payroll interruption",
+        "to_persona": "Support backlog",
+        "customers": 1,
+        "row_share": 0.038461538461538464
+      },
+      {
+        "from_cluster": 1,
+        "to_cluster": 0,
+        "from_persona": "Established active customers",
+        "to_persona": "Payroll interruption",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 1,
+        "to_cluster": 1,
+        "from_persona": "Established active customers",
+        "to_persona": "Established active customers",
+        "customers": 496,
+        "row_share": 0.8065040650406504
+      },
+      {
+        "from_cluster": 1,
+        "to_cluster": 2,
+        "from_persona": "Established active customers",
+        "to_persona": "Regular account use",
+        "customers": 3,
+        "row_share": 0.004878048780487805
+      },
+      {
+        "from_cluster": 1,
+        "to_cluster": 3,
+        "from_persona": "Established active customers",
+        "to_persona": "Low recent engagement",
+        "customers": 99,
+        "row_share": 0.16097560975609757
+      },
+      {
+        "from_cluster": 1,
+        "to_cluster": 4,
+        "from_persona": "Established active customers",
+        "to_persona": "Support backlog",
+        "customers": 17,
+        "row_share": 0.027642276422764227
+      },
+      {
+        "from_cluster": 2,
+        "to_cluster": 0,
+        "from_persona": "Regular account use",
+        "to_persona": "Payroll interruption",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 2,
+        "to_cluster": 1,
+        "from_persona": "Regular account use",
+        "to_persona": "Established active customers",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 2,
+        "to_cluster": 2,
+        "from_persona": "Regular account use",
+        "to_persona": "Regular account use",
+        "customers": 146,
+        "row_share": 0.948051948051948
+      },
+      {
+        "from_cluster": 2,
+        "to_cluster": 3,
+        "from_persona": "Regular account use",
+        "to_persona": "Low recent engagement",
+        "customers": 7,
+        "row_share": 0.045454545454545456
+      },
+      {
+        "from_cluster": 2,
+        "to_cluster": 4,
+        "from_persona": "Regular account use",
+        "to_persona": "Support backlog",
+        "customers": 1,
+        "row_share": 0.006493506493506494
+      },
+      {
+        "from_cluster": 3,
+        "to_cluster": 0,
+        "from_persona": "Low recent engagement",
+        "to_persona": "Payroll interruption",
+        "customers": 2,
+        "row_share": 0.006309148264984227
+      },
+      {
+        "from_cluster": 3,
+        "to_cluster": 1,
+        "from_persona": "Low recent engagement",
+        "to_persona": "Established active customers",
+        "customers": 70,
+        "row_share": 0.22082018927444794
+      },
+      {
+        "from_cluster": 3,
+        "to_cluster": 2,
+        "from_persona": "Low recent engagement",
+        "to_persona": "Regular account use",
+        "customers": 4,
+        "row_share": 0.012618296529968454
+      },
+      {
+        "from_cluster": 3,
+        "to_cluster": 3,
+        "from_persona": "Low recent engagement",
+        "to_persona": "Low recent engagement",
+        "customers": 234,
+        "row_share": 0.7381703470031545
+      },
+      {
+        "from_cluster": 3,
+        "to_cluster": 4,
+        "from_persona": "Low recent engagement",
+        "to_persona": "Support backlog",
+        "customers": 7,
+        "row_share": 0.022082018927444796
+      },
+      {
+        "from_cluster": 4,
+        "to_cluster": 0,
+        "from_persona": "Support backlog",
+        "to_persona": "Payroll interruption",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 4,
+        "to_cluster": 1,
+        "from_persona": "Support backlog",
+        "to_persona": "Established active customers",
+        "customers": 12,
+        "row_share": 0.48
+      },
+      {
+        "from_cluster": 4,
+        "to_cluster": 2,
+        "from_persona": "Support backlog",
+        "to_persona": "Regular account use",
+        "customers": 4,
+        "row_share": 0.16
+      },
+      {
+        "from_cluster": 4,
+        "to_cluster": 3,
+        "from_persona": "Support backlog",
+        "to_persona": "Low recent engagement",
+        "customers": 9,
+        "row_share": 0.36
+      },
+      {
+        "from_cluster": 4,
+        "to_cluster": 4,
+        "from_persona": "Support backlog",
+        "to_persona": "Support backlog",
+        "customers": 0,
+        "row_share": 0.0
+      }
+    ],
+    "transition_customers": 1137,
+    "q2_outcomes_available": true,
+    "affected_customers": 0
+  },
+  "telemetry": {
+    "scenario": "telemetry",
+    "reference_as_of": "2024-12-31",
+    "score_as_of": "2025-03-31",
+    "review_as_of": "2025-06-30",
+    "quality_status": "warning",
+    "alerts": [
+      {
+        "level": "warning",
+        "metric": "login_missing_rate",
+        "message": "Tỷ lệ thiếu log đăng nhập vượt ngưỡng biến động bình thường.",
+        "action": "Đối chiếu với giao dịch app và kiểm tra hệ thống ghi nhận trước khi liên hệ khách."
+      },
+      {
+        "level": "warning",
+        "metric": "open_ticket_rate",
+        "message": "Tỷ lệ khách còn ticket mở vượt ngưỡng biến động bình thường.",
+        "action": "Kiểm tra nhóm khách, mẫu số và dữ liệu nguồn của chỉ số này."
+      }
+    ],
+    "metrics": [
+      {
+        "period": "2025Q1",
+        "customers": 1500,
+        "positives": 193,
+        "ap": 0.17703720369430687,
+        "ap_baseline": 0.12866666666666668,
+        "recall_at_10": 0.17098445595854922,
+        "expected_net_eur": 1139.8372732130765,
+        "selected_contacts": 150
+      },
+      {
+        "period": "2025Q2",
+        "customers": 1307,
+        "positives": 170,
+        "ap": 0.17164397246843854,
+        "ap_baseline": 0.13006885998469778,
+        "recall_at_10": 0.16470588235294117,
+        "expected_net_eur": 983.3997155313464,
+        "selected_contacts": 150
+      }
+    ],
+    "trends": [
+      {
+        "month": "2025-01",
+        "customers": 1307,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 5.960979342004591,
+        "median_inflow_eur": 606.55,
+        "salary_receipt_rate": 0.4452945677123183
+      },
+      {
+        "month": "2025-02",
+        "customers": 1307,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 5.627390971690895,
+        "median_inflow_eur": 582.32,
+        "salary_receipt_rate": 0.44223412394797246
+      },
+      {
+        "month": "2025-03",
+        "customers": 1307,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 5.442234123947973,
+        "median_inflow_eur": 627.75,
+        "salary_receipt_rate": 0.44376434583014535
+      },
+      {
+        "month": "2025-04",
+        "customers": 1307,
+        "login_missing_rate": 0.21193573068094873,
+        "app_txn_per_customer": 5.14460596786534,
+        "median_inflow_eur": 514.24,
+        "salary_receipt_rate": 0.43993879112471307
+      },
+      {
+        "month": "2025-05",
+        "customers": 1260,
+        "login_missing_rate": 0.2126984126984127,
+        "app_txn_per_customer": 4.944444444444445,
+        "median_inflow_eur": 496.25,
+        "salary_receipt_rate": 0.4388888888888889
+      },
+      {
+        "month": "2025-06",
+        "customers": 1193,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 4.7275775356244765,
+        "median_inflow_eur": 569.85,
+        "salary_receipt_rate": 0.4459346186085499
+      }
+    ],
+    "drift": [
+      {
+        "metric": "login_missing_rate",
+        "label": "Tỷ lệ thiếu log đăng nhập",
+        "reference": 0.0,
+        "current": 0.1442392260334213,
+        "change": 0.1442392260334213,
+        "normal_expected": 0.0,
+        "deviation_from_normal": 0.1442392260334213,
+        "warning_threshold": 0.0,
+        "status": "warning",
+        "unit": "fraction"
+      },
+      {
+        "metric": "salary_loss_rate",
+        "label": "Tỷ lệ gián đoạn nhận lương",
+        "reference": 0.12023939064200218,
+        "current": 0.003883495145631068,
+        "change": -0.11635589549637111,
+        "normal_expected": 0.003865026551051959,
+        "deviation_from_normal": 1.846859457910882e-05,
+        "warning_threshold": 0.004140149604831455,
+        "status": "normal",
+        "unit": "fraction"
+      },
+      {
+        "metric": "inflow_change",
+        "label": "Trung vị thay đổi dòng tiền vào",
+        "reference": 0.0101238335583073,
+        "current": -0.028758211675470435,
+        "change": -0.03888204523377774,
+        "normal_expected": -0.028799798184041325,
+        "deviation_from_normal": 4.158650857088997e-05,
+        "warning_threshold": 0.005909713513716754,
+        "status": "normal",
+        "unit": "fraction"
+      },
+      {
+        "metric": "transaction_change",
+        "label": "Trung vị thay đổi giao dịch",
+        "reference": 0.1304347826086955,
+        "current": -0.125,
+        "change": -0.2554347826086955,
+        "normal_expected": -0.1428571428571429,
+        "deviation_from_normal": 0.017857142857142905,
+        "warning_threshold": 0.023809523809523725,
+        "status": "normal",
+        "unit": "fraction"
+      },
+      {
+        "metric": "transaction_trend",
+        "label": "Trung vị xu hướng giao dịch 6 tháng",
+        "reference": 0.2857142857142857,
+        "current": -0.34285714285714286,
+        "change": -0.6285714285714286,
+        "normal_expected": -0.4,
+        "deviation_from_normal": 0.05714285714285716,
+        "warning_threshold": 0.08571428571428569,
+        "status": "normal",
+        "unit": "txn_per_month"
+      },
+      {
+        "metric": "app_failure_rate",
+        "label": "Tỷ lệ lỗi app trên lượt thử",
+        "reference": 0.030568138318234017,
+        "current": 0.028440950343950517,
+        "change": -0.0021271879742835002,
+        "normal_expected": 0.029647456935034837,
+        "deviation_from_normal": -0.00120650659108432,
+        "warning_threshold": 0.0014610427749955177,
+        "status": "normal",
+        "unit": "fraction"
+      },
+      {
+        "metric": "open_ticket_rate",
+        "label": "Tỷ lệ khách còn ticket mở",
+        "reference": 0.03685714285714286,
+        "current": 0.022867194371152155,
+        "change": -0.013989948485990705,
+        "normal_expected": 0.0317373717994836,
+        "deviation_from_normal": -0.008870177428331443,
+        "warning_threshold": 0.008653143523614997,
+        "status": "warning",
+        "unit": "fraction"
+      }
+    ],
+    "transitions": [
+      {
+        "from_cluster": 0,
+        "to_cluster": 0,
+        "from_persona": "Payroll interruption",
+        "to_persona": "Payroll interruption",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 0,
+        "to_cluster": 1,
+        "from_persona": "Payroll interruption",
+        "to_persona": "Established active customers",
+        "customers": 12,
+        "row_share": 0.46153846153846156
+      },
+      {
+        "from_cluster": 0,
+        "to_cluster": 2,
+        "from_persona": "Payroll interruption",
+        "to_persona": "Regular account use",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 0,
+        "to_cluster": 3,
+        "from_persona": "Payroll interruption",
+        "to_persona": "Low recent engagement",
+        "customers": 13,
+        "row_share": 0.5
+      },
+      {
+        "from_cluster": 0,
+        "to_cluster": 4,
+        "from_persona": "Payroll interruption",
+        "to_persona": "Support backlog",
+        "customers": 1,
+        "row_share": 0.038461538461538464
+      },
+      {
+        "from_cluster": 1,
+        "to_cluster": 0,
+        "from_persona": "Established active customers",
+        "to_persona": "Payroll interruption",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 1,
+        "to_cluster": 1,
+        "from_persona": "Established active customers",
+        "to_persona": "Established active customers",
+        "customers": 496,
+        "row_share": 0.8065040650406504
+      },
+      {
+        "from_cluster": 1,
+        "to_cluster": 2,
+        "from_persona": "Established active customers",
+        "to_persona": "Regular account use",
+        "customers": 3,
+        "row_share": 0.004878048780487805
+      },
+      {
+        "from_cluster": 1,
+        "to_cluster": 3,
+        "from_persona": "Established active customers",
+        "to_persona": "Low recent engagement",
+        "customers": 99,
+        "row_share": 0.16097560975609757
+      },
+      {
+        "from_cluster": 1,
+        "to_cluster": 4,
+        "from_persona": "Established active customers",
+        "to_persona": "Support backlog",
+        "customers": 17,
+        "row_share": 0.027642276422764227
+      },
+      {
+        "from_cluster": 2,
+        "to_cluster": 0,
+        "from_persona": "Regular account use",
+        "to_persona": "Payroll interruption",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 2,
+        "to_cluster": 1,
+        "from_persona": "Regular account use",
+        "to_persona": "Established active customers",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 2,
+        "to_cluster": 2,
+        "from_persona": "Regular account use",
+        "to_persona": "Regular account use",
+        "customers": 146,
+        "row_share": 0.948051948051948
+      },
+      {
+        "from_cluster": 2,
+        "to_cluster": 3,
+        "from_persona": "Regular account use",
+        "to_persona": "Low recent engagement",
+        "customers": 7,
+        "row_share": 0.045454545454545456
+      },
+      {
+        "from_cluster": 2,
+        "to_cluster": 4,
+        "from_persona": "Regular account use",
+        "to_persona": "Support backlog",
+        "customers": 1,
+        "row_share": 0.006493506493506494
+      },
+      {
+        "from_cluster": 3,
+        "to_cluster": 0,
+        "from_persona": "Low recent engagement",
+        "to_persona": "Payroll interruption",
+        "customers": 2,
+        "row_share": 0.006309148264984227
+      },
+      {
+        "from_cluster": 3,
+        "to_cluster": 1,
+        "from_persona": "Low recent engagement",
+        "to_persona": "Established active customers",
+        "customers": 70,
+        "row_share": 0.22082018927444794
+      },
+      {
+        "from_cluster": 3,
+        "to_cluster": 2,
+        "from_persona": "Low recent engagement",
+        "to_persona": "Regular account use",
+        "customers": 4,
+        "row_share": 0.012618296529968454
+      },
+      {
+        "from_cluster": 3,
+        "to_cluster": 3,
+        "from_persona": "Low recent engagement",
+        "to_persona": "Low recent engagement",
+        "customers": 234,
+        "row_share": 0.7381703470031545
+      },
+      {
+        "from_cluster": 3,
+        "to_cluster": 4,
+        "from_persona": "Low recent engagement",
+        "to_persona": "Support backlog",
+        "customers": 7,
+        "row_share": 0.022082018927444796
+      },
+      {
+        "from_cluster": 4,
+        "to_cluster": 0,
+        "from_persona": "Support backlog",
+        "to_persona": "Payroll interruption",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 4,
+        "to_cluster": 1,
+        "from_persona": "Support backlog",
+        "to_persona": "Established active customers",
+        "customers": 12,
+        "row_share": 0.48
+      },
+      {
+        "from_cluster": 4,
+        "to_cluster": 2,
+        "from_persona": "Support backlog",
+        "to_persona": "Regular account use",
+        "customers": 4,
+        "row_share": 0.16
+      },
+      {
+        "from_cluster": 4,
+        "to_cluster": 3,
+        "from_persona": "Support backlog",
+        "to_persona": "Low recent engagement",
+        "customers": 9,
+        "row_share": 0.36
+      },
+      {
+        "from_cluster": 4,
+        "to_cluster": 4,
+        "from_persona": "Support backlog",
+        "to_persona": "Support backlog",
+        "customers": 0,
+        "row_share": 0.0
+      }
+    ],
+    "transition_customers": 1137,
+    "q2_outcomes_available": true,
+    "affected_customers": 277,
+    "june_score_effect": {
+      "matched_customers": 1137,
+      "changed_customers": 246,
+      "mean_abs_change": 0.005448723152351957,
+      "max_abs_change": 0.05015070293195115
+    }
+  },
+  "financial": {
+    "scenario": "financial",
+    "reference_as_of": "2024-12-31",
+    "score_as_of": "2025-03-31",
+    "review_as_of": "2025-06-30",
+    "quality_status": "normal",
+    "alerts": [
+      {
+        "level": "warning",
+        "metric": "salary_loss_rate",
+        "message": "Tỷ lệ gián đoạn nhận lương vượt ngưỡng biến động bình thường.",
+        "action": "Rà soát nhóm gián đoạn nhận lương và ưu tiên xác minh thay đổi dòng tiền."
+      },
+      {
+        "level": "warning",
+        "metric": "inflow_change",
+        "message": "Trung vị thay đổi dòng tiền vào vượt ngưỡng biến động bình thường.",
+        "action": "Rà soát nhóm gián đoạn nhận lương và ưu tiên xác minh thay đổi dòng tiền."
+      },
+      {
+        "level": "warning",
+        "metric": "open_ticket_rate",
+        "message": "Tỷ lệ khách còn ticket mở vượt ngưỡng biến động bình thường.",
+        "action": "Kiểm tra nhóm khách, mẫu số và dữ liệu nguồn của chỉ số này."
+      }
+    ],
+    "metrics": [
+      {
+        "period": "2025Q1",
+        "customers": 1500,
+        "positives": 193,
+        "ap": 0.17703720369430687,
+        "ap_baseline": 0.12866666666666668,
+        "recall_at_10": 0.17098445595854922,
+        "expected_net_eur": 1139.8372732130765,
+        "selected_contacts": 150
+      },
+      {
+        "period": "2025Q2",
+        "customers": 1307,
+        "positives": 174,
+        "ap": 0.1755105754243394,
+        "ap_baseline": 0.1331293037490436,
+        "recall_at_10": 0.16666666666666666,
+        "expected_net_eur": 983.3997155313464,
+        "selected_contacts": 150
+      }
+    ],
+    "trends": [
+      {
+        "month": "2025-01",
+        "customers": 1307,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 5.960979342004591,
+        "median_inflow_eur": 606.55,
+        "salary_receipt_rate": 0.4452945677123183
+      },
+      {
+        "month": "2025-02",
+        "customers": 1307,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 5.627390971690895,
+        "median_inflow_eur": 582.32,
+        "salary_receipt_rate": 0.44223412394797246
+      },
+      {
+        "month": "2025-03",
+        "customers": 1307,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 5.442234123947973,
+        "median_inflow_eur": 627.75,
+        "salary_receipt_rate": 0.44376434583014535
+      },
+      {
+        "month": "2025-04",
+        "customers": 1307,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 5.14460596786534,
+        "median_inflow_eur": 333.24,
+        "salary_receipt_rate": 0.37337413925019125
+      },
+      {
+        "month": "2025-05",
+        "customers": 1260,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 4.944444444444445,
+        "median_inflow_eur": 346.69,
+        "salary_receipt_rate": 0.3746031746031746
+      },
+      {
+        "month": "2025-06",
+        "customers": 1193,
+        "login_missing_rate": 0.0,
+        "app_txn_per_customer": 4.7275775356244765,
+        "median_inflow_eur": 363.34,
+        "salary_receipt_rate": 0.38139145012573344
+      }
+    ],
+    "drift": [
+      {
+        "metric": "login_missing_rate",
+        "label": "Tỷ lệ thiếu log đăng nhập",
+        "reference": 0.0,
+        "current": 0.0,
+        "change": 0.0,
+        "normal_expected": 0.0,
+        "deviation_from_normal": 0.0,
+        "warning_threshold": 0.0,
+        "status": "normal",
+        "unit": "fraction"
+      },
+      {
+        "metric": "salary_loss_rate",
+        "label": "Tỷ lệ gián đoạn nhận lương",
+        "reference": 0.12023939064200218,
+        "current": 0.13894324853228962,
+        "change": 0.018703857890287445,
+        "normal_expected": 0.003865026551051959,
+        "deviation_from_normal": 0.13507822198123767,
+        "warning_threshold": 0.004140149604831455,
+        "status": "warning",
+        "unit": "fraction"
+      },
+      {
+        "metric": "inflow_change",
+        "label": "Trung vị thay đổi dòng tiền vào",
+        "reference": 0.0101238335583073,
+        "current": -0.0394714304638778,
+        "change": -0.0495952640221851,
+        "normal_expected": -0.028799798184041325,
+        "deviation_from_normal": -0.010671632279836474,
+        "warning_threshold": 0.005909713513716754,
+        "status": "warning",
+        "unit": "fraction"
+      },
+      {
+        "metric": "transaction_change",
+        "label": "Trung vị thay đổi giao dịch",
+        "reference": 0.1304347826086955,
+        "current": -0.125,
+        "change": -0.2554347826086955,
+        "normal_expected": -0.1428571428571429,
+        "deviation_from_normal": 0.017857142857142905,
+        "warning_threshold": 0.023809523809523725,
+        "status": "normal",
+        "unit": "fraction"
+      },
+      {
+        "metric": "transaction_trend",
+        "label": "Trung vị xu hướng giao dịch 6 tháng",
+        "reference": 0.2857142857142857,
+        "current": -0.34285714285714286,
+        "change": -0.6285714285714286,
+        "normal_expected": -0.4,
+        "deviation_from_normal": 0.05714285714285716,
+        "warning_threshold": 0.08571428571428569,
+        "status": "normal",
+        "unit": "txn_per_month"
+      },
+      {
+        "metric": "app_failure_rate",
+        "label": "Tỷ lệ lỗi app trên lượt thử",
+        "reference": 0.030568138318234017,
+        "current": 0.028359334222583077,
+        "change": -0.0022088040956509403,
+        "normal_expected": 0.029647456935034837,
+        "deviation_from_normal": -0.00128812271245176,
+        "warning_threshold": 0.0014610427749955177,
+        "status": "normal",
+        "unit": "fraction"
+      },
+      {
+        "metric": "open_ticket_rate",
+        "label": "Tỷ lệ khách còn ticket mở",
+        "reference": 0.03685714285714286,
+        "current": 0.02294792586054722,
+        "change": -0.013909216996595638,
+        "normal_expected": 0.0317373717994836,
+        "deviation_from_normal": -0.008789445938936376,
+        "warning_threshold": 0.008653143523614997,
+        "status": "warning",
+        "unit": "fraction"
+      }
+    ],
+    "transitions": [
+      {
+        "from_cluster": 0,
+        "to_cluster": 0,
+        "from_persona": "Payroll interruption",
+        "to_persona": "Payroll interruption",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 0,
+        "to_cluster": 1,
+        "from_persona": "Payroll interruption",
+        "to_persona": "Established active customers",
+        "customers": 12,
+        "row_share": 0.46153846153846156
+      },
+      {
+        "from_cluster": 0,
+        "to_cluster": 2,
+        "from_persona": "Payroll interruption",
+        "to_persona": "Regular account use",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 0,
+        "to_cluster": 3,
+        "from_persona": "Payroll interruption",
+        "to_persona": "Low recent engagement",
+        "customers": 13,
+        "row_share": 0.5
+      },
+      {
+        "from_cluster": 0,
+        "to_cluster": 4,
+        "from_persona": "Payroll interruption",
+        "to_persona": "Support backlog",
+        "customers": 1,
+        "row_share": 0.038461538461538464
+      },
+      {
+        "from_cluster": 1,
+        "to_cluster": 0,
+        "from_persona": "Established active customers",
+        "to_persona": "Payroll interruption",
+        "customers": 50,
+        "row_share": 0.08169934640522876
+      },
+      {
+        "from_cluster": 1,
+        "to_cluster": 1,
+        "from_persona": "Established active customers",
+        "to_persona": "Established active customers",
+        "customers": 447,
+        "row_share": 0.7303921568627451
+      },
+      {
+        "from_cluster": 1,
+        "to_cluster": 2,
+        "from_persona": "Established active customers",
+        "to_persona": "Regular account use",
+        "customers": 3,
+        "row_share": 0.004901960784313725
+      },
+      {
+        "from_cluster": 1,
+        "to_cluster": 3,
+        "from_persona": "Established active customers",
+        "to_persona": "Low recent engagement",
+        "customers": 95,
+        "row_share": 0.15522875816993464
+      },
+      {
+        "from_cluster": 1,
+        "to_cluster": 4,
+        "from_persona": "Established active customers",
+        "to_persona": "Support backlog",
+        "customers": 17,
+        "row_share": 0.027777777777777776
+      },
+      {
+        "from_cluster": 2,
+        "to_cluster": 0,
+        "from_persona": "Regular account use",
+        "to_persona": "Payroll interruption",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 2,
+        "to_cluster": 1,
+        "from_persona": "Regular account use",
+        "to_persona": "Established active customers",
+        "customers": 0,
+        "row_share": 0.0
+      },
+      {
+        "from_cluster": 2,
+        "to_cluster": 2,
+        "from_persona": "Regular account use",
+        "to_persona": "Regular account use",
+        "customers": 146,
+        "row_share": 0.948051948051948
+      },
+      {
+        "from_cluster": 2,
+        "to_cluster": 3,
+        "from_persona": "Regular account use",
+        "to_persona": "Low recent engagement",
+        "customers": 7,
+        "row_share": 0.045454545454545456
+      },
+      {
+        "from_cluster": 2,
+        "to_cluster": 4,
+        "from_persona": "Regular account use",
+        "to_persona": "Support backlog",
+        "customers": 1,
+        "row_share": 0.006493506493506494
+      },
+      {
+        "from_cluster": 3,
+        "to_cluster": 0,
+        "from_persona": "Low recent engagement",
+        "to_persona": "Payroll interruption",
+        "customers": 20,
+        "row_share": 0.06309148264984227
+      },
+      {
+        "from_cluster": 3,
+        "to_cluster": 1,
+        "from_persona": "Low recent engagement",
+        "to_persona": "Established active customers",
+        "customers": 62,
+        "row_share": 0.19558359621451105
+      },
+      {
+        "from_cluster": 3,
+        "to_cluster": 2,
+        "from_persona": "Low recent engagement",
+        "to_persona": "Regular account use",
+        "customers": 4,
+        "row_share": 0.012618296529968454
+      },
+      {
+        "from_cluster": 3,
+        "to_cluster": 3,
+        "from_persona": "Low recent engagement",
+        "to_persona": "Low recent engagement",
+        "customers": 224,
+        "row_share": 0.7066246056782335
+      },
+      {
+        "from_cluster": 3,
+        "to_cluster": 4,
+        "from_persona": "Low recent engagement",
+        "to_persona": "Support backlog",
+        "customers": 7,
+        "row_share": 0.022082018927444796
+      },
+      {
+        "from_cluster": 4,
+        "to_cluster": 0,
+        "from_persona": "Support backlog",
+        "to_persona": "Payroll interruption",
+        "customers": 1,
+        "row_share": 0.041666666666666664
+      },
+      {
+        "from_cluster": 4,
+        "to_cluster": 1,
+        "from_persona": "Support backlog",
+        "to_persona": "Established active customers",
+        "customers": 10,
+        "row_share": 0.4166666666666667
+      },
+      {
+        "from_cluster": 4,
+        "to_cluster": 2,
+        "from_persona": "Support backlog",
+        "to_persona": "Regular account use",
+        "customers": 4,
+        "row_share": 0.16666666666666666
+      },
+      {
+        "from_cluster": 4,
+        "to_cluster": 3,
+        "from_persona": "Support backlog",
+        "to_persona": "Low recent engagement",
+        "customers": 9,
+        "row_share": 0.375
+      },
+      {
+        "from_cluster": 4,
+        "to_cluster": 4,
+        "from_persona": "Support backlog",
+        "to_persona": "Support backlog",
+        "customers": 0,
+        "row_share": 0.0
+      }
+    ],
+    "transition_customers": 1133,
+    "q2_outcomes_available": true,
+    "affected_customers": 89
+  }
+}

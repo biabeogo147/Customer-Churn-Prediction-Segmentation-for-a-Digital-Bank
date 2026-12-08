@@ -1,0 +1,50 @@
+name: capstone-silent-churn
+x-clean-data: &clean-data ./data/clean:/app/data/clean:ro
+x-profiles: &profiles ./data/Bank Customer Churn Prediction.csv:/app/data/Bank Customer Churn Prediction.csv:ro
+services:
+  api:
+    image: capstone-silent-churn-api:local
+    build:
+      context: .
+      target: api
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - *clean-data
+      - *profiles
+      - ./06_model_monitoring/output:/app/06_model_monitoring/output:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      start_period: 20s
+      timeout: 3s
+      retries: 6
+  dashboard:
+    image: capstone-silent-churn-dashboard:local
+    build:
+      context: .
+      target: dashboard
+    environment:
+      CAPSTONE_API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=2)"]
+      interval: 5s
+      start_period: 15s
+      timeout: 3s
+      retries: 6
+  monitor:
+    image: capstone-silent-churn-api:local
+    build:
+      context: .
+      target: api
+    profiles: ["tools"]
+    command: ["python", "06_model_monitoring/run_monitoring.py"]
+    volumes:
+      - *clean-data
+      - *profiles
+      - ./06_model_monitoring/output:/app/06_model_monitoring/output

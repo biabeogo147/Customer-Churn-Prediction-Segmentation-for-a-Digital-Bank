@@ -1,0 +1,11 @@
+.git
+.pytest_cache
+**/__pycache__
+**/*.pyc
+docs
+tests
+01_eda
+02_data_cleaning/eda
+04_model_development/output/audit
+06_model_monitoring/output
+data

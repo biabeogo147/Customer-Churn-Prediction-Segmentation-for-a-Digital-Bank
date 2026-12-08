@@ -1,5 +1,7 @@
 # Hướng dẫn làm việc với Capstone Project
 
+Các thư mục pipeline đánh số liên tục từ `00_` theo thứ tự xử lý.
+
 ## Chạy Silent Churn v2
 
 Chạy từ thư mục `Capstone_Project`. Cần Python 3, NumPy, pandas và Matplotlib. Bộ kiểm thử dùng pytest.
@@ -51,6 +53,19 @@ python -m pytest -q
 - `audit_classification.py` chạy lại bước sinh, làm sạch và tạo đặc trưng của lịch sử seed 43 và 44. Bước tạo dữ liệu trung gian dùng thư mục tạm. Bảng đặc trưng theo seed nằm ở `output/audit/history`. Dùng `--reuse-histories` khi các lịch sử thay thế đã có sẵn.
 - Giữ phân hoạch 7.000/1.500/1.500 cố định và dùng đúng mô hình đã lưu trong đánh giá test. Dùng cùng fold cho các biến thể ablation, học tiền xử lý trong mỗi fold. Bảng theo nhóm giữ mẫu số của từng nhóm và danh sách ưu tiên chung.
 - Ghi rõ tham số giả định khi trình bày kinh tế giữ chân. Báo riêng số ca quan sát trong danh sách và lợi ích ròng kỳ vọng. [Chỉ mục kết quả](04_model_development/output/audit/README.md)
+
+## Chạy demo và monitoring Module 6–7
+
+Chạy từ gốc `Capstone_Project`, với Docker Desktop đang chạy.
+
+```bash
+docker compose up --build -d --wait
+docker compose run --rm monitor
+```
+
+- Dashboard ở [localhost:8501](http://localhost:8501), đặc tả API ở [localhost:8000/docs](http://localhost:8000/docs). Demo dùng điểm B và K-means đã lưu. Compose đọc dữ liệu sạch 2024 qua mount chỉ đọc.
+- Giữ chung snapshot chốt 31/03 và tập khách còn đủ điều kiện cho cả ba kịch bản Q2. Chỉ tính AP và Recall khi có nhãn quý. Giữ `NA` cho login thiếu và phân biệt cảnh báo dữ liệu với cảnh báo mô hình.
+- Job `monitor` ghi kết quả vào `06_model_monitoring/output/`. Thư mục `histories/` chứa nối tiếp mô phỏng có thể tái tạo. [Hướng dẫn demo](05_model_deployment/README.md) · [Phương pháp monitoring](06_model_monitoring/README.md)
 
 ## Quy ước dữ liệu và tiến độ
 

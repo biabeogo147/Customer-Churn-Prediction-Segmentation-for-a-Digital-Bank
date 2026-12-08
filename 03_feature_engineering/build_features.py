@@ -1,4 +1,4 @@
-"""Build the December 2024 customer snapshot from the cleaned monthly tables."""
+"""Build month-end customer snapshots from the cleaned monthly tables."""
 
 import argparse
 from pathlib import Path
@@ -66,9 +66,9 @@ def require_unique_keys(frame, keys, source):
         raise ValueError(f"{source} requires nonmissing, unique {' and '.join(keys)} keys.")
 
 
-def prepare_monthly(transactions, behavior, customers):
-    transactions = transactions[TRANSACTION_FIELDS].copy()
-    behavior = behavior[BEHAVIOR_FIELDS].copy()
+def prepare_monthly(transactions, behavior, customers, cutoff_month=MONTHS[-1]):
+    transactions = transactions.loc[transactions.month.isna() | transactions.month.le(cutoff_month), TRANSACTION_FIELDS].copy()
+    behavior = behavior.loc[behavior.month.isna() | behavior.month.le(cutoff_month), BEHAVIOR_FIELDS].copy()
     require_unique_keys(transactions, KEY, "Transactions")
     require_unique_keys(behavior, KEY, "Behavior")
     require_unique_keys(customers, ["customer_id"], "Kaggle profiles")
@@ -77,8 +77,18 @@ def prepare_monthly(transactions, behavior, customers):
     if len(txn_keys) != len(behavior_keys) or not txn_keys.isin(behavior_keys).all():
         raise ValueError("Transactions and behavior must have identical customer-month keys.")
     expected = pd.MultiIndex.from_product([customers.customer_id, MONTHS], names=KEY)
-    if customers.empty or len(txn_keys) != len(expected) or not txn_keys.isin(expected).all():
+    historical_keys = txn_keys[txn_keys.get_level_values("month") <= MONTHS[-1]]
+    if customers.empty or len(historical_keys) != len(expected) or not historical_keys.isin(expected).all():
         raise ValueError("Every Kaggle customer must have a complete January–December 2024 grid.")
+    continuation = transactions.loc[transactions.month.gt(MONTHS[-1]), KEY]
+    if cutoff_month != MONTHS[-1]:
+        months = pd.period_range("2025-01", cutoff_month, freq="M").astype(str)
+        if not continuation.customer_id.isin(customers.customer_id).all() or not continuation.month.isin(months).all():
+            raise ValueError("Extended history requires known customers and valid months.")
+        by_customer = continuation.groupby("customer_id").month.agg(["size", "max"])
+        expected_months = by_customer["max"].map(dict(zip(months, range(1, len(months) + 1))))
+        if not by_customer["size"].eq(expected_months).all() or cutoff_month not in continuation.month.values:
+            raise ValueError("Extended history must be contiguous and include the requested snapshot month.")
 
     for frame, columns in ((transactions, TRANSACTION_NUMBERS), (behavior, BEHAVIOR_NUMBERS)):
         for col in columns:
@@ -107,66 +117,78 @@ def ratio(numerator, denominator):
     return numerator.div(denominator.where(denominator.gt(0)))
 
 
-def build_features(transactions, behavior, profiles):
-    """Return one ordered December snapshot per profile using only approved input fields."""
+def build_features(transactions, behavior, profiles, as_of=CUTOFF):
+    """Return one row per customer observed at the specified month end."""
+    cutoff = pd.Timestamp(as_of)
+    if pd.isna(cutoff) or cutoff < pd.Timestamp(CUTOFF) or not cutoff.is_month_end or cutoff != cutoff.normalize():
+        raise ValueError("The snapshot date must be a month end on or after 2024-12-31.")
+    cutoff_month = cutoff.strftime("%Y-%m")
+    window = pd.period_range(end=cutoff_month, periods=12, freq="M").astype(str).tolist()
+    recent = window[-3:]
+    baseline = BASELINE if cutoff_month == MONTHS[-1] else window[-6:-3]
     profiles = profiles[PROFILE_FIELDS]
-    monthly = prepare_monthly(transactions, behavior, profiles)
+    monthly = prepare_monthly(transactions, behavior, profiles, cutoff_month)
     history = monthly.pivot(index="customer_id", columns="month")
+    observed = monthly.loc[monthly.month.eq(cutoff_month), "customer_id"]
+    history = history.loc[history.index.isin(observed)]
     counts = history["txn_count"]
-    base_counts = counts[BASELINE].sum(axis=1)
-    recent_counts = counts[FOLLOWUP].sum(axis=1)
-    base_mean = base_counts / len(BASELINE)
-    amounts = history["txn_amount"][FOLLOWUP].sum(axis=1)
-    app_share = ratio(history["app_txn"][FOLLOWUP].sum(axis=1), recent_counts)
-    base_app_share = ratio(history["app_txn"][BASELINE].sum(axis=1), base_counts)
+    base_counts = counts[baseline].sum(axis=1)
+    recent_counts = counts[recent].sum(axis=1)
+    amounts = history["txn_amount"][recent].sum(axis=1)
+    app_share = ratio(history["app_txn"][recent].sum(axis=1), recent_counts)
+    base_app_share = ratio(history["app_txn"][baseline].sum(axis=1), base_counts)
     logins = history["app_logins"]
-    baseline_login_months = logins[BASELINE].count(axis=1)
-    recent_login_months = logins[FOLLOWUP].count(axis=1)
-    login_change = ratio(logins[FOLLOWUP].mean(axis=1), logins[BASELINE].mean(axis=1)) - 1
+    baseline_login_months = logins[baseline].count(axis=1)
+    recent_login_months = logins[recent].count(axis=1)
+    login_change = ratio(logins[recent].mean(axis=1), logins[baseline].mean(axis=1)) - 1
+    incident_base_counts = counts[BASELINE].sum(axis=1)
+    incident_base_mean = incident_base_counts / len(BASELINE)
+    incident_base_app_share = ratio(history["app_txn"][BASELINE].sum(axis=1), incident_base_counts)
     eligible = (
-        base_mean.ge(5) & base_app_share.ge(0.50) & history["app_incident_exposed"][SEPTEMBER]
-        & counts[SEPTEMBER].le(0.80 * base_mean)
+        incident_base_mean.ge(5) & incident_base_app_share.ge(0.50)
+        & history["app_incident_exposed"][SEPTEMBER].astype(bool)
+        & counts[SEPTEMBER].le(0.80 * incident_base_mean)
     )
-    recovery_hits = counts[FOLLOWUP].ge(0.90 * base_mean, axis=0)
+    recovery_hits = counts[FOLLOWUP].ge(0.90 * incident_base_mean, axis=0)
     recovery = np.select([eligible & recovery_hits.any(axis=1), eligible], ["recovered", "not_recovered"],
                          default="not_eligible")
-    salary = history["salary_received"]
-    salary_absent = ~salary[FOLLOWUP]
-    october, november, december = FOLLOWUP
-    successive_absence = salary_absent[november] & (salary_absent[october] | salary_absent[december])
+    salary = history["salary_received"][baseline + recent].astype(bool)
+    first, middle, latest = recent
+    salary_absent = ~salary[recent]
+    successive_absence = salary_absent[middle] & (salary_absent[first] | salary_absent[latest])
     flows = history["monthly_inflow"]
-    inflow = flows[FOLLOWUP].sum(axis=1)
+    inflow = flows[recent].sum(axis=1)
     balances = history["ending_balance"]
     attempts = history["app_attempts"]
     failures = history["app_failures"]
     center = np.arange(6) - 2.5
-    trend = counts[MONTHS[-6:]].mul(center, axis=1).sum(axis=1) / np.square(center).sum()
+    trend = counts[window[-6:]].mul(center, axis=1).sum(axis=1) / np.square(center).sum()
 
     features = profiles.set_index("customer_id").reindex(history.index).assign(
-        as_of_date=CUTOFF,
+        as_of_date=cutoff.date().isoformat(),
         login_months_baseline=baseline_login_months,
         login_months_3m=recent_login_months,
-        recency_days=(pd.Timestamp(CUTOFF) - history["last_txn_date"].max(axis=1)).dt.days,
+        recency_days=(cutoff - history["last_txn_date"][window].max(axis=1)).dt.days,
         transaction_count_3m=recent_counts,
         transaction_amount_3m=amounts,
         avg_transaction_value_3m=ratio(amounts, recent_counts),
-        transaction_count_1m=counts[december],
+        transaction_count_1m=counts[latest],
         transaction_trend_6m=trend,
-        inactive_months_3m=counts[FOLLOWUP].eq(0).sum(axis=1),
+        inactive_months_3m=counts[recent].eq(0).sum(axis=1),
         transaction_change=ratio(recent_counts, base_counts) - 1,
         login_change=login_change.where(baseline_login_months.ge(2) & recent_login_months.ge(2)),
         app_share_3m=app_share,
         app_share_change=app_share - base_app_share,
         incident_failure_rate=ratio(failures[SEPTEMBER], attempts[SEPTEMBER]),
-        app_failure_rate_3m=ratio(failures[FOLLOWUP].sum(axis=1), attempts[FOLLOWUP].sum(axis=1)),
-        tickets_opened_3m=history["tickets_opened"][FOLLOWUP].sum(axis=1),
-        unresolved_issues=history["tickets_open_eom"][december],
+        app_failure_rate_3m=ratio(failures[recent].sum(axis=1), attempts[recent].sum(axis=1)),
+        tickets_opened_3m=history["tickets_opened"][recent].sum(axis=1),
+        unresolved_issues=history["tickets_open_eom"][latest],
         recovery_status=recovery,
         monthly_inflow_sum_3m=inflow,
-        inflow_change=ratio(inflow, flows[BASELINE].sum(axis=1)) - 1,
-        avg_ending_balance_3m=balances[FOLLOWUP].mean(axis=1),
-        ending_balance_delta=balances[december] - balances[BASELINE[-1]],
-        salary_loss_flag=successive_absence.astype("Int64").where(salary[BASELINE].sum(axis=1).ge(2)),
+        inflow_change=ratio(inflow, flows[baseline].sum(axis=1)) - 1,
+        avg_ending_balance_3m=balances[recent].mean(axis=1),
+        ending_balance_delta=balances[latest] - balances[baseline[-1]],
+        salary_loss_flag=successive_absence.astype("Int64").where(salary[baseline].sum(axis=1).ge(2)),
     )
     return features.reset_index()[list(DEFINITIONS)]
 

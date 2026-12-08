@@ -1,4 +1,39 @@
 \chapter{Model Deployment}
+\section{Decision Workflow}
+The local prototype brings the Module 5 churn score, customer segmentation and retention economics into one workflow. A staff user first reviews which groups are concentrated in the contact list, then looks up the behaviors behind an individual customer's score. The campaign planner lets a manager compare how different outreach rules would allocate the same capacity. The reference dashboard uses the 1,500 customers in the Experiment B test set, the snapshot dated 31 December 2024 and the observed synthetic outcomes for January--March 2025.
+
 \section{Model API}
+FastAPI loads the saved calibrated logistic regression and the five-cluster K-means pipeline once at startup. It checks the feature and customer keys and reconciles the frozen holdout scores before serving requests. The API keeps the original profile fields and the monthly cleaned activity together so that a customer lookup can show both the score and its context. The lookup covers all 10,000 original snapshot IDs and identifies the original partition. Cohort-level test evidence stays scoped to the saved holdout.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lp{.57\textwidth}@{}}
+\toprule
+Endpoint & Purpose \\
+\midrule
+\texttt{GET /health} & Readiness and snapshot size. \\
+\texttt{GET /overview} & Holdout totals and segment profiles with observed rates. \\
+\texttt{GET /customers/\{id\}} & Frozen score, segment, behavioral observations and monthly history. \\
+\texttt{POST /retention/simulate} & Expected returns and selected IDs for the requested budget and assumptions. \\
+\texttt{GET /monitoring} & Latest validated scenario evidence from Module 7. \\
+\bottomrule
+\end{tabular}
+\caption{Local API contract for the dashboard.}
+\end{table}
+
 \section{Streamlit Demo}
-\section{Cloud Deployment}
+The interface uses a navy sidebar, a light analysis area, and consistent KPI and chart typography. Overview shows the concentration of the highest-risk contact list, with 102 of the 150 contacts coming from the payroll-interruption cluster. Customer 360 shows transactions and inflows on the same monthly timeline, alongside app and support context. The behavioral notes report observed changes and suggested follow-up actions. A change in account behavior can have several explanations, so outreach starts by checking the customer's circumstances.
+
+The Campaign Planner compares no contact, random outreach, top risk and positive expected net benefit. It recalculates after changing capacity, contact cost, quarterly margin or assumed relative risk reduction. At the reference defaults of 150 contacts, EUR 6 per contact, 0.25\% margin and 20\% assumed effect, top risk reaches 33 simulated cases and estimates EUR 505.54 net contribution. The economic rule reaches 24 simulated cases and estimates EUR 1,139.84. The display keeps the observed case count next to the expected contribution so managers can see how the objective changes the list. For an unlabeled quarter, only the economic estimates are available.
+
+\IfFileExists{assets/module67/campaign.png}{%
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=.94\textwidth,trim=0 42bp 0 0,clip]{assets/module67/campaign.png}
+    \caption{Campaign Planner running locally with the reference Experiment B holdout and budget assumptions.}
+    \label{fig:module-six-planner}
+  \end{figure}%
+}{}
+
+\section{Local Docker Deployment}
+Docker Compose runs FastAPI and Streamlit as two services. The API image contains the versioned model artifacts and reads the cleaned reference inputs from read-only mounts. Streamlit calls the API over the Compose network. The monitoring command runs from the same API image and writes evidence to a mounted output directory, which the API reads. The demo is available at \url{http://localhost:8501} and the API reference at \url{http://localhost:8000/docs}. Both ports are bound to the local machine. This build supports the local acceptance scope. The assignment's cloud link is a separate submission item.

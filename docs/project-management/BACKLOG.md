@@ -18,8 +18,9 @@ Trạng thái gồm **Chưa làm**, **Đang làm**, **Bị chặn** và **Hoàn 
 | MOD-03 | 5 | Baseline, calibration, bootstrap, nhóm khách và chín kịch bản B | Codex | Hoàn thành | [Plan](plans/2026-12-08-modules-4-5-deep-audit.md) · [Kết quả phân loại](../../04_model_development/output/audit/README.md) |
 | MOD-04 | 5 | Bootstrap phân cụm, đổi cụm theo seed và ablation E6 | Codex | Hoàn thành | [Plan](plans/2026-12-08-modules-4-5-deep-audit.md) · [Báo cáo phân cụm](../../04_model_development/output/audit/segments/SEGMENT_AUDIT.md) |
 | MOD-05 | 5 | Mô phỏng bốn chính sách giữ chân qua 27 kịch bản | Codex | Hoàn thành | [Plan](plans/2026-12-08-modules-4-5-deep-audit.md) · [Báo cáo giữ chân](../../04_model_development/output/audit/retention/REPORT.md) |
-| DEP-01 | 6 | API, ứng dụng Streamlit và link demo | Chưa phân công | Chưa làm | [Khung chương triển khai](../report/chapters/06-model-deployment.tex) |
-| MON-01 | 7 | Báo cáo drift, hiệu năng và điều kiện huấn luyện lại | Chưa phân công | Chưa làm | [Khung chương giám sát](../report/chapters/07-model-monitoring.tex) |
+| DEP-01 | 6 | API và ứng dụng Streamlit chạy bằng Docker local | Codex | Hoàn thành | [Kế hoạch](plans/2026-12-08-modules-6-7.md) · [Demo](../../05_model_deployment/README.md) |
+| DEP-02 | 6 | Triển khai cloud và xác minh link cho bài nộp | Chưa phân công | Chưa làm | [Yêu cầu và cách chạy local](../../05_model_deployment/README.md) |
+| MON-01 | 7 | Báo cáo drift, hiệu năng và điều kiện huấn luyện lại | Codex | Hoàn thành | [Kế hoạch](plans/2026-12-08-modules-6-7.md) · [Kết quả Q2](../../06_model_monitoring/README.md) |
 | DOC-01 | 8 | Mã LaTeX, bìa, mục lục, tám chương và PDF xem trước | Chưa phân công | Hoàn thành | [Plan khởi tạo](plans/2026-12-08-initial-report.md) · [Hướng dẫn build](../report/README.md) |
-| DOC-02 | 8 | Nội dung báo cáo, khuyến nghị giữ chân và PDF nộp | Chưa phân công | Đang làm | [Báo cáo và hướng dẫn build](../report/README.md) có Chương 1–5 và phụ lục kiểm chứng Module 4–5. |
+| DOC-02 | 8 | Nội dung báo cáo, khuyến nghị giữ chân và PDF nộp | Chưa phân công | Đang làm | [Báo cáo và hướng dẫn build](../report/README.md) có Chương 1–7 và phụ lục kiểm chứng Module 4–5. |
 | DOC-03 | 8 | Slide PPTX và demo thuyết trình | Chưa phân công | Chưa làm | [Tiến độ](../PROGRESS.md) |

@@ -92,8 +92,10 @@ def evaluate_policies(customers, margin, relative_effect, cost, budget, random_d
     )
     selected = {policy: customer_values.iloc[rows] for policy, rows in positions.items()}
     random_contacts = np.bincount(random_draws.ravel(), minlength=len(customers)) / len(random_draws)
-    random_net = marginal_net[random_draws].sum(axis=1)
-    random_sd = random_net.std(ddof=1) if len(random_draws) > 1 else np.nan
+    random_gross = gross[random_draws].sum(axis=1)
+    # Each draw has the same contact cost, so gross and net have the same spread.
+    random_sd = random_gross.std(ddof=1) if len(random_draws) > 1 else np.nan
+    has_labels = labels_available(customers)
 
     summaries, cluster_tables = [], []
     for policy in POLICY_NAMES:
@@ -101,9 +103,9 @@ def evaluate_policies(customers, margin, relative_effect, cost, budget, random_d
         by_cluster = (
             customers[["cluster_id", "persona"]]
             .assign(contacts=weights, gross_expected_benefit_eur=weights * gross,
-                    observed_churn_count=weights * customers.actual_churn)
+                    observed_churn_count=weights * customers.actual_churn if has_labels else np.nan)
             .groupby(["cluster_id", "persona"], as_index=False)
-            .sum()
+            .sum(min_count=1)
         )
         contacts = int(round(by_cluster.contacts.sum()))
         by_cluster["policy"] = policy
@@ -114,7 +116,7 @@ def evaluate_policies(customers, margin, relative_effect, cost, budget, random_d
         cluster_tables.append(by_cluster)
 
         main_cluster = by_cluster.sort_values(["contacts", "cluster_id"], ascending=[False, True]).iloc[0]
-        observed = by_cluster.observed_churn_count.sum()
+        observed = by_cluster.observed_churn_count.sum(min_count=1)
         gross_total = by_cluster.gross_expected_benefit_eur.sum()
         summaries.append({
             "policy": policy, "contacts": contacts, "contact_cost_eur": cost * contacts,
@@ -129,16 +131,25 @@ def evaluate_policies(customers, margin, relative_effect, cost, budget, random_d
     return summary, pd.concat(cluster_tables, ignore_index=True), selected
 
 
+def labels_available(customers):
+    return "actual_churn" in customers and bool(customers.actual_churn.isin([0, 1]).all())
+
+
+def policy_preference(summary):
+    values = summary.set_index("policy").net_expected_benefit_eur
+    best = values.max()
+    tied = [policy for policy in POLICY_NAMES if abs(values[policy] - best) <= VALUE_TOLERANCE_EUR]
+    # At zero, leave the budget unused. For other ties, prefer the economic shortlist.
+    preferred = next(policy for policy in ("no_contact", "positive_expected_net", "top_risk", "random") if policy in tied)
+    return preferred, tied, best
+
+
 def evaluate_grid(customers, budget, random_draws):
     grid, winner_rows = [], []
     for parameters in product(*LEVELS.values()):
         summary, clusters, selected = evaluate_policies(customers, *parameters, budget, random_draws)
         scenario = dict(zip(LEVELS, parameters))
-        values = summary.set_index("policy").net_expected_benefit_eur
-        best = values.max()
-        tied = [policy for policy in POLICY_NAMES if abs(values[policy] - best) <= VALUE_TOLERANCE_EUR]
-        # A tie with zero favors leaving the contacts unused. Otherwise favor the economic shortlist.
-        preferred = next(policy for policy in ("no_contact", "positive_expected_net", "top_risk", "random") if policy in tied)
+        preferred, tied, best = policy_preference(summary)
         winner_rows.append({
             **scenario, "preferred_policy": preferred, "tied_best_policies": "|".join(tied),
             "best_net_expected_benefit_eur": best,
