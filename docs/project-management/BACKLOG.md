@@ -6,9 +6,9 @@ Trạng thái gồm **Chưa làm**, **Đang làm**, **Bị chặn** và **Hoàn 
 
 | Mã | Module | Đầu ra | Người phụ trách | Trạng thái | Plan hoặc bằng chứng |
 |---|---|---|---|---|---|
-| DATA-01 | 1 | Dữ liệu mẫu sự cố app và từ điển dữ liệu | Chưa phân công | Hoàn thành | [Dữ liệu thô](../../data/raw/) · [Từ điển](../../data/data_dictionary.md) |
+| DATA-01 | 1 | Dữ liệu Silent Churn v2 và từ điển dữ liệu | Chưa phân công | Hoàn thành | [Dữ liệu thô](../../data/raw/) · [Từ điển](../../data/data_dictionary.md) |
 | BA-01 | 1 | Bộ KPI nghiệp vụ đã thống nhất | Chưa phân công | Chưa làm | [Tiến độ](../PROGRESS.md) |
-| EDA-01 | 2 | Báo cáo về chuyển kênh, phục hồi và độ phủ đăng nhập | Chưa phân công | Hoàn thành | [EDA](../../01_eda/pilot/EDA_RAW.md) |
+| EDA-01 | 2 | Báo cáo về chuyển kênh, phục hồi và Silent Churn | Chưa phân công | Hoàn thành | [EDA](../../01_eda/pilot/EDA_RAW.md) |
 | EDA-02 | 2 | Phân tích tỷ lệ churn theo nhóm khách hàng Kaggle | Chưa phân công | Chưa làm | [Khung chương EDA](../report/chapters/02-exploratory-data-analysis.tex) |
 | CLN-01 | 3 | Dữ liệu sạch và báo cáo đối chiếu trước–sau | Chưa phân công | Hoàn thành | [Chất lượng](../../data/clean/QUALITY.md) · [Đối chiếu](../../02_data_cleaning/eda/EDA_BEFORE_AFTER.md) |
 | FE-01 | 4 | Bảng đặc trưng hành vi và RFM có quy tắc kiểm tra | Chưa phân công | Chưa làm | [Khung chương đặc trưng](../report/chapters/04-feature-engineering.tex) |

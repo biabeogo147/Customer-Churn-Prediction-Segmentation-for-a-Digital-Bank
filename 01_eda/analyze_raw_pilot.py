@@ -1,6 +1,7 @@
-"""Analyze channel switching, recovery and login coverage on the raw pilot."""
+"""Analyze channel switching, recovery, Silent Churn and data quality."""
 
 import argparse
+from io import BytesIO
 from pathlib import Path
 
 import matplotlib
@@ -16,6 +17,7 @@ KEY = ["customer_id", "month"]
 BASELINE = ["2024-06", "2024-07", "2024-08"]
 INCIDENT = "2024-09"
 FOLLOWUP = ["2024-10", "2024-11", "2024-12"]
+CASH_FIELDS = {"monthly_inflow", "monthly_outflow", "ending_balance", "salary_received"}
 NOT_RECOVERED = "Chưa đạt"
 LOGIN_FLAG = "app_logins_missing"
 COHORTS = {True: "Chịu sự cố", False: "Đối chiếu"}
@@ -23,9 +25,30 @@ COLORS = {True: "#136768", False: "#775126"}
 VOLUME = {"app_txn": "Giao dịch app", "other_txn": "Giao dịch ATM và chi nhánh", "txn_count": "Tổng giao dịch"}
 
 
-def load_raw(input_dir, customers_path):
-    transactions = pd.read_csv(input_dir / "synthetic_transactions_monthly.csv")
+def transaction_snapshot(transactions, exposed_ids, duplicate_count):
+    october = transactions.loc[transactions.month.eq(FOLLOWUP[0])]
+    return {
+        "Số dòng giao dịch": len(transactions),
+        "Dòng giao dịch sao chép hoàn toàn": duplicate_count,
+        "Tổng lượt giao dịch tháng 10, toàn bộ khách": october.txn_count.sum(),
+        "Tổng lượt giao dịch tháng 10, nhóm chịu sự cố": october.loc[october.customer_id.isin(exposed_ids), "txn_count"].sum(),
+    }
+
+
+def load_monthly_data(input_dir, customers_path, *, allow_replay):
+    transaction_csv = (input_dir / "synthetic_transactions_monthly.csv").read_bytes()
+    raw_transactions = pd.read_csv(BytesIO(transaction_csv))
+    # Preserve CSV field values during replay detection, as in the cleaner.
+    duplicate = pd.read_csv(BytesIO(transaction_csv), dtype="string", keep_default_na=False).duplicated()
     behavior = pd.read_csv(input_dir / "synthetic_behavior_monthly.csv")
+    if duplicate.any() and not allow_replay:
+        raise ValueError("The clean transaction input contains exact duplicates.")
+    exposed_ids = behavior.loc[behavior.app_incident_exposed, "customer_id"].unique()
+    transactions = raw_transactions.loc[~duplicate]
+    snapshots = (
+        transaction_snapshot(raw_transactions, exposed_ids, duplicate.sum()),
+        transaction_snapshot(transactions, exposed_ids, 0),
+    )
     data = transactions.merge(behavior, on=KEY, how="outer", validate="one_to_one", indicator=True)
     if not data["_merge"].eq("both").all():
         raise ValueError("Transaction and behavior CSVs must have the same customer-month keys.")
@@ -35,8 +58,10 @@ def load_raw(input_dir, customers_path):
     data = data.drop(columns="_merge").merge(customers, on="customer_id", how="left", validate="many_to_one")
     if data.country.isna().any():
         raise ValueError("Every pilot customer must have a country in the Kaggle profile.")
+    if CASH_FIELDS.intersection(data.columns) and not CASH_FIELDS.issubset(data.columns):
+        raise ValueError("Silent Churn requires all four cash-flow columns.")
     data["other_txn"] = data.atm_txn + data.branch_txn
-    return data
+    return data, snapshots
 
 
 def summarize_behavior(data):
@@ -99,6 +124,48 @@ def summarize_coverage(data):
         )
         .assign(missing_rate=lambda frame: frame.missing / frame.rows)
     )
+
+
+def summarize_silent_churn(data):
+    baseline = data.loc[data.month.isin(BASELINE)].assign(has_inflow=lambda rows: rows.monthly_inflow.gt(0))
+    baseline = baseline.groupby("customer_id").agg(
+        logins=("app_logins", "mean"), inflow=("monthly_inflow", "mean"), login_months=("app_logins", "count"),
+        inflow_months=("has_inflow", "sum"), salary_months=("salary_received", "sum"),
+        app_incident_exposed=("app_incident_exposed", "first"),
+    )
+    eligible = baseline.loc[baseline.login_months.ge(2) & baseline.logins.gt(0) & baseline.inflow_months.ge(2)].copy()
+    normalized = data.merge(eligible[["logins", "inflow"]], on="customer_id", how="inner", validate="many_to_one")
+    normalized["login_ratio"] = normalized.app_logins / normalized.logins
+    normalized["inflow_ratio"] = normalized.monthly_inflow / normalized.inflow
+    followup = normalized.loc[normalized.month.isin(FOLLOWUP)].copy()
+    followup["qualifies"] = followup.login_ratio.round(12).ge(0.90) & followup.inflow_ratio.round(12).le(0.60)
+    followup["no_salary"] = followup.salary_received.eq(False)
+    for marker, field in [("silent_churn", "qualifies"), ("salary_lost", "no_salary")]:
+        months = followup.pivot(index="customer_id", columns="month", values=field)
+        months = months.reindex(index=eligible.index, columns=FOLLOWUP).eq(True)
+        eligible[marker] = (months[FOLLOWUP[0]] & months[FOLLOWUP[1]]) | (months[FOLLOWUP[1]] & months[FOLLOWUP[2]])
+    selected = eligible.index[eligible.silent_churn]
+    trend = normalized.loc[normalized.customer_id.isin(selected)].groupby("month")[["login_ratio", "inflow_ratio"]].mean()
+    return eligible, trend
+
+
+def save_silent_churn_chart(trend, path):
+    fig, ax = plt.subplots(figsize=(9, 4.6), layout="constrained")
+    if trend.empty:
+        ax.text(0.5, 0.5, "Không có khách đạt tiêu chí trong lần mô phỏng này", ha="center", transform=ax.transAxes)
+    else:
+        months = trend.index.str[-2:].astype(int)
+        ax.plot(months, trend.login_ratio, marker="o", color="#136768", label="Lượt đăng nhập")
+        ax.plot(months, trend.inflow_ratio, marker="o", color="#775126", label="Dòng tiền vào")
+        ax.legend(frameon=False)
+    ax.axhline(1, color="#849096", linewidth=0.8)
+    ax.axvline(9, color="#849096", linestyle="--", linewidth=1)
+    ax.set(title="Đăng nhập và dòng tiền ở khách có dấu hiệu Silent Churn",
+           xlabel="Tháng, 2024", ylabel="Tỷ lệ so với mốc tháng 6–8", xticks=range(1, 13))
+    ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    ax.grid(axis="y", alpha=0.2)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
 
 
 def save_channel_chart(monthly, path):
@@ -176,6 +243,54 @@ def table_row(values):
     return "| " + " | ".join(map(str, values)) + " |"
 
 
+def replay_report(before, after, *, compared):
+    header = "Bản sạch" if compared else "Sau khi loại bản sao trong bản đọc"
+    metrics = "\n".join(table_row([label, count(value), count(after[label])]) for label, value in before.items())
+    volume_labels = [label for label in before if label.startswith("Tổng lượt")]
+    inflation = [percentage((before[label] - after[label]) / after[label]) if after[label] else "NA" for label in volume_labels]
+    difference_note = (
+        f"Chênh lệch tổng lượt tháng 10 giữa bản thô và bản sau loại trùng là **{inflation[0]}** trên toàn bộ khách và **{inflation[1]}** trong nhóm chịu sự cố, tính trên tổng sau loại trùng."
+        if before["Dòng giao dịch sao chép hoàn toàn"] > 0 else
+        "Bản giao dịch thô có một dòng cho mỗi khóa trong phép đối chiếu này."
+    )
+    return f"""## Ảnh hưởng của dòng giao dịch sao chép
+
+| Chỉ số | Bản thô | {header} |
+|---|---:|---:|
+{metrics}
+
+{difference_note}
+Các chỉ số hành vi bên dưới dùng bản đọc có một dòng mỗi khách hàng–tháng ở cả hai bảng trước khi nối.
+
+"""
+
+
+def silent_churn_report(eligible):
+    rows = []
+    for exposed, label in COHORTS.items():
+        group = eligible.loc[eligible.app_incident_exposed.eq(exposed)]
+        salary_group = group.loc[group.salary_months.ge(2)]
+        rows.append(table_row([
+            label, count(len(group)), share(group.silent_churn.sum(), len(group)),
+            share(salary_group.salary_lost.sum(), len(salary_group)),
+        ]))
+    return f"""## 4. Dấu hiệu Silent Churn
+
+Mốc cá nhân là trung bình tháng 6–8, với ít nhất hai tháng quan sát được lượt đăng nhập, mức đăng nhập nền dương và dòng tiền vào trong ít nhất hai tháng.
+Khách có dấu hiệu Silent Churn khi hai tháng liên tiếp trong tháng 10–12 có lượt đăng nhập đạt ít nhất 90% mốc và dòng tiền vào còn tối đa 60%.
+Cột cuối đo hai tháng liên tiếp vắng khoản lương trong số khách đủ điều kiện đã nhận lương ít nhất hai tháng ở kỳ nền.
+
+| Nhóm | Khách đủ điều kiện | Có dấu hiệu Silent Churn | Vắng khoản lương định kỳ |
+|---|---:|---:|---:|
+{chr(10).join(rows)}
+
+![Đăng nhập và dòng tiền của khách có dấu hiệu Silent Churn](silent_churn.png)
+
+Biểu đồ lấy trung bình tỷ lệ so với mốc của từng khách được gắn dấu hiệu. Dòng tiền và khoản nhận lương là tín hiệu mô phỏng về mức sử dụng ngân hàng chính.
+
+"""
+
+
 def compare_metrics(analysis, flagged):
     eligible, recovery, monthly, coverage = analysis
     metrics = {"Khách đủ điều kiện": count(len(eligible))}
@@ -223,7 +338,7 @@ Hai lần phân tích dùng cùng mốc tháng 6–8 và cùng quy tắc xác đ
 """
 
 
-def make_report(data, eligible, recovery, monthly, coverage, comparison=""):
+def make_report(data, eligible, recovery, monthly, coverage, comparison="", replay="", silent=""):
     cohorts = [eligible.loc[eligible.app_incident_exposed.eq(exposed)] for exposed in COHORTS]
     channel_rows = [
         table_row(["Số khách đủ điều kiện", *[count(len(group)) for group in cohorts]]),
@@ -280,7 +395,7 @@ def make_report(data, eligible, recovery, monthly, coverage, comparison=""):
 Phân tích {count(len(data))} dòng khách hàng–tháng của {count(data.customer_id.nunique())} khách.
 {source}
 
-{comparison}## 1. Chuyển kênh trong tháng 9
+{replay}{comparison}## 1. Chuyển kênh trong tháng 9
 
 Nhóm phân tích có trung bình ít nhất 5 giao dịch mỗi tháng trong tháng 6–8, với ít nhất 50% qua app.
 Một khách được ghi nhận có dấu hiệu đổi kênh khi lượt app giảm ít nhất 25%, lượt ATM và chi nhánh tăng, và tổng giao dịch tháng 9 đạt ít nhất 90% mốc của chính khách đó.
@@ -323,7 +438,7 @@ Nếu tháng và quốc gia có nhiều lượt đăng nhập thiếu nhưng v�
 
 ![Tỷ lệ thiếu lượt đăng nhập theo tháng và quốc gia](login_coverage.png)
 
-Các tỷ lệ phản ánh dữ liệu mô phỏng. So sánh giữa hai nhóm giúp đọc kết quả quanh sự cố trong kịch bản này.
+{silent}Các tỷ lệ phản ánh dữ liệu mô phỏng. So sánh giữa hai nhóm giúp đọc kết quả quanh sự cố trong kịch bản này.
 """
 
 
@@ -335,29 +450,48 @@ def main():
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
 
-    data = load_raw(args.input_dir, args.customers)
+    data, (raw_snapshot, unique_snapshot) = load_monthly_data(args.input_dir, args.customers, allow_replay=True)
     analysis = (*summarize_behavior(data), summarize_coverage(data))
+    silent = summarize_silent_churn(data) if CASH_FIELDS.issubset(data.columns) else None
+    replay = replay_report(raw_snapshot, unique_snapshot, compared=False) if raw_snapshot != unique_snapshot or silent is not None else ""
     comparison = ""
     output = args.output_dir or Path(__file__).resolve().parent / "pilot"
     filename = "EDA_RAW.md"
     if args.compare_with is not None:
-        clean = load_raw(args.compare_with, args.customers)
+        clean, (clean_snapshot, _) = load_monthly_data(args.compare_with, args.customers, allow_replay=False)
         flag = clean.get(LOGIN_FLAG)
         if flag is None or not flag.equals(clean.app_logins.isna()):
             parser.error(f"The clean input must have a boolean {LOGIN_FLAG} flag matching missing logins.")
         clean_analysis = (*summarize_behavior(clean), summarize_coverage(clean))
         before_flags = data[LOGIN_FLAG].sum() if LOGIN_FLAG in data.columns else 0
         comparison = make_comparison(analysis, clean_analysis, before_flags, flag.sum())
+        clean_silent = summarize_silent_churn(clean) if CASH_FIELDS.issubset(clean.columns) else None
+        if (silent is None) != (clean_silent is None):
+            parser.error("The raw and clean inputs must use the same cash-flow schema.")
+        if silent is not None:
+            labels_match = silent[0].sort_index().equals(clean_silent[0].sort_index())
+            trend_matches = silent[1].equals(clean_silent[1])
+            comparison += (
+                "Nhóm Silent Churn và chuỗi đăng nhập, dòng tiền cũng khớp trước–sau.\n\n"
+                if labels_match and trend_matches else
+                "Kết quả Silent Churn có chênh lệch giữa bản thô và bản sạch.\n\n"
+            )
+        silent = clean_silent
+        if raw_snapshot != unique_snapshot or silent is not None:
+            replay = replay_report(raw_snapshot, clean_snapshot, compared=True)
         data, analysis = clean, clean_analysis
         output = args.output_dir or ROOT / "02_data_cleaning" / "eda"
         filename = "EDA_BEFORE_AFTER.md"
 
     eligible, recovery, monthly, coverage = analysis
-    report = make_report(data, *analysis, comparison=comparison)
+    report = make_report(data, *analysis, comparison=comparison, replay=replay,
+                         silent=silent_churn_report(silent[0]) if silent is not None else "")
     output.mkdir(parents=True, exist_ok=True)
     save_channel_chart(monthly, output / "channels.png")
     save_recovery_chart(recovery, output / "recovery.png")
     save_coverage_chart(coverage, output / "login_coverage.png")
+    if silent is not None:
+        save_silent_churn_chart(silent[1], output / "silent_churn.png")
     (output / filename).write_text(report, encoding="utf-8")
     mode = "Before/after" if comparison else "Raw"
     print(f"{mode} EDA: {len(eligible):,} eligible customers, {recovery.to_numpy().sum():,} in the recovery cohort.")

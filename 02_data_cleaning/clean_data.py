@@ -17,6 +17,7 @@ BEHAVIOR = "synthetic_behavior_monthly.csv"
 FLAG = "app_logins_missing"
 CHANNELS = ["atm_txn", "app_txn", "branch_txn"]
 TRANSACTION_COUNTS = ["txn_count", *CHANNELS]
+CASH_FIELDS = ["monthly_inflow", "monthly_outflow", "ending_balance", "salary_received"]
 BEHAVIOR_COUNTS = ["app_attempts", "app_failures", "app_logins", "tickets_opened", "tickets_closed", "tickets_open_eom"]
 CSV_TEXT = {"dtype": "string", "keep_default_na": False}
 
@@ -56,9 +57,36 @@ def read_counts(frame, columns, nullable=None):
     return pd.DataFrame(counts, index=frame.index)
 
 
-def prepare_clean_data(transactions, behavior, customer_ids):
-    validate_keys(transactions, [*TRANSACTION_COUNTS, "txn_amount", "last_txn_date"], customer_ids, TRANSACTIONS)
-    validate_keys(behavior, [*BEHAVIOR_COUNTS, "app_incident_exposed"], customer_ids, BEHAVIOR)
+def validate_cash_flows(transactions, customers, no_transactions):
+    if not set(CASH_FIELDS).intersection(transactions.columns):
+        return
+    absent = sorted(set(CASH_FIELDS).difference(transactions.columns))
+    if absent or "balance" not in customers:
+        raise ValueError("Cash-flow validation requires all four cash-flow fields and the Kaggle starting balance.")
+
+    cents = {}
+    for field in ("txn_amount", *CASH_FIELDS[:3]):
+        value = transactions[field]
+        require_rows(transactions, ~value.str.fullmatch(r"[0-9]{1,12}(\.[0-9]{1,2})?"), f"{field} must be a non-negative euro amount with up to two decimal places")
+        cents[field] = pd.to_numeric(value).mul(100).round().astype("int64")
+    require_rows(transactions, cents["txn_amount"].ne(cents["monthly_inflow"] + cents["monthly_outflow"]),
+                 "Gross amounts must equal inflow plus outflow")
+    salary = transactions.salary_received
+    require_rows(transactions, ~salary.isin(["True", "False"]) | (salary.eq("True") & (no_transactions | cents["monthly_inflow"].eq(0))),
+                 "Salary receipt must be a boolean with a positive inflow in a transaction month")
+
+    cash = transactions[KEY].assign(**cents).sort_values(KEY)
+    initial = pd.to_numeric(customers.set_index("customer_id").balance, errors="coerce")
+    january = cash.month.eq(MONTHS[0])
+    opening = cash.groupby("customer_id").ending_balance.shift().astype("Int64")
+    opening.loc[january] = cash.loc[january, "customer_id"].map(initial).mul(100).round().astype("Int64")
+    require_rows(cash, opening.lt(0) | cash.ending_balance.ne(opening + cash.monthly_inflow - cash.monthly_outflow),
+                 "Closing balances must reconcile with opening balance, inflow and outflow")
+
+
+def prepare_clean_data(transactions, behavior, customers):
+    validate_keys(transactions, [*TRANSACTION_COUNTS, "txn_amount", "last_txn_date"], customers.customer_id, TRANSACTIONS)
+    validate_keys(behavior, [*BEHAVIOR_COUNTS, "app_incident_exposed"], customers.customer_id, BEHAVIOR)
     tx_counts = read_counts(transactions, TRANSACTION_COUNTS)
     behavior_counts = read_counts(behavior, BEHAVIOR_COUNTS, nullable="app_logins")
     require_rows(
@@ -72,6 +100,7 @@ def prepare_clean_data(transactions, behavior, customer_ids):
         transactions, ~amounts.between(0, float("inf"), inclusive="left") | (no_transactions & amounts.ne(0)),
         "Transaction amounts must be finite and non-negative, and zero for months with no transactions",
     )
+    validate_cash_flows(transactions, customers, no_transactions)
 
     dates = pd.to_datetime(transactions.last_txn_date, format="%Y-%m-%d", errors="coerce")
     valid_date = transactions.last_txn_date.str.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
@@ -101,19 +130,28 @@ def prepare_clean_data(transactions, behavior, customer_ids):
     return behavior.assign(app_logins=behavior_counts.app_logins, app_logins_missing=behavior_counts.app_logins.isna())
 
 
-def verify_login_gap(behavior, log_path):
+def verify_injected_issues(behavior, duplicate_transactions, log_path):
     log = pd.read_csv(log_path, usecols=[*KEY, "column", "defect"], **CSV_TEXT)
-    log = log.loc[log.column.eq("app_logins") & log.defect.eq("missing_app_logins")]
-    require_rows(log, log.duplicated(KEY, keep=False), "Duplicate login key in the injection log")
+    missing_logins = log.loc[log.column.eq("app_logins") & log.defect.eq("missing_app_logins")]
+    require_rows(missing_logins, missing_logins.duplicated(KEY, keep=False), "Duplicate login key in the injection log")
     actual = pd.MultiIndex.from_frame(behavior.loc[behavior[FLAG], KEY])
-    reference = pd.MultiIndex.from_frame(log[KEY])
+    reference = pd.MultiIndex.from_frame(missing_logins[KEY])
     difference = actual.symmetric_difference(reference)
     if not difference.empty:
         examples = ", ".join(f"{customer}/{month}" for customer, month in difference[:5])
         raise ValueError(f"Login gap does not match the injection log at {len(difference):,} keys. Examples: {examples}.")
+    replay_log = log.loc[log.defect.eq("duplicate_transaction_row") & log.column.eq("*")]
+    observed_copies = duplicate_transactions.value_counts(KEY).sort_index()
+    logged_copies = replay_log.value_counts(KEY).sort_index()
+    differences = observed_copies.subtract(logged_copies, fill_value=0).loc[lambda counts: counts.ne(0)]
+    if not differences.empty:
+        examples = ", ".join(f"{customer}/{month}" for customer, month in differences.index[:5])
+        raise ValueError(f"Transaction replays do not match the injection log at {len(differences):,} keys. Examples: {examples}.")
 
 
-def quality_report(transactions, behavior):
+def quality_report(transactions, behavior, raw_transaction_rows):
+    raw_rows = f"{raw_transaction_rows:,}".replace(",", ".")
+    copies = f"{raw_transaction_rows - len(transactions):,}".replace(",", ".")
     rows = f"{len(behavior):,}".replace(",", ".")
     flagged = f"{behavior[FLAG].sum():,}".replace(",", ".")
     zero_logins = f"{behavior.app_logins.eq(0).sum():,}".replace(",", ".")
@@ -124,8 +162,10 @@ Dữ liệu sau làm sạch giữ các giá trị quan sát được. Báo cáo 
 
 | Chỉ số | Bản thô | Bản sạch |
 |---|---:|---:|
-| Dòng trong mỗi bảng | {rows} | {rows} |
-| Khóa khách hàng–tháng thiếu hoặc trùng | 0 | 0 |
+| Dòng giao dịch | {raw_rows} | {rows} |
+| Dòng hành vi | {rows} | {rows} |
+| Bản sao hoàn toàn trong bảng giao dịch | {copies} | 0 |
+| Khóa thiếu hoặc trùng có xung đột | 0 | 0 |
 | Vi phạm định dạng, phạm vi hoặc đối soát | 0 | 0 |
 | Lượt đăng nhập thiếu | {flagged} | {flagged} |
 | Lượt đăng nhập quan sát bằng 0 | {zero_logins} | {zero_logins} |
@@ -136,8 +176,10 @@ Dữ liệu sau làm sạch giữ các giá trị quan sát được. Báo cáo 
 
 - Cột app_logins là số nguyên cho phép thiếu. CSV lưu NA dưới dạng ô trống. Cờ app_logins_missing là boolean, bằng True đúng tại các ô đó.
 - Các tháng có 0 giao dịch giữ ngày giao dịch trống. Các ngày còn lại thuộc đúng tháng quan sát.
+- Bản sao hoàn toàn được loại bỏ trước khi kiểm tra khóa. Dòng cùng khóa có giá trị khác nhau làm quy trình dừng.
 - Đã đối soát tổng giao dịch theo ba kênh, lượt thử app và tồn yêu cầu hỗ trợ.
-- Danh sách khóa được gắn cờ khớp nhật ký lỗi. Nhật ký chỉ được đọc theo khóa, tên cột và loại lỗi để kiểm chứng.
+- Khi có các cột dòng tiền, đã đối soát tổng giá trị giao dịch, dòng tiền và số dư giữa các tháng đến cent.
+- Khóa đăng nhập thiếu và số bản sao theo khóa khớp nhật ký lỗi. Nhật ký cung cấp khóa, tên cột và loại lỗi để kiểm chứng.
 """
 
 
@@ -195,18 +237,23 @@ def main():
         parser.error("The output directory must be separate from the raw input directory.")
 
     try:
-        customers = pd.read_csv(args.customers, usecols=["customer_id"], **CSV_TEXT).customer_id
-        if customers.empty or customers.eq("").any() or customers.duplicated().any():
+        customers = pd.read_csv(args.customers, usecols=lambda name: name in {"customer_id", "balance"}, **CSV_TEXT)
+        if "customer_id" not in customers or customers.empty or customers.customer_id.eq("").any() or customers.customer_id.duplicated().any():
             raise ValueError("The Kaggle input must contain unique, non-empty customer IDs.")
         transaction_bytes = (args.input_dir / TRANSACTIONS).read_bytes()
-        transactions = pd.read_csv(BytesIO(transaction_bytes), **CSV_TEXT)
+        raw_transactions = pd.read_csv(BytesIO(transaction_bytes), **CSV_TEXT)
+        duplicates = raw_transactions.duplicated()
+        transactions = raw_transactions.loc[~duplicates]
         behavior = pd.read_csv(args.input_dir / BEHAVIOR, **CSV_TEXT)
         clean = prepare_clean_data(transactions, behavior, customers)
-        verify_login_gap(clean, args.injection_log)
-        write_clean_data(args.output_dir, transaction_bytes, clean, quality_report(transactions, clean))
+        verify_injected_issues(clean, raw_transactions.loc[duplicates, KEY], args.injection_log)
+        if duplicates.any():
+            transaction_bytes = transactions.to_csv(index=False).encode("utf-8")
+        write_clean_data(args.output_dir, transaction_bytes, clean, quality_report(transactions, clean, len(raw_transactions)))
     except (ValueError, OSError) as error:
         parser.exit(1, f"Cleaning failed: {error}\n")
-    print(f"Clean data: {len(clean):,} rows per table, {clean[FLAG].sum():,} app login gaps flagged.")
+    print(f"Clean data: {len(clean):,} rows per table, {duplicates.sum():,} replays removed, "
+          f"{clean[FLAG].sum():,} app login gaps flagged.")
 
 
 if __name__ == "__main__":

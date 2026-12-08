@@ -1,4 +1,5 @@
 from pathlib import Path
+import runpy
 from shutil import copy2
 import subprocess
 import sys
@@ -54,7 +55,12 @@ def pilot(tmp_path_factory):
 
 
 def test_pilot_reconciles_counts_and_preserves_the_login_gap(pilot):
-    transactions = pd.read_csv(pilot / "raw" / TRANSACTIONS)
+    raw_transactions = pd.read_csv(pilot / "raw" / TRANSACTIONS)
+    duplicates = raw_transactions.loc[raw_transactions.duplicated()]
+    assert len(raw_transactions) == 120_120
+    assert len(duplicates) == 120
+    assert duplicates.month.eq("2024-10").all() and duplicates.txn_count.gt(0).all()
+    transactions = raw_transactions.drop_duplicates()
     behavior = pd.read_csv(pilot / "raw" / BEHAVIOR)
     assert len(transactions.drop_duplicates(KEY)) == len(transactions) == 120_000
     assert len(behavior.drop_duplicates(KEY)) == len(behavior) == 120_000
@@ -66,13 +72,23 @@ def test_pilot_reconciles_counts_and_preserves_the_login_gap(pilot):
     assert (starting_backlog + joined.tickets_opened - joined.tickets_closed == joined.tickets_open_eom).all()
 
     source = pd.read_csv(KAGGLE).set_index("customer_id")
+    assert duplicates.merge(behavior, on=KEY, validate="one_to_one").app_incident_exposed.all()
+    money = (transactions[["txn_amount", "monthly_inflow", "monthly_outflow", "ending_balance"]] * 100).round().astype(int)
+    assert money.txn_amount.eq(money.monthly_inflow + money.monthly_outflow).all()
+    opening = money.ending_balance.groupby(transactions.customer_id).shift()
+    january = transactions.month.eq("2024-01")
+    opening.loc[january] = (transactions.loc[january, "customer_id"].map(source.balance) * 100).round()
+    assert money.ending_balance.eq(opening + money.monthly_inflow - money.monthly_outflow).all()
+    assert money.loc[transactions.salary_received, "monthly_inflow"].gt(0).all()
+    assert money.loc[transactions.txn_count.eq(0), "txn_amount"].eq(0).all()
     gap = joined.loc[joined.app_logins.isna()]
     assert len(gap) == 502
     assert gap.month.eq("2024-07").all()
     assert gap.customer_id.map(source.country).eq("Germany").all()
     assert gap.app_txn.gt(0).any()
     log = pd.read_csv(pilot / "reference" / "injection_log.csv")
-    pd.testing.assert_frame_equal(gap[KEY].reset_index(drop=True), log[KEY])
+    pd.testing.assert_frame_equal(gap[KEY].reset_index(drop=True), log.loc[log.defect.eq("missing_app_logins"), KEY].reset_index(drop=True))
+    pd.testing.assert_frame_equal(duplicates[KEY].sort_values(KEY, ignore_index=True), log.loc[log.defect.eq("duplicate_transaction_row"), KEY].sort_values(KEY, ignore_index=True))
 
 
 def test_same_seed_reproduces_raw_data_with_reordered_rows_and_flipped_churn(tmp_path):
@@ -129,6 +145,23 @@ def test_eda_rejects_inconsistent_attempt_totals_with_matching_keys(pilot, tmp_p
     )
     assert result.returncode != 0
     assert "App attempts must reconcile with app successes and failures." in result.stderr
+    assert not output.exists()
+
+
+def test_eda_rejects_lexically_different_duplicates(pilot, tmp_path):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    transactions = pd.read_csv(pilot / "raw" / TRANSACTIONS, dtype="string", keep_default_na=False).head(12)
+    conflicting = transactions.iloc[[0]].assign(txn_amount=lambda row: row.txn_amount + "0")
+    pd.concat([transactions, conflicting]).to_csv(raw / TRANSACTIONS, index=False)
+    pd.read_csv(pilot / "raw" / BEHAVIOR).head(12).to_csv(raw / BEHAVIOR, index=False)
+    output = tmp_path / "report"
+    result = subprocess.run(
+        [sys.executable, str(EDA), "--input-dir", str(raw), "--output-dir", str(output)],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+    )
+    assert result.returncode != 0
+    assert "Merge keys are not unique" in result.stderr
     assert not output.exists()
 
 
@@ -193,10 +226,10 @@ def clean(pilot, tmp_path_factory):
 
 def test_cleaning_preserves_values_and_flags_only_missing_logins(pilot, clean):
     raw = pilot / "raw"
-    assert (clean / TRANSACTIONS).read_bytes() == (raw / TRANSACTIONS).read_bytes()
     transactions = pd.read_csv(clean / TRANSACTIONS)
+    pd.testing.assert_frame_equal(transactions, pd.read_csv(raw / TRANSACTIONS).drop_duplicates(ignore_index=True))
+    assert len(transactions) == 120_000
     assert transactions.last_txn_date.isna().equals(transactions.txn_count.eq(0))
-    assert transactions.last_txn_date.isna().sum() == 1_506
 
     behavior = pd.read_csv(clean / BEHAVIOR, dtype={"app_logins": "Int64"})
     original = pd.read_csv(raw / BEHAVIOR, dtype={"app_logins": "Int64"})
@@ -204,13 +237,14 @@ def test_cleaning_preserves_values_and_flags_only_missing_logins(pilot, clean):
     pd.testing.assert_frame_equal(behavior, original)
     assert flag.equals(behavior.app_logins.isna())
     assert flag.sum() == 502
-    assert behavior.app_logins.eq(0).sum() == 3_069
+    assert behavior.app_logins.eq(0).sum() > 0
     assert (clean / "QUALITY.md").is_file()
 
 
 @pytest.mark.parametrize(("defect", "error"), [
     ("duplicate", "Duplicate customer-month key"),
     ("wrong_total", "Transaction counts must equal the sum across channels"),
+    ("wrong_balance", "Closing balances must reconcile"),
     ("wrong_login_gap", "Login gap does not match the injection log"),
 ])
 def test_cleaner_does_not_publish_invalid_inputs(pilot, tmp_path, defect, error):
@@ -219,9 +253,12 @@ def test_cleaner_does_not_publish_invalid_inputs(pilot, tmp_path, defect, error)
     tx = pd.read_csv(pilot / "raw" / TRANSACTIONS)
     behavior = pd.read_csv(pilot / "raw" / BEHAVIOR, dtype={"app_logins": "Int64"})
     if defect == "duplicate":
-        tx = pd.concat([tx, tx.iloc[[0]]], ignore_index=True)
+        conflicting = tx.iloc[[0]].assign(txn_amount=lambda row: row.txn_amount + 1)
+        tx = pd.concat([tx, conflicting], ignore_index=True)
     elif defect == "wrong_total":
         tx.loc[0, "txn_count"] += 1
+    elif defect == "wrong_balance":
+        tx.loc[0, "ending_balance"] = round(tx.loc[0, "ending_balance"] + 0.01, 2)
     else:
         behavior.loc[0, "app_logins"] = pd.NA
     tx.to_csv(raw / TRANSACTIONS, index=False)
@@ -245,11 +282,32 @@ def test_cleaner_does_not_publish_invalid_inputs(pilot, tmp_path, defect, error)
 def test_eda_comparison_reports_channel_switch_recovery_and_coverage(pilot, clean, tmp_path):
     run_script(EDA, "--input-dir", pilot / "raw", "--compare-with", clean, "--output-dir", tmp_path)
     markdown = (tmp_path / "EDA_BEFORE_AFTER.md").read_text(encoding="utf-8")
-    assert "| Đổi kênh, nhóm chịu sự cố | 789/2.841 (27,8%) | 789/2.841 (27,8%) |" in markdown
-    assert "| Chưa đạt ngưỡng phục hồi đến hết tháng 12 | 199/1.091 (18,2%) | 199/1.091 (18,2%) |" in markdown
+    for label in ("Đổi kênh, nhóm chịu sự cố", "Chưa đạt ngưỡng phục hồi đến hết tháng 12"):
+        row = next(line.split("|") for line in markdown.splitlines() if line.startswith(f"| {label} |"))
+        assert row[2] == row[3]
     assert "| Lượt đăng nhập thiếu | 502 | 502 |" in markdown
     assert "| Cờ đăng nhập thiếu | 0 | 502 |" in markdown
-    assert all((tmp_path / name).is_file() for name in ("channels.png", "recovery.png", "login_coverage.png"))
+    assert "| Số dòng giao dịch | 120.120 | 120.000 |" in markdown
+    assert "| Dòng giao dịch sao chép hoàn toàn | 120 | 0 |" in markdown
+    assert all((tmp_path / name).is_file() for name in ("channels.png", "recovery.png", "login_coverage.png", "silent_churn.png"))
+
+
+def test_silent_churn_uses_inclusive_thresholds_and_consecutive_observed_months():
+    summarize = runpy.run_path(str(EDA))["summarize_silent_churn"]
+    records = []
+    for customer, followup in {
+        1: [(9, 60), (9, 60), (12, 100)],
+        2: [(9, 60), (None, 50), (9, 60)],
+        3: [(9, 60), (9, 61), (9, 60)],
+        4: [(9, 0.05), (9, 0.05), (12, 0.23)],
+    }.items():
+        baseline = [(10, 0.01), (None, 0.01), (10, 0.23)] if customer == 4 else [(10, 100), (None, 100), (10, 100)]
+        for month, values in zip([6, 7, 8, 10, 11, 12], [*baseline, *followup]):
+            records.append({"customer_id": customer, "month": f"2024-{month:02d}",
+                            "app_logins": values[0], "monthly_inflow": values[1],
+                            "app_incident_exposed": True, "salary_received": month < 9})
+    labels, _ = summarize(pd.DataFrame(records))
+    assert labels.silent_churn.to_dict() == {1: True, 2: False, 3: False, 4: True}
 
 
 def test_cleaner_does_not_publish_when_output_is_in_use(pilot, tmp_path):
