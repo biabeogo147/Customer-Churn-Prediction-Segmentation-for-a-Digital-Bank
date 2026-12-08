@@ -1,0 +1,13 @@
+# Capstone Report
+
+The English report scaffold follows the eight modules in the [Capstone assignment](../../Customer%20Churn%20Prediction%20%26%20Segmentation%20for%20a%20Digital%20Bank.pdf). Use the [team backlog](../project-management/BACKLOG.md) to coordinate chapter drafts.
+
+## Build the PDF
+
+Run from this directory with TeX Live, XeLaTeX, and `latexmk` available.
+
+```sh
+latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build main.tex
+```
+
+The preview is `build/main.pdf`. Edit the cover fields in [cover.tex](cover.tex) and the module headings or chapter drafts in [chapters](chapters/). The cover uses the HUST/SoICT styling and logo from the supplied WikiPulse template.

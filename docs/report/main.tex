@@ -1,0 +1,38 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{report}
+
+\usepackage{fontspec}
+\usepackage[american]{babel}
+\usepackage{graphicx}
+\usepackage[margin=27mm]{geometry}
+\usepackage{setspace}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Customer Churn Prediction and Segmentation for a Digital Bank}
+}
+\setcounter{tocdepth}{1}
+\setstretch{1.15}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{cover}
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\begingroup
+  \small
+  \setstretch{1}
+  \tableofcontents
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+
+\input{chapters/01-business-understanding-and-data-generation}
+\input{chapters/02-exploratory-data-analysis}
+\input{chapters/03-data-cleaning}
+\input{chapters/04-feature-engineering}
+\input{chapters/05-model-development}
+\input{chapters/06-model-deployment}
+\input{chapters/07-model-monitoring}
+\input{chapters/08-final-report-and-presentation}
+\end{document}
