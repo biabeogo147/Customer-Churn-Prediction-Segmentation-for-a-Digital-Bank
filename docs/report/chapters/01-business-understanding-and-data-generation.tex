@@ -1,5 +1,74 @@
 \chapter{Business Understanding and Data Generation}
 \section{Business Problem}
+
+\emph{When the app recovers, does the customer relationship recover too?}
+A customer can resume using the app while receiving less money into the account.
+Another customer may move transactions to an ATM or a branch and continue using
+the bank at the same level. These patterns call for different responses. The
+first warrants a closer look at the customer's relationship with the bank, while
+the second may call for better support across channels.
+
+The capstone aims to predict customer churn, segment customers by behavior, and
+use the two results to guide retention decisions. The analysis in this report
+examines how customers respond to a simulated service incident and which
+observations could inform those later tasks.
+
 \section{Key Performance Indicators}
+
+\begin{itemize}
+  \item \textbf{Kaggle churn rate.} The proportion of customer records labeled
+        as churned. In the source data, 2,037 of 10,000 customers are labeled
+        as churned (20.37\%).
+  \item \textbf{App failure rate.} Failed app transactions divided by attempted
+        app transactions. This measures technical recovery.
+  \item \textbf{Channel switching and transaction recovery.} Both use each
+        customer's June--August activity as the baseline. Channel switching
+        tracks customers who compensate for a drop in app transactions through
+        ATMs or branches. Recovery tracks the first month in which transaction
+        volume returns to the threshold defined in Section~\ref{sec:behavioral-patterns}.
+  \item \textbf{Silent Churn indicator.} The share of eligible customers whose
+        logins reach the recovery threshold while their cash inflow remains below
+        its threshold. This is a measure of simulated behavior.
+\end{itemize}
+
+Customer lifetime value and retention cost are relevant to prioritizing
+interventions. Estimating them requires a separate set of assumptions on
+revenue and intervention costs.
+
 \section{Data Sources}
+
+The Kaggle \emph{Bank Customer Churn Prediction} dataset contains one row per
+customer and 12 fields. It provides demographics, account attributes, an
+activity indicator, and a binary churn label. The label is undated, so the
+dataset supports a static classification benchmark. Evaluating prediction
+for a future quarter requires dated churn outcomes.
+
+The synthetic data use the same 10,000 customer IDs and contain monthly
+observations from January through December 2024. The transaction table records
+successful transactions by channel, transaction amounts, cash inflow and
+outflow, and month-end balance. The behavior table records app activity, failed
+attempts, and support requests. The two tables join on customer ID and month.
+Each clean table contains 120,000 customer-month observations.
+
 \section{Synthetic Data and Data Dictionary}
+
+We use seed 42 for the main analysis. Customer attributes help set the
+initial level of activity and channel preferences. The simulation adds
+individual differences and seasonality to produce monthly activity. June
+through August form the reference period. In September, a randomly selected
+55\% of customers face a modeled app failure probability of 45\% per attempt.
+The usual modeled probability is 3\%. October through December form the
+follow-up period.
+
+The simulation allows customers to retry failed app transactions through
+another channel. The effect of the incident can carry into later months
+depending on the level of disruption and outstanding support requests.
+Payroll receipt can change separately from channel use and login recovery.
+The original Kaggle churn label is reserved for analysis.
+
+The ledger uses the Kaggle balance as a simulated January opening balance.
+Each month's closing balance is its opening balance plus inflow minus outflow,
+and it becomes the next month's opening balance. The
+\path{data/data_dictionary.md} file records these assumptions and field
+definitions. The July login recording gap and the October replayed
+transaction records are injected after simulating customer behavior.

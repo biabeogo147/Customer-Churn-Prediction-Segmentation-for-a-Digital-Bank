@@ -1,4 +1,80 @@
 \chapter{Exploratory Data Analysis}
 \section{Data Distributions}
+
+The Kaggle benchmark has 10,000 unique customer IDs. The median customer age
+is 37, and 3,617 records have a zero account balance. The target distribution
+contains 2,037 churned customers and 7,963 labeled as non-churners.
+These figures come from the original customer table. The monthly analysis
+that follows uses the cleaned seed 42 simulation.
+
 \section{Churn by Customer Group}
+
+Table~\ref{tab:kaggle-churn-by-activity} shows a difference of 12.6 percentage
+points between the two activity groups. This is a descriptive association
+in the Kaggle sample. It gives the classification stage a relevant
+benchmark feature to evaluate.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Observed churn by activity status in the original Kaggle dataset.}
+  \label{tab:kaggle-churn-by-activity}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Activity status & Customers & Churned & Churn rate \\
+    \midrule
+    Inactive & 4,849 & 1,302 & 26.9\% \\
+    Active & 5,151 & 735 & 14.3\% \\
+    \midrule
+    All customers & 10,000 & 2,037 & 20.4\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 \section{Behavioral Patterns}
+\label{sec:behavioral-patterns}
+
+\subsection{Channel switching during the incident}
+
+The channel analysis includes customers who averaged at least five transactions
+per month during June--August and completed at least half of them through the
+app. We flag a channel switch when September app transactions fall by at least
+25\%, transactions through ATMs and branches increase, and total transactions
+remain at least 90\% of the customer's baseline. The pattern appears in 821
+of 2,787 affected customers (29.5\%) and 169 of 2,278 comparison customers
+(7.4\%). Figure~\ref{fig:channel-switching} shows how the two cohorts move
+across channels around the incident.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{assets/channel_switching.pdf}
+  \caption{Channel volume in seed 42, indexed to each cohort's June--August
+    mean for that channel. The dotted line marks the September incident.}
+  \label{fig:channel-switching}
+\end{figure}
+
+\subsection{Technical and behavioral recovery}
+
+The affected cohort's app failure rate fell from 44.8\% in September to
+2.9\% in October. Of the 1,014 affected customers whose September total
+transactions fell by at least 20\%, 164 (16.2\%) never reached 90\% of
+their baseline transaction volume during October--December.
+
+\subsection{Silent Churn after login recovery}
+
+Eligible customers have at least two observed login months, a positive
+mean login count, and positive inflow in at least two months in June--August.
+Silent Churn requires two consecutive months in October--December with
+logins at least 90\% of baseline and inflow at most 60\%. The rule identifies
+319 of 5,238 affected customers (6.1\%) and 112 of 4,261 comparison
+customers (2.6\%) among those eligible.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.90\linewidth]{assets/silent_churn.pdf}
+  \caption{Login recovery and inflow decline for the 431 flagged customers
+    in seed 42. Each line averages ratios to individual June--August baselines.}
+  \label{fig:silent-churn}
+\end{figure}
+
+Figure~\ref{fig:silent-churn} illustrates the gap among flagged customers.
+Applying the pattern in practice requires validation against dated outcomes.

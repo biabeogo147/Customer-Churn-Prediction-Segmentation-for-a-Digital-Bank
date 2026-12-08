@@ -1,4 +1,45 @@
 \chapter{Data Cleaning}
 \section{Data Quality Issues}
+
+The seed 42 simulation includes 120 replayed October transaction rows in
+the affected group and 502 missing July login counts in Germany (20.0\% of
+2,509 rows). Successful app transactions appear in 468 of the missing-login
+rows. The 1,646 blank dates for months with zero transactions are valid.
+
 \section{Cleaning Decisions}
+
+We remove exact copies and check customer-month coverage. Conflicting rows
+with the same key halt the run. We keep missing logins as \texttt{NA} with
+\texttt{app\_logins\_missing} flags, preserve 2,992 observed zero counts, and
+retain valid blank dates.
+
+The cleaner reconciles channel totals, app attempts and support backlogs.
+Cash flows and balances reconcile to the cent. The injection log verifies the
+removed copies and flagged gaps.
+
 \section{Before-and-After Comparison}
+
+Replayed records inflate the affected group's October volume by
+1,098 transactions (2.1\%). Table~\ref{tab:cleaning-before-after} shows how
+that error would carry into a recovery KPI based on the raw total.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Before-and-after cleaning metrics for seed 42.}
+  \label{tab:cleaning-before-after}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Measure & Raw & Clean \\
+    \midrule
+    Transaction rows & 120,120 & 120,000 \\
+    Exact transaction copies & 120 & 0 \\
+    Missing app login counts & 502 & 502 \\
+    Rows flagged for missing app logins & --- & 502 \\
+    October transactions, affected group & 53,757 & 52,659 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The EDA uses one row per customer and month on both sides of the behavior
+comparison. Channel switching, transaction recovery and Silent Churn give
+the same results on those comparable observations.

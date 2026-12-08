@@ -17,5 +17,5 @@ Trạng thái gồm **Chưa làm**, **Đang làm**, **Bị chặn** và **Hoàn 
 | DEP-01 | 6 | API, ứng dụng Streamlit và link demo | Chưa phân công | Chưa làm | [Khung chương triển khai](../report/chapters/06-model-deployment.tex) |
 | MON-01 | 7 | Báo cáo drift, hiệu năng và điều kiện huấn luyện lại | Chưa phân công | Chưa làm | [Khung chương giám sát](../report/chapters/07-model-monitoring.tex) |
 | DOC-01 | 8 | Mã LaTeX, bìa, mục lục, tám chương và PDF xem trước | Chưa phân công | Hoàn thành | [Plan khởi tạo](plans/2026-12-08-initial-report.md) · [Hướng dẫn build](../report/README.md) |
-| DOC-02 | 8 | Nội dung báo cáo, khuyến nghị giữ chân và PDF nộp | Chưa phân công | Chưa làm | [Báo cáo](../report/README.md) |
+| DOC-02 | 8 | Nội dung báo cáo, khuyến nghị giữ chân và PDF nộp | Chưa phân công | Đang làm | [Báo cáo](../report/README.md) đã có bản nháp Chương 1–3. |
 | DOC-03 | 8 | Slide PPTX và demo thuyết trình | Chưa phân công | Chưa làm | [Tiến độ](../PROGRESS.md) |

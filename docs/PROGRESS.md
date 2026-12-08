@@ -13,7 +13,7 @@ Cập nhật ngày 08/12/2026. Bản Silent Churn v2 bổ sung dòng tiền và 
 | 5. Phát triển mô hình | Chưa bắt đầu | Huấn luyện và đánh giá mô hình churn, phân cụm và mô tả từng nhóm khách. |
 | 6. Triển khai | Chưa bắt đầu | Đóng gói API, giao diện tra cứu và triển khai demo. |
 | 7. Giám sát | Chưa bắt đầu | Xây báo cáo drift và hiệu năng, xác định điều kiện huấn luyện lại. |
-| 8. Báo cáo và thuyết trình | Đã khởi tạo khung báo cáo | [Mã LaTeX và hướng dẫn build](report/README.md) đã có bìa, mục lục và tám chương theo đề. Còn viết nội dung, khuyến nghị giữ chân và chuẩn bị slide, demo. |
+| 8. Báo cáo và thuyết trình | Đã có bản nháp Chương 1–3 | [Mã LaTeX và hướng dẫn build](report/README.md) đã có nội dung tiếng Anh về bài toán, dữ liệu, EDA và cleaning, cùng hai hình và hai bảng. Còn viết Chương 4–8, khuyến nghị giữ chân và chuẩn bị slide, demo. |
 
 ## Kết quả đã xác minh với seed 42
 
