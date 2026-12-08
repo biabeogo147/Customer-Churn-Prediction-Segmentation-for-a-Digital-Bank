@@ -1,0 +1,32 @@
+\chapter{Module 4--5 Audit Evidence}
+The audit scripts export the source CSV tables. The report builder formats those tables for this appendix. The project build guide names the scripts and the source files for each section.
+
+\section{Feature Coverage and Fold Scores}
+Coverage is counted on the 7,000 training customers. In the fold table, E4P is pruned E4, E5P is jointly pruned E5, and Dec, Inflow, and Balance refer to single removals from E5. Each AP in a given row uses the same evaluation customers for that label and fold.
+
+\input{assets/audit/feature_coverage}
+\input{assets/audit/feature_folds}
+
+\section{Test Operating Points and Paired Intervals}
+The threshold metrics use the model's validation threshold, while the rightmost column reports precision at a fixed 150 contacts. The paired bootstrap uses 2,000 common test samples per experiment. The last column of Table~\ref{tab:audit-bootstrap} subtracts the constant baseline from the fitted model. A negative Brier difference favors the model.
+
+\input{assets/audit/threshold_metrics}
+\input{assets/audit/bootstrap}
+\input{assets/audit/calibration}
+
+\section{Subgroup Counts and Simulated Scenarios}
+Priority refers to membership in the global 150-person list for each experiment. The parenthetical percentage divides the priority count by the group size. The sensitivity runs use a recalculated target and frozen model on the reference test IDs.
+
+\input{assets/audit/subgroups}
+\input{assets/audit/class_sensitivity}
+
+\section{Segmentation Evidence}
+Cluster features are learned separately within each E6 fold. Raw profiles use the full reference snapshot assigned by the fitted segmenter. Coverage counts observed values, and quartiles use the observed rows. Monetary columns are in the same currency as the simulated accounts. App share and inflow and transaction changes use fractions. For a feature with zero coverage, the quartiles are undefined.
+
+\input{assets/audit/segment_folds}
+\input{assets/audit/segment_profiles}
+
+\section{Retention Scenarios}
+The preferred policy maximizes the modeled net contribution. When zero outreach ties at zero net contribution, the result is recorded as no contact. The CSV records cost, gross benefit, contacts, observed churn, and cluster concentration for every policy at every grid point.
+
+\input{assets/audit/retention_sensitivity}

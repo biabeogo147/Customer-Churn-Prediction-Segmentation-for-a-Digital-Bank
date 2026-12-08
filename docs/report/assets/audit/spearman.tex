@@ -1,0 +1,20 @@
+\begingroup\small\setlength{\tabcolsep}{5pt}
+\begin{longtable}{llrr}
+\caption{Flagged Spearman correlations on the 7,000 training customers.}\label{tab:audit-spearman}\\
+\toprule
+First feature & Second feature & Spearman & Overlap \\
+\midrule
+\endfirsthead
+\toprule
+First feature & Second feature & Spearman & Overlap \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+transaction\_amount\_3m & monthly\_inflow\_sum\_3m & 0.9558 & 7000 \\
+balance & avg\_ending\_balance\_3m & 0.9442 & 7000 \\
+transaction\_count\_3m & transaction\_count\_1m & 0.9170 & 7000 \\
+\end{longtable}
+\endgroup

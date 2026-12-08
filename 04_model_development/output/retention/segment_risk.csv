@@ -1,0 +1,11 @@
+experiment,cluster_id,persona,action,test_customers,observed_churn_rate,mean_probability,priority_contacts
+A,0,Payroll interruption,Check whether payroll routing changed and offer help restoring direct deposit.,105,0.19047619047619047,0.15859443858822858,5
+A,1,Established active customers,Maintain service quality and offer card or savings features aligned to observed use.,767,0.19295958279009126,0.1832220133172,61
+A,2,Regular account use,Continue standard service and monitor changes in account usage.,218,0.16055045871559634,0.13690484397573047,13
+A,3,Low recent engagement,Ask about recent usage barriers and offer a short guided reactivation.,358,0.2569832402234637,0.2634383993850044,66
+A,4,Support backlog,Assign open cases for follow-up and contact customers after resolution.,52,0.19230769230769232,0.18627791358340545,5
+B,0,Payroll interruption,Check whether payroll routing changed and offer help restoring direct deposit.,105,0.2571428571428571,0.1957318568813616,102
+B,1,Established active customers,Maintain service quality and offer card or savings features aligned to observed use.,767,0.1121251629726206,0.12214361328327392,5
+B,2,Regular account use,Continue standard service and monitor changes in account usage.,218,0.12844036697247707,0.12063591558108083,5
+B,3,Low recent engagement,Ask about recent usage barriers and offer a short guided reactivation.,358,0.1340782122905028,0.12510615762266286,29
+B,4,Support backlog,Assign open cases for follow-up and contact customers after resolution.,52,0.07692307692307693,0.14725545221352432,9

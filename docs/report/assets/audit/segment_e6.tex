@@ -1,0 +1,23 @@
+\begingroup\small\setlength{\tabcolsep}{5pt}
+\begin{longtable}{lrrr}
+\caption{Experiment B ablation with and without fold-local cluster features.}\label{tab:audit-e6}\\
+\toprule
+Design or difference & Mean AP or delta & Empirical percentiles & Positive folds \\
+\midrule
+\endfirsthead
+\toprule
+Design or difference & Mean AP or delta & Empirical percentiles & Positive folds \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+E5 & 0.1733 & [0.1499, 0.1957] & – \\
+E6 original K=4 & 0.1721 & [0.1491, 0.1950] & – \\
+E6 aligned K=5 & 0.1732 & [0.1495, 0.1975] & – \\
+Original minus E5 & -0.0011 & [-0.0043, 0.0003] & 4/15 \\
+Aligned minus E5 & -0.0001 & [-0.0068, 0.0063] & 7/15 \\
+Aligned minus original & +0.0011 & [-0.0066, 0.0065] & 8/15 \\
+\end{longtable}
+\endgroup

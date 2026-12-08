@@ -1,0 +1,7 @@
+experiment,model,cv_ap,validation_ap,parameters,validation_roc_auc,validation_precision,validation_recall,validation_f1,selected
+A,Logistic Regression,0.43908564764556646,0.4778685032259685,"{'model__class_weight': None, 'model__C': 10}",0.7628228287406531,0.5733333333333334,0.28104575163398693,0.37719298245614036,False
+A,Random Forest,0.6631395457806206,0.6903255445160043,"{'model__min_samples_leaf': 5, 'model__max_depth': 6, 'model__class_weight': None}",0.853589844648077,0.8066666666666666,0.3954248366013072,0.5307017543859649,True
+A,XGBoost,0.6726454007394539,0.6938643645916835,"{'model__scale_pos_weight': 3, 'model__n_estimators': 120, 'model__max_depth': 5, 'model__learning_rate': 0.03}",0.8536692175474322,0.8333333333333334,0.4084967320261438,0.5482456140350878,False
+B,Logistic Regression,0.17318637221536926,0.17884699558481532,"{'model__class_weight': None, 'model__C': 0.1}",0.5549591478329124,0.22,0.17098445595854922,0.1924198250728863,True
+B,Random Forest,0.17422703875318918,0.17845889336173829,"{'model__min_samples_leaf': 20, 'model__max_depth': None, 'model__class_weight': None}",0.5681563204903053,0.23333333333333334,0.18134715025906736,0.20408163265306123,False
+B,XGBoost,0.16737905866230765,0.17030731976211191,"{'model__scale_pos_weight': 3, 'model__n_estimators': 120, 'model__max_depth': 3, 'model__learning_rate': 0.03}",0.5585468442146909,0.22,0.17098445595854922,0.1924198250728863,False

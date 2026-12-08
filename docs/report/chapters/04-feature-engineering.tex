@@ -1,4 +1,44 @@
 \chapter{Feature Engineering}
-\section{Behavioral and RFM Features}
-\section{Preprocessing}
-\section{Class Imbalance and Feature Selection}
+\section{Customer Snapshot and Observation Windows}
+The feature table contains 10,000 customers and 29 candidate predictors as of 31 December 2024. We join the two cleaned monthly tables on customer and month, aggregate the resulting 12 records per customer, then join the Kaggle profile. Each output row carries the customer ID, snapshot date, country, gender, and two app-login coverage counts. The ID supports joins. Country and gender support subgroup evaluation. The coverage counts help diagnose a missing login comparison. The Kaggle label, simulated event and month, and saved split each live outside the feature table.
+
+June--August provides a baseline before the September app incident. October--December measures recent behavior, and July--December supplies the six-month transaction trend. The September failure rate measures incident exposure, while the fourth-quarter rate measures failures during the later period. This design lets a customer have a large September disruption and still recover before the snapshot. It makes behavioral change visible even when recent volume by itself appears ordinary.
+
+\begin{description}
+  \item[Profile (8).] Age, tenure, credit score, product count, credit card, active-member flag, balance, and estimated salary supply the Kaggle benchmark.
+  \item[Recency, frequency, and monetary activity (4).] Days since the most recent successful transaction, transaction count and gross value in Q4, and gross value per successful transaction distinguish inactivity from low-volume account use.
+  \item[Trends and channel behavior (7).] December count, six-month transaction trend, inactive Q4 months, and changes in transactions, logins and app share describe recent engagement. App share uses successful app transactions divided by successful transactions across all channels. Changes in that share use differences between fractions.
+  \item[Service and recovery (5).] The September and Q4 failure rates use attempts as the denominator. Tickets opened during Q4 measure recent demand for support. December unresolved issues measure open work at the cutoff. Recovery status summarizes the EDA recovery rule for eligible customers, with a separate category for those outside that cohort.
+  \item[Financial engagement (5).] Q4 inflow, relative inflow change from the baseline, average Q4 closing balance, the December-minus-August balance delta, and the salary-loss indicator capture funding and balance changes. The salary-loss comparison requires at least two baseline salary receipts. Loss means a run of at least two consecutive Q4 months without salary.
+\end{description}
+
+\section{Training Coverage and Preprocessing}
+The inventory uses the 7,000 training customers. The largest missing component is the salary-loss indicator, undefined for 3,324 customers (47.49\%) who lack the baseline salary history required to assess interruption. The September failure rate is undefined for 352 customers without app attempts. The relative inflow change is undefined for 75 customers with zero baseline inflow. Login change is undefined when either window has fewer than two observed months or the baseline mean is zero. Observed zeros count toward login coverage. Appendix Table~\ref{tab:audit-fe-cov} lists all 29 fields, and the audit inventory provides each definition, unit, window and interpretation.
+
+During classifier training, a log transform compresses selected nonnegative volumes. Numeric branches learn medians with missingness indicators. The recovery category is encoded separately, and the logistic regression branch scales its inputs. All learned transformations are fitted inside the relevant training partition or fold. An indicator allows the model to distinguish an imputed value from an identical observed value. The clustering pipeline uses its own ten behavioral fields and fitted transformations.
+
+\section{Redundancy and Paired Ablations}
+We screened numeric predictors using the absolute Spearman rank correlation on jointly observed training rows. A pair was flagged when \(\lvert\rho\rvert\geq 0.90\) and at least 500 customers had both measurements. Each flagged pair here had complete training overlap (Table~\ref{tab:audit-spearman}). Correlations identify overlapping rankings and motivate matched comparisons. They leave room for one field to carry additional information.
+
+\input{assets/audit/spearman}
+
+The three proposed removals preserve the Q4 transaction count, gross transaction value, and profile balance. They also preserve relative inflow change, the balance delta, and salary interruption. For example, a customer can transact regularly while redirecting their salary. Removing total Q4 inflow in that experiment still leaves an input that measures the direction and magnitude of the funding change. The original June--August and October--December windows are shared by all designs.
+
+Within each label, we fit the same logistic regression (\(C=1\)) across identical stratified folds. Seeds 42, 43, and 44 each define five folds on the saved training customers. E1 is the eight-field profile reference. Full E5 contains all 29 predictors. Three E5 variants drop one candidate each, and joint pruning drops all three. Pruned E4 has the same 23 nonfinancial predictors as pruned E5. Pruned E5 adds only inflow change, balance delta and the salary-loss indicator, so this comparison isolates the three retained financial signals. Differences are calculated on the same fold. The fold spread and wins describe repeatability under resampling of the same customer pool.
+
+\input{assets/audit/feature_comparisons}
+
+With the Kaggle label, full E5 lowered CV AP from 0.439 to 0.430 relative to the profile reference. Adding the three financial signals to pruned E4 lowered mean AP by 0.0019. With the simulated Q1 label, full E5 increased AP from 0.136 to 0.173. The matched financial addition raised mean AP from 0.1451 to 0.1744, with gains in all 15 folds. Inflow decline directly contributes to the simulated hazard described in Chapter~\ref{ch:model-development}. The improvement therefore shows that the pipeline recovers an intended signal in this scenario. The Kaggle comparison tests a different label and produces a different feature conclusion.
+
+\clearpage
+\section{Validation and Feature Choice}
+We fit each design on all 7,000 training customers and used the 1,500 validation customers to select the smallest E5 variant within 0.005 AP of the best E5 validation score. Ties in feature count favor higher AP. E1 and pruned E4 provide reference values. Within the E5 candidates, A favors the 26-field joint prune. B favors the 28-field variant that drops Q4 inflow. For B the 26-field variant falls 0.005122 below the best AP using the displayed six-decimal scores. The two ablation choices characterize the fixed-LR study. Chapter~\ref{ch:model-development} evaluates the original saved A and B pipelines to preserve their holdout comparison.
+
+\input{assets/audit/feature_selection}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.91\textwidth]{../../04_model_development/output/audit/features/paired_ap_deltas.png}
+  \caption{Matched AP differences for the two labels. The horizontal intervals span the smallest and largest paired changes across the 15 folds.}
+  \label{fig:audit-feature-deltas}
+\end{figure}

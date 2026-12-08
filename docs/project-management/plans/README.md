@@ -9,3 +9,5 @@ Mỗi plan mô tả một việc hoặc một nhóm việc liên quan trong [bac
 ## Kế hoạch hiện có
 
 - [DOC-01 · Khởi tạo báo cáo Capstone](2026-12-08-initial-report.md)
+- [FE-01, MOD-01, MOD-02 · Đặc trưng, churn và phân khúc](2026-12-08-modules-4-5.md)
+- [FE-02, MOD-03, MOD-04, MOD-05 · Kiểm chứng sâu Module 4–5](2026-12-08-modules-4-5-deep-audit.md)

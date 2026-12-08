@@ -19,6 +19,39 @@ python -m pytest -q
 - Hai bảng dùng khóa `customer_id` + `month`. Từ điển cột nằm ở `data/data_dictionary.md`.
 - Seed 42 là dữ liệu chính. Chạy seed 43 và 44 ở thư mục riêng khi kiểm tra độ nhạy. Commit `36e5dd5` lưu bản v1.
 
+## Chạy Module 4–5
+
+Tạo môi trường Python 3.12 riêng, rồi chạy từ gốc Capstone:
+
+```bash
+python -m pip install -r 04_model_development/requirements.txt
+python 03_feature_engineering/build_features.py
+python 04_model_development/train_classifiers.py
+python 04_model_development/segment.py
+python 04_model_development/build_retention.py
+```
+
+- Bảng đặc trưng và từ điển nằm trong `03_feature_engineering/output/`. Nhãn Q1 mô phỏng và split theo khách nằm riêng trong `04_model_development/output/`.
+- Giữ benchmark A trên nhãn Kaggle và thí nghiệm B trên nhãn mô phỏng thành hai kết quả riêng. Không học tham số làm sạch đặc trưng, hiệu chỉnh hoặc phân cụm trên tập test.
+- Giữ bảng điểm, mô hình, hồ sơ cụm và ma trận giữ chân trong thư mục đầu ra Module 5. Khi chạy pipeline trên bộ dữ liệu khác, dùng các tùy chọn đường dẫn của script để tránh ghi đè kết quả chính.
+
+### Kiểm chứng sâu Module 4–5
+
+Chạy từ gốc `Capstone_Project` sau khi có mô hình A/B, phân cụm và ma trận giữ chân chính.
+
+```bash
+python 04_model_development/audit_features.py
+python 04_model_development/audit_classification.py
+python 04_model_development/audit_segments.py --history-43 04_model_development/output/audit/history/seed_43/customer_features.csv --history-44 04_model_development/output/audit/history/seed_44/customer_features.csv
+python 04_model_development/audit_retention.py
+python docs/report/build_audit_evidence.py
+python -m pytest -q
+```
+
+- `audit_classification.py` chạy lại bước sinh, làm sạch và tạo đặc trưng của lịch sử seed 43 và 44. Bước tạo dữ liệu trung gian dùng thư mục tạm. Bảng đặc trưng theo seed nằm ở `output/audit/history`. Dùng `--reuse-histories` khi các lịch sử thay thế đã có sẵn.
+- Giữ phân hoạch 7.000/1.500/1.500 cố định và dùng đúng mô hình đã lưu trong đánh giá test. Dùng cùng fold cho các biến thể ablation, học tiền xử lý trong mỗi fold. Bảng theo nhóm giữ mẫu số của từng nhóm và danh sách ưu tiên chung.
+- Ghi rõ tham số giả định khi trình bày kinh tế giữ chân. Báo riêng số ca quan sát trong danh sách và lợi ích ròng kỳ vọng. [Chỉ mục kết quả](04_model_development/output/audit/README.md)
+
 ## Quy ước dữ liệu và tiến độ
 
 - Giữ hai CSV thô làm mốc. Lưu số liệu đối chiếu vào báo cáo chất lượng và báo cáo EDA trước–sau.

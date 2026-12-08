@@ -1,0 +1,5 @@
+margin,relative_effect,cost_eur,policy,contacts,contact_cost_eur,gross_expected_benefit_eur,net_expected_benefit_eur,observed_churn_count,observed_churn_rate,main_cluster_id,main_cluster_persona,main_cluster_share,random_net_sd_eur
+0.0025,0.2,6.0,no_contact,0,0.0,0.0,0.0,0.0,,,,,
+0.0025,0.2,6.0,random,150,900.0,887.7441819666383,-12.25581803336172,18.810000000000002,0.1254,1,Established active customers,0.5109666666666667,51.403331112655586
+0.0025,0.2,6.0,top_risk,150,900.0,1405.5444873408883,505.5444873408883,33.0,0.22,0,Payroll interruption,0.68,
+0.0025,0.2,6.0,positive_expected_net,150,900.0,2039.8372732130765,1139.8372732130765,24.0,0.16,1,Established active customers,0.4266666666666667,

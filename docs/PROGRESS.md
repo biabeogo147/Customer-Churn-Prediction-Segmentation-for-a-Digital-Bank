@@ -9,11 +9,11 @@ Cập nhật ngày 08/12/2026. Bản Silent Churn v2 bổ sung dòng tiền và 
 | 1. Bài toán và sinh dữ liệu | Đã chạy v2 | [Script sinh dữ liệu](../00_data_generation/generate_synthetic.py) và [từ điển dữ liệu](../data/data_dictionary.md) mô tả sự cố app, thay đổi hành vi qua các tháng và cân đối dòng tiền. Hai CSV thô nằm trong [data/raw](../data/raw/). Còn chốt KPI nghiệp vụ cho bài nộp. |
 | 2. EDA | Đã đối chiếu trước–sau | [EDA bản thô](../01_eda/pilot/EDA_RAW.md) và [báo cáo đối chiếu](../02_data_cleaning/eda/EDA_BEFORE_AFTER.md) đo chuyển kênh, phục hồi, Silent Churn và mức đội giao dịch do sao chép. Còn mở rộng EDA theo các phân khúc và KPI đã chốt. |
 | 3. Làm sạch dữ liệu | Hoàn thành trên bản mẫu v2 | [Script làm sạch](../02_data_cleaning/clean_data.py) xuất [bản sạch](../data/clean/) kèm [báo cáo chất lượng](../data/clean/QUALITY.md). Đã loại 120 bản sao giao dịch, giữ 502 ô NA và đối soát cả hai loại lỗi với [nhật ký](../data/reference/injection_log.csv). |
-| 4. Tạo đặc trưng | Chưa bắt đầu | Tạo đặc trưng hành vi và giao dịch theo mốc quan sát. |
-| 5. Phát triển mô hình | Chưa bắt đầu | Huấn luyện và đánh giá mô hình churn, phân cụm và mô tả từng nhóm khách. |
+| 4. Tạo đặc trưng | Đã kiểm chứng sâu | Bảng 10.000 khách tại 31/12/2024. Đã kiểm tra độ đầy đủ, tương quan và ablation trên train. [Từ điển đặc trưng](../03_feature_engineering/output/FEATURE_DICTIONARY.md) · [Báo cáo kiểm chứng](../04_model_development/output/audit/features/FEATURE_AUDIT.md) |
+| 5. Phát triển mô hình | Đã kiểm chứng trên v2 | Có baseline, khoảng bootstrap test, phân tích nhóm khách, kiểm tra seed, độ bền cụm và 27 kịch bản giữ chân. [Chỉ mục kết quả](../04_model_development/output/audit/README.md) |
 | 6. Triển khai | Chưa bắt đầu | Đóng gói API, giao diện tra cứu và triển khai demo. |
 | 7. Giám sát | Chưa bắt đầu | Xây báo cáo drift và hiệu năng, xác định điều kiện huấn luyện lại. |
-| 8. Báo cáo và thuyết trình | Đã có bản nháp Chương 1–3 | [Mã LaTeX và hướng dẫn build](report/README.md) đã có nội dung tiếng Anh về bài toán, dữ liệu, EDA và cleaning, cùng hai hình và hai bảng. Còn viết Chương 4–8, khuyến nghị giữ chân và chuẩn bị slide, demo. |
+| 8. Báo cáo và thuyết trình | Có Chương 1–5 và phụ lục kiểm chứng | Chương 4–5 trình bày quy trình, số liệu chi tiết, mức bất định và giới hạn. Còn viết Chương 6–8 và chuẩn bị slide, demo. [Báo cáo LaTeX](report/README.md) |
 
 ## Kết quả đã xác minh với seed 42
 
@@ -30,3 +30,12 @@ Cập nhật ngày 08/12/2026. Bản Silent Churn v2 bổ sung dòng tiền và 
 | 44 | 284/5.241 (5,4%) | 117/4.271 (2,7%) | 2,0% |
 
 Các lần chạy đã đối soát dòng tiền và số dư đến cent. Các tỷ lệ mô tả kết quả mô phỏng với cùng giả định nghiệp vụ. Bản v1 và kết quả EDA cũ được lưu tại commit `36e5dd5`.
+
+## Module 4–5
+
+- **Đặc trưng.** Ba cặp có Spearman trên 0,90 trên cùng 7.000 khách train. Sau khi bỏ các biến trùng lặp trong cả hai thiết kế đối chiếu, nhóm tài chính làm AP tăng 0,0293 cho B (15/15 fold) và giảm 0,0019 cho A. Theo tiêu chí validation của ablation, A chọn 26 trường và B chọn 28. [So sánh ghép cặp](../04_model_development/output/audit/features/paired_comparisons.csv)
+- **Phân loại.** Random Forest A đạt AP 0,661 (baseline 0,203), ROC-AUC 0,843 và Lift@10% 3,87. Logistic Regression B đạt AP 0,177 (baseline 0,129), ROC-AUC 0,545 và Lift@10% 1,71. Với B, khoảng bootstrap 95% của chênh lệch AP là +0,0197 đến +0,0963, còn chênh lệch Brier và Recall@10% đều có khoảng chứa 0. Qua chín tổ hợp seed, AP của B nằm trong 0,165–0,206. [Bootstrap](../04_model_development/output/audit/classification/bootstrap.csv) · [Kịch bản seed](../04_model_development/output/audit/classification/sensitivity_B.csv)
+- **Phân cụm.** ARI trung vị qua 50 lần bootstrap train là 0,952 trên cùng 1.500 khách validation. Khi sinh lại lịch sử, 54,4% và 52,9% khách test đổi cụm ở seed 43 và 44. Thêm nhãn K=5 vào mô hình B làm AP trung bình giảm khoảng 0,0001 qua các fold ghép cặp. Nhóm gián đoạn nhận lương chiếm 105/1.500 khách test và 102/150 liên hệ theo rủi ro. [Báo cáo phân cụm](../04_model_development/output/audit/segments/SEGMENT_AUDIT.md)
+- **Giữ chân.** Với chi phí €6, uplift giả định 20% và biên quý 0,25%, ưu tiên theo lợi ích ròng đạt €1.139,84 kỳ vọng so với €505,54 khi ưu tiên theo rủi ro. Hai danh sách chứa lần lượt 24 và 33 ca churn mô phỏng. Chính sách kinh tế được chọn trong 24/27 kịch bản, với ba kịch bản chọn không liên hệ. [Báo cáo mô phỏng](../04_model_development/output/audit/retention/REPORT.md)
+
+B và phân cụm dùng lịch sử cùng kỳ được tạo lại trong v2. Kết quả giữ chân phụ thuộc vào hiệu quả liên hệ giả định. Chưa có kết quả churn quý tiếp theo hay thử nghiệm can thiệp từ ngân hàng để xác nhận hai phần này.

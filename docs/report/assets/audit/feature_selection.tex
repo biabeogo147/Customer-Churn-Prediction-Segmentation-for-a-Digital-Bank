@@ -1,0 +1,31 @@
+\begingroup\small\setlength{\tabcolsep}{5pt}
+\begin{longtable}{clrrl}
+\caption{Validation AP and the selected fixed-LR feature design.}\label{tab:audit-fe-val}\\
+\toprule
+Exp. & Design & Fields & AP & Decision \\
+\midrule
+\endfirsthead
+\toprule
+Exp. & Design & Fields & AP & Decision \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+A & E1 profile & 8 & 0.477745 & Context \\
+A & E5 full & 29 & 0.477657 & Eligible \\
+A & Drop Dec count & 28 & 0.477578 & Eligible \\
+A & Drop Q4 inflow & 28 & 0.478370 & Eligible \\
+A & Drop Q4 balance & 28 & 0.477058 & Eligible \\
+A & E4 pruned & 23 & 0.479618 & Context \\
+A & E5 joint prune & 26 & 0.478380 & Selected \\
+B & E1 profile & 8 & 0.133124 & Context \\
+B & E5 full & 29 & 0.179515 & Eligible \\
+B & Drop Dec count & 28 & 0.177201 & Eligible \\
+B & Drop Q4 inflow & 28 & 0.181993 & Selected \\
+B & Drop Q4 balance & 28 & 0.178716 & Eligible \\
+B & E4 pruned & 23 & 0.151438 & Context \\
+B & E5 joint prune & 26 & 0.176871 & Outside band \\
+\end{longtable}
+\endgroup

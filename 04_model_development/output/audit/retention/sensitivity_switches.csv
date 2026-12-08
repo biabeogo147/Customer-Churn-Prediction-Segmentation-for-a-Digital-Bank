@@ -1,0 +1,8 @@
+margin,relative_effect,cost_eur,changed_parameter,from_value,to_value,from_policy,to_policy
+0.00125,0.05,3.0,cost_eur,3.0,6.0,positive_expected_net,no_contact
+0.00125,0.05,6.0,margin,0.00125,0.0025,no_contact,positive_expected_net
+0.00125,0.05,6.0,relative_effect,0.05,0.2,no_contact,positive_expected_net
+0.00125,0.05,12.0,relative_effect,0.05,0.2,no_contact,positive_expected_net
+0.0025,0.05,6.0,cost_eur,6.0,12.0,positive_expected_net,no_contact
+0.0025,0.05,12.0,margin,0.0025,0.005,no_contact,positive_expected_net
+0.0025,0.05,12.0,relative_effect,0.05,0.2,no_contact,positive_expected_net
