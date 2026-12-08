@@ -1,252 +1,262 @@
-"""Module 1 - sinh du lieu tong hop (hanh vi + giao dich) cho Kaggle 'Bank Customer Churn Prediction'.
+"""Generate the monthly app-incident pilot from Kaggle customer profiles."""
 
-Chay:  python generate_synthetic.py
-Dau ra (tinh theo thu muc Ex8):
-  data/raw/synthetic_transactions_monthly.csv
-  data/raw/synthetic_behavior.csv
-  00_data_generation/injection_log.csv        (dap an: cac loi da cai co kiem soat)
-  00_data_generation/data_dictionary.xlsx / data_dictionary.md
-
-Gia dinh thoi gian: snapshot = 2024-12-31. Hanh vi quan sat 12 thang 2024-01..2024-12.
-Nhan churn (Kaggle) duoc hieu la khach roi di sau snapshot; hanh vi chi dung thong tin truoc snapshot.
-"""
+import argparse
 from pathlib import Path
+from shutil import copy2
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import pandas as pd
-from faker import Faker
 
-SEED = 42
+
 ROOT = Path(__file__).resolve().parents[1]
-KAGGLE = ROOT / "Bank Customer Churn Prediction.csv"
-RAW = ROOT / "data" / "raw"
-GEN = ROOT / "00_data_generation"
-RAW.mkdir(parents=True, exist_ok=True)
-
-SNAPSHOT = pd.Timestamp("2024-12-31")
 MONTHS = pd.period_range("2024-01", "2024-12", freq="M")
-CHANNEL_LABEL = {"atm": "ATM", "app": "Mobile App", "branch": "Branch"}
+INCIDENT = pd.Period("2024-09", freq="M")
+TELEMETRY_GAP = "2024-07"
+KEY = ["customer_id", "month"]
+INPUT_COLUMNS = ["customer_id", "country", "age", "active_member", "products_number", "estimated_salary"]
+CHANNELS = ["atm_txn", "app_txn", "branch_txn"]
 
-rng = np.random.default_rng(SEED)
-fake = Faker()
-Faker.seed(SEED)
-
-k = pd.read_csv(KAGGLE)
-n = len(k)
-churn = k["churn"].to_numpy()
-active = k["active_member"].to_numpy()
-age = k["age"].to_numpy()
-prods = k["products_number"].to_numpy()
-sal = k["estimated_salary"].to_numpy()
-germany = (k["country"] == "Germany").to_numpy()
-
-# ------------------------------------------------------------------ giao dich theo thang
-# so giao dich co so / thang: phu thuoc active, so san pham, tuoi (tre dung nhieu hon)
-lam = 5 + 6 * active + 1.2 * prods + np.clip(45 - age, 0, 25) * 0.15
-lam = lam * rng.lognormal(0, 0.25, n)
-
-# churner: ~80% co xu huong giam dan o 6 thang cuoi (con lai khong thay doi -> nhieu thuc te)
-declines = (churn == 1) & (rng.random(n) < 0.8)
-floor = rng.uniform(0.25, 0.6, n)  # muc con lai o thang 12
-ramp = np.clip((np.arange(12) - 5) / 6, 0, 1)  # 0 cho thang 1-6, tang tuyen tinh den 1 o thang 12
-mult = np.ones((n, 12))
-mult[declines] = 1 - np.outer(1 - floor[declines], ramp)
-mult *= rng.normal(1, 0.06, (n, 12))  # nhieu thang
-seasonal = 1 + 0.12 * np.cos((np.arange(12) - 11) / 12 * 2 * np.pi)  # mua vu nhe, dinh o thang 12
-
-txn_count = rng.poisson(np.clip(lam[:, None] * mult * seasonal, 0.05, None))
-
-# cau truc kenh: tre -> app nhieu; lon tuoi -> chi nhanh/ATM nhieu
-app_w = np.clip(0.75 - (age - 18) * 0.009, 0.1, 0.8)
-atm_w = 0.12 + (age - 18) * 0.003
-br_w = np.clip(1 - app_w - atm_w, 0.03, None)
-w = np.stack([atm_w, app_w, br_w], axis=1)
-w = w * rng.lognormal(0, 0.3, w.shape)
-w /= w.sum(axis=1, keepdims=True)
-
-atm = np.zeros((n, 12), int)
-app = np.zeros((n, 12), int)
-br = np.zeros((n, 12), int)
-for m in range(12):
-    for i_chunk in range(0, n, 2000):
-        sl = slice(i_chunk, i_chunk + 2000)
-        draws = np.array([rng.multinomial(c, p) for c, p in zip(txn_count[sl, m], w[sl])])
-        atm[sl, m], app[sl, m], br[sl, m] = draws[:, 0], draws[:, 1], draws[:, 2]
-
-ticket = (40 + (sal / 1000) * 0.5) * rng.lognormal(0, 0.35, n)  # gia tri TB moi giao dich (EUR)
-txn_amount = np.round(txn_count * ticket[:, None] * rng.lognormal(0, 0.15, (n, 12)), 2)
-
-tx = pd.DataFrame(
-    {
-        "customer_id": np.repeat(k["customer_id"].to_numpy(), 12),
-        "month": np.tile([str(p) for p in MONTHS], n),
-        "txn_count": txn_count.ravel(),
-        "txn_amount": txn_amount.ravel(),
-        "atm_txn": atm.ravel(),
-        "app_txn": app.ravel(),
-        "branch_txn": br.ravel(),
-    }
-)
-
-# ------------------------------------------------------------------ hanh vi theo khach
-logins = rng.poisson(np.clip((4 + 12 * active + np.clip(45 - age, 0, 25) * 0.4) * np.where(churn == 1, 0.55, 1.0), 0.1, None))
-complaints = rng.poisson(0.35 + 0.6 * churn + 0.25 * germany)
-svc_calls = complaints + rng.poisson(0.8 + 0.4 * (prods >= 3))
-
-last_idx = np.array([(np.nonzero(r)[0].max() if r.any() else -1) for r in txn_count])
-last_date = []
-for i in range(n):
-    if last_idx[i] < 0:
-        last_date.append(pd.Timestamp("2023-12-15"))
-    else:
-        p = MONTHS[last_idx[i]]
-        last_date.append(pd.Timestamp(fake.date_between(p.start_time.date(), p.end_time.date())))
-
-tot_ch = np.stack([atm.sum(1), app.sum(1), br.sum(1)], axis=1)
-pref = np.array(["ATM", "Mobile App", "Branch"])[tot_ch.argmax(1)]
-
-bh = pd.DataFrame(
-    {
-        "customer_id": k["customer_id"],
-        "app_logins_30d": logins,
-        "complaints_12m": complaints,
-        "customer_service_calls_12m": svc_calls,
-        "last_txn_date": pd.Series(last_date).dt.strftime("%Y-%m-%d"),
-        "preferred_channel": pref,
-    }
-)
-
-clean_tx, clean_bh = tx.copy(), bh.copy()
-
-# ------------------------------------------------------------------ cai loi co kiem soat
-log = []
+# Profiles in order: switch channels, recover gradually, stay disengaged.
+INCIDENT_RETRY = np.array([0.85, 0.25, 0.08])
+POST_INCIDENT_CHANGE = np.array([
+    [0.22, 0.28, 0.65],
+    [0.14, 0.08, 0.55],
+    [0.07, 0.00, 0.43],
+])
 
 
-def L(table, defect, col, idx_or_none, cid, month, orig, new):
-    log.append(dict(table=table, defect_type=defect, column=col, customer_id=cid, month=month,
-                    original_value=orig, injected_value=new))
+def simulate(customers, rng):
+    ids = customers.customer_id.to_numpy()
+    size = len(customers)
+    age = customers.age.to_numpy()
+    active = customers.active_member.to_numpy()
+    products = customers.products_number.to_numpy()
+    salary = customers.estimated_salary.to_numpy()
+
+    monthly_demand = 5 + 6 * active + 1.2 * products + np.clip(45 - age, 0, 25) * 0.15
+    monthly_demand *= rng.lognormal(0, 0.38, size)
+    low_use = rng.random(size) < np.where(active == 1, 0.07, 0.24)
+    monthly_demand[low_use] *= 0.35
+    seasonal = 1 + 0.12 * np.cos((np.arange(12) - 11) / 12 * 2 * np.pi)
+
+    app_weight = np.clip(0.75 - (age - 18) * 0.009, 0.1, 0.8)
+    atm_weight = 0.12 + (age - 18) * 0.003
+    branch_weight = np.clip(1 - app_weight - atm_weight, 0.03, None)
+    weights = np.column_stack([app_weight, atm_weight, branch_weight])
+    weights *= rng.lognormal(0, 0.30, weights.shape)
+    app_probability = weights[:, 0] / weights.sum(axis=1)
+    atm_probability = weights[:, 1] / weights[:, 1:].sum(axis=1)
+    avg_ticket = (40 + 0.5 * salary / 1000) * rng.lognormal(0, 0.35, size)
+
+    exposed = np.zeros(size, dtype=bool)
+    exposed[rng.choice(size, size=round(0.55 * size), replace=False)] = True
+    response = rng.choice(3, size=size, p=[0.40, 0.35, 0.25])
+    backlog = np.zeros(size, dtype=int)
+    transaction_months = []
+    behavior_months = []
+
+    for index, period in enumerate(MONTHS):
+        demand = rng.poisson(monthly_demand * seasonal[index] * rng.lognormal(0, 0.10, size))
+        planned_app = rng.binomial(demand, app_probability)
+        planned_other = demand - planned_app
+        incident_now = exposed & (period == INCIDENT)
+
+        app_attempts = planned_app
+        if period > INCIDENT:
+            later_month = period.ordinal - INCIDENT.ordinal - 1
+            response_probability = POST_INCIDENT_CHANGE[later_month, response] * exposed
+            diverted_or_skipped = rng.binomial(planned_app, response_probability)
+            app_attempts = planned_app - diverted_or_skipped
+            planned_other += diverted_or_skipped * (response == 0)
+
+        app_failures = rng.binomial(app_attempts, np.where(incident_now, 0.45, 0.03))
+        rerouted = rng.binomial(app_failures, np.where(incident_now, INCIDENT_RETRY[response], 0.15))
+        app_success = app_attempts - app_failures
+        other_success = planned_other + rerouted
+        atm_success = rng.binomial(other_success, atm_probability)
+        completed = app_success + other_success
+        amount = np.round(completed * avg_ticket * rng.lognormal(0, 0.15, size), 2)
+
+        # Sampling the maximum of N uniform days approximates the last of N transactions.
+        last_day = np.ceil(
+            period.days_in_month * rng.random(size) ** (1 / np.maximum(completed, 1))
+        ).astype(int).clip(1, period.days_in_month)
+        last_date = (period.start_time + pd.to_timedelta(last_day - 1, unit="D")).strftime(
+            "%Y-%m-%d"
+        ).to_numpy(dtype=object)
+        last_date[completed == 0] = None
+
+        logins = rng.poisson(0.2 + 2 * app_probability + 1.5 * app_attempts)
+        opened = rng.binomial(app_failures, 0.25) + rng.poisson(0.07, size)
+        closure_probability = np.where(incident_now, 0.38, 0.78)
+        if period == INCIDENT + 1:
+            closure_probability[exposed] = 0.60
+        closed = rng.binomial(backlog + opened, closure_probability)
+        backlog = backlog + opened - closed
+
+        keys = {"customer_id": ids, "month": str(period)}
+        transaction_months.append(pd.DataFrame({
+            **keys, "txn_count": completed, "txn_amount": amount, "atm_txn": atm_success,
+            "app_txn": app_success, "branch_txn": other_success - atm_success,
+            "last_txn_date": last_date,
+        }))
+        behavior_months.append(pd.DataFrame({
+            **keys, "app_incident_exposed": exposed, "app_attempts": app_attempts,
+            "app_failures": app_failures, "app_logins": logins, "tickets_opened": opened,
+            "tickets_closed": closed, "tickets_open_eom": backlog,
+        }))
+
+    transactions = pd.concat(transaction_months, ignore_index=True).sort_values(KEY, ignore_index=True)
+    behavior = pd.concat(behavior_months, ignore_index=True).sort_values(KEY, ignore_index=True)
+    return transactions, behavior
 
 
-def pick(df, frac):
-    return rng.choice(df.index.to_numpy(), size=int(len(df) * frac), replace=False)
+def inject_telemetry_gap(behavior, customers, rng):
+    germany_ids = customers.loc[customers.country.eq("Germany"), "customer_id"]
+    candidates = behavior.index[behavior.month.eq(TELEMETRY_GAP) & behavior.customer_id.isin(germany_ids)]
+    missing = np.sort(rng.choice(candidates, size=round(0.20 * len(candidates)), replace=False))
+    log = behavior.loc[missing, [*KEY, "app_logins"]].rename(columns={"app_logins": "original_value"})
+    log = log.assign(column="app_logins", defect="missing_app_logins")
+    behavior["app_logins"] = behavior.app_logins.astype("Int64")
+    behavior.loc[missing, "app_logins"] = pd.NA
+    return log.reset_index(drop=True)
 
 
-# --- behavior ---
-for i in pick(bh, 0.04):
-    L("behavior", "missing", "app_logins_30d", i, bh.at[i, "customer_id"], "", bh.at[i, "app_logins_30d"], "")
-    bh.at[i, "app_logins_30d"] = np.nan
-for i in pick(bh, 0.03):
-    L("behavior", "missing", "preferred_channel", i, bh.at[i, "customer_id"], "", bh.at[i, "preferred_channel"], "")
-    bh.at[i, "preferred_channel"] = np.nan
-variants = {"ATM": ["atm", "Atm", "ATM "], "Mobile App": ["mobile app", "Mobile_App", "app", "APP"], "Branch": ["branch", "BRANCH", "Branch "]}
-bh["preferred_channel"] = bh["preferred_channel"].astype(object)
-for i in pick(bh, 0.06):
-    v = bh.at[i, "preferred_channel"]
-    if isinstance(v, str):
-        nv = str(rng.choice(variants[v]))
-        L("behavior", "inconsistent_label", "preferred_channel", i, bh.at[i, "customer_id"], "", v, nv)
-        bh.at[i, "preferred_channel"] = nv
-for i in pick(bh, 0.005):
-    L("behavior", "outlier_invalid", "app_logins_30d", i, bh.at[i, "customer_id"], "", bh.at[i, "app_logins_30d"], 999)
-    bh.at[i, "app_logins_30d"] = 999
-for i in pick(bh, 0.003):
-    L("behavior", "negative_value", "complaints_12m", i, bh.at[i, "customer_id"], "", bh.at[i, "complaints_12m"], -1)
-    bh.at[i, "complaints_12m"] = -1
-for i in pick(bh, 0.005):
-    nv = (SNAPSHOT + pd.Timedelta(days=int(rng.integers(5, 400)))).strftime("%Y-%m-%d")
-    L("behavior", "future_date", "last_txn_date", i, bh.at[i, "customer_id"], "", bh.at[i, "last_txn_date"], nv)
-    bh.at[i, "last_txn_date"] = nv
-# khach thieu han trong bang hanh vi (toan ven tham chieu)
-drop_ids = rng.choice(bh.index.to_numpy(), size=int(n * 0.01), replace=False)
-for i in drop_ids:
-    L("behavior", "missing_row", "customer_id", i, bh.at[i, "customer_id"], "", "present", "absent")
-bh = bh.drop(index=drop_ids)
-# dong trung
-dup_idx = rng.choice(bh.index.to_numpy(), size=int(n * 0.01), replace=False)
-for i in dup_idx:
-    L("behavior", "duplicate_row", "*", i, bh.at[i, "customer_id"], "", "1 row", "2 rows")
-bh = pd.concat([bh, bh.loc[dup_idx]], ignore_index=True)
-
-# --- transactions ---
-for i in pick(tx, 0.03):
-    L("transactions", "missing", "txn_amount", i, tx.at[i, "customer_id"], tx.at[i, "month"], tx.at[i, "txn_amount"], "")
-    tx.at[i, "txn_amount"] = np.nan
-for i in pick(tx, 0.003):
-    v = tx.at[i, "txn_amount"]
-    if pd.notna(v) and v > 0:
-        L("transactions", "negative_value", "txn_amount", i, tx.at[i, "customer_id"], tx.at[i, "month"], v, -v)
-        tx.at[i, "txn_amount"] = -v
-for i in pick(tx, 0.01):
-    old = tx.at[i, "txn_count"]
-    L("transactions", "inconsistent_sum", "txn_count", i, tx.at[i, "customer_id"], tx.at[i, "month"], old, old + 3)
-    tx.at[i, "txn_count"] = old + 3  # txn_count != atm+app+branch
-miss_rows = rng.choice(tx.index.to_numpy(), size=int(len(tx) * 0.004), replace=False)
-for i in miss_rows:
-    L("transactions", "missing_row", "month", i, tx.at[i, "customer_id"], tx.at[i, "month"], "present", "absent")
-tx = tx.drop(index=miss_rows)
-dup_tx = rng.choice(tx.index.to_numpy(), size=int(len(tx) * 0.005), replace=False)
-for i in dup_tx:
-    L("transactions", "duplicate_row", "*", i, tx.at[i, "customer_id"], tx.at[i, "month"], "1 row", "2 rows")
-tx = pd.concat([tx, tx.loc[dup_tx]], ignore_index=True)
-tx = tx.sample(frac=1, random_state=SEED).reset_index(drop=True)  # tron thu tu nhu du lieu that
-
-tx.to_csv(RAW / "synthetic_transactions_monthly.csv", index=False)
-bh.to_csv(RAW / "synthetic_behavior.csv", index=False)
-pd.DataFrame(log).to_csv(GEN / "injection_log.csv", index=False)
-clean_tx.to_csv(GEN / "_ground_truth_transactions_clean.csv", index=False)
-clean_bh.to_csv(GEN / "_ground_truth_behavior_clean.csv", index=False)
-
-# ------------------------------------------------------------------ data dictionary
-SYN = [
-    # (table, column, type, unit, valid range, generation logic / business assumption)
-    ("synthetic_transactions_monthly", "customer_id", "int", "-", "must exist in Kaggle customer_id", "Join key to the Kaggle table."),
-    ("synthetic_transactions_monthly", "month", "string (YYYY-MM)", "month", "2024-01 .. 2024-12", "12 months before snapshot 2024-12-31; one row per customer per month."),
-    ("synthetic_transactions_monthly", "txn_count", "int", "transactions", "0 .. 200", "Poisson(lam_i x trend x seasonality; +/-12% cosine seasonality peaking in December). lam_i = 5 + 6*active_member + 1.2*products + young-age term, times lognormal(0,0.25). ~80% of churners decline linearly to 25-60% of baseline over months 6-12 (assumption: leaving customers disengage first); the other 20% show no decline to keep the signal imperfect."),
-    ("synthetic_transactions_monthly", "txn_amount", "float", "EUR", "0 .. 50000", "txn_count x average ticket; average ticket = (40 + 0.5*salary/1000) x lognormal(0,0.35) (higher income spends more per transaction)."),
-    ("synthetic_transactions_monthly", "atm_txn", "int", "transactions", ">= 0", "Multinomial(txn_count, channel weights). Younger customers lean to app; older customers lean to ATM/branch."),
-    ("synthetic_transactions_monthly", "app_txn", "int", "transactions", ">= 0", "As above."),
-    ("synthetic_transactions_monthly", "branch_txn", "int", "transactions", ">= 0", "As above. Constraint: atm_txn + app_txn + branch_txn = txn_count."),
-    ("synthetic_behavior", "customer_id", "int", "-", "must exist in Kaggle customer_id; unique", "Join key; expected one row per customer."),
-    ("synthetic_behavior", "app_logins_30d", "int", "logins / 30 days", "0 .. 100", "Poisson(4 + 12*active_member + young-age term), multiplied by 0.55 for churners (less app usage)."),
-    ("synthetic_behavior", "complaints_12m", "int", "complaints", "0 .. 20", "Poisson(0.35 + 0.6*churn + 0.25*[country == Germany]). Assumption: churners complain more; Germany has higher churn in the Kaggle data."),
-    ("synthetic_behavior", "customer_service_calls_12m", "int", "calls", ">= complaints_12m, <= 40", "complaints_12m + Poisson(0.8 + 0.4*[products >= 3])."),
-    ("synthetic_behavior", "last_txn_date", "date (YYYY-MM-DD)", "day", "2023-12-15 .. 2024-12-31", "Random day (Faker) inside the last month with transactions; customers with no transactions get 2023-12-15."),
-    ("synthetic_behavior", "preferred_channel", "string", "-", "{ATM, Mobile App, Branch}", "Channel with most transactions over the 12 months."),
-]
-KAG = [
-    ("kaggle", "customer_id", "int", "-", "unique", "Customer identifier."),
-    ("kaggle", "credit_score", "int", "points", "300 .. 850", "Credit score."),
-    ("kaggle", "country", "string", "-", "{France, Germany, Spain}", "Country of residence."),
-    ("kaggle", "gender", "string", "-", "{Female, Male}", "Gender."),
-    ("kaggle", "age", "int", "years", "18 .. 100", "Age."),
-    ("kaggle", "tenure", "int", "years", "0 .. 10", "Years with the bank."),
-    ("kaggle", "balance", "float", "EUR", ">= 0", "Account balance."),
-    ("kaggle", "products_number", "int", "-", "1 .. 4", "Number of bank products."),
-    ("kaggle", "credit_card", "int (0/1)", "-", "{0, 1}", "Holds a credit card."),
-    ("kaggle", "active_member", "int (0/1)", "-", "{0, 1}", "Active member flag."),
-    ("kaggle", "estimated_salary", "float", "EUR", "> 0", "Estimated salary."),
-    ("kaggle", "churn", "int (0/1)", "-", "{0, 1}", "Target: customer left the bank."),
-]
-cols = ["Table", "Column", "Type", "Unit", "Valid range", "Generation logic / business assumption"]
-dd_syn = pd.DataFrame(SYN, columns=cols)
-dd_kag = pd.DataFrame(KAG, columns=cols)
-with pd.ExcelWriter(GEN / "data_dictionary.xlsx") as xw:
-    dd_syn.to_excel(xw, sheet_name="Synthetic", index=False)
-    dd_kag.to_excel(xw, sheet_name="Kaggle", index=False)
-    for ws in xw.book.worksheets:
-        for col, wd in zip("ABCDEF", [30, 28, 18, 22, 32, 100]):
-            ws.column_dimensions[col].width = wd
+def validate_pilot(transactions, behavior, expected_rows):
+    if (
+        len(transactions) != expected_rows
+        or len(behavior) != expected_rows
+        or transactions.duplicated(KEY).any()
+        or not transactions[KEY].equals(behavior[KEY])
+    ):
+        raise ValueError("Expected one matching transaction and behavior row per customer-month.")
+    if not transactions.txn_count.eq(transactions[CHANNELS].sum(axis=1)).all():
+        raise ValueError("Successful transactions must equal the sum across channels.")
+    if not behavior.app_attempts.eq(transactions.app_txn + behavior.app_failures).all():
+        raise ValueError("App attempts must reconcile with app successes and failures.")
+    starting_backlog = behavior.groupby("customer_id").tickets_open_eom.shift(fill_value=0)
+    reconciled_backlog = starting_backlog + behavior.tickets_opened - behavior.tickets_closed
+    if not reconciled_backlog.eq(behavior.tickets_open_eom).all():
+        raise ValueError("Support backlog must reconcile between months.")
 
 
-def md_table(df):
-    esc = lambda x: str(x).replace("|", "/")
-    out = ["| " + " | ".join(df.columns) + " |", "|" + "---|" * len(df.columns)]
-    out += ["| " + " | ".join(esc(v) for v in r) + " |" for r in df.itertuples(index=False)]
-    return "\n".join(out)
+def publish_pilot(staging, output_dir):
+    files = [file for file in staging.rglob("*") if file.is_file()]
+    lock = output_dir.with_name(f".{output_dir.name}.publishing")
+    try:
+        lock.mkdir()
+    except FileExistsError as error:
+        raise FileExistsError(f"Another publish is using {output_dir}.") from error
+
+    try:
+        targets = {source: output_dir / source.relative_to(staging) for source in files}
+        backups = {}
+        # Copy every existing artifact before replacing any. This also catches open-file locks.
+        for source, target in targets.items():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if target.exists():
+                backup = staging / ".backup" / source.relative_to(staging)
+                backup.parent.mkdir(parents=True, exist_ok=True)
+                copy2(target, backup)
+                backups[target] = backup
+
+        published = []
+        try:
+            for source, target in targets.items():
+                source.replace(target)
+                published.append(target)
+        except OSError:
+            for target in reversed(published):
+                if target in backups:
+                    backups[target].replace(target)
+                else:
+                    target.unlink()
+            raise
+    finally:
+        lock.rmdir()
 
 
-with open(GEN / "data_dictionary.md", "w", encoding="utf-8") as f:
-    f.write("# Data dictionary\n\n## Synthetic data\n\n" + md_table(dd_syn))
-    f.write("\n\n## Kaggle base data\n\n" + md_table(dd_kag) + "\n")
+def write_pilot(output_dir, transactions, behavior, injection_log, seed):
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".pilot-", dir=output_dir.parent) as temporary:
+        staging = Path(temporary)
+        (staging / "raw").mkdir()
+        (staging / "reference").mkdir()
+        transactions.to_csv(staging / "raw" / "synthetic_transactions_monthly.csv", index=False)
+        behavior.to_csv(staging / "raw" / "synthetic_behavior_monthly.csv", index=False)
+        injection_log.to_csv(staging / "reference" / "injection_log.csv", index=False)
+        (staging / "data_dictionary.md").write_text(
+            DATA_DICTIONARY.format(seed=seed, customers=transactions.customer_id.nunique()), encoding="utf-8"
+        )
+        publish_pilot(staging, output_dir)
 
-print("transactions", tx.shape, "behavior", bh.shape, "injected", len(log))
+
+DATA_DICTIONARY = """# Từ điển dữ liệu giả lập sự cố app
+
+Bản thử dùng seed {seed} và hồ sơ của {customers} khách hàng Kaggle. Kỳ quan sát từ 2024-01 đến 2024-12.
+Mỗi bảng có một dòng cho mỗi cặp customer_id và month.
+
+## Dữ liệu giao dịch
+
+Tệp [synthetic_transactions_monthly.csv](raw/synthetic_transactions_monthly.csv).
+
+| Cột | Kiểu | Đơn vị | Giá trị hợp lệ | Cách sinh hoặc giả định |
+|---|---|---|---|---|
+| customer_id | số nguyên | mã khách | Có trong Kaggle | Giữ nguyên khóa Kaggle. |
+| month | văn bản | tháng | 2024-01 đến 2024-12 | Tháng quan sát, định dạng YYYY-MM. |
+| txn_count | số nguyên | lượt | ≥ 0 | Tổng giao dịch thành công qua ba kênh. Nhu cầu nền phụ thuộc mức hoạt động, số sản phẩm, độ tuổi, dao động cá nhân và mùa vụ. Một phần khách có mức sử dụng thấp ổn định. |
+| txn_amount | số thập phân | EUR | ≥ 0, bằng 0 nếu txn_count = 0 | Tổng lượt thành công nhân giá trị trung bình mỗi lượt giả lập từ thu nhập và độ biến thiên theo khách, theo tháng. |
+| atm_txn | số nguyên | lượt | 0 đến txn_count | Giao dịch ATM thành công. Tỷ trọng ATM trong giao dịch ngoài app phụ thuộc tuổi và dao động giữa khách. |
+| app_txn | số nguyên | lượt | 0 đến txn_count | Số lượt thử trên app trừ số lượt thất bại. |
+| branch_txn | số nguyên | lượt | 0 đến txn_count | Giao dịch thành công ngoài app sau khi trừ phần qua ATM. |
+| last_txn_date | ngày | ngày | Nằm trong month, để trống nếu txn_count = 0 | Lấy mẫu ngày cuối dựa trên số giao dịch thành công và số ngày trong tháng. |
+
+## Dữ liệu hành vi
+
+Tệp [synthetic_behavior_monthly.csv](raw/synthetic_behavior_monthly.csv).
+
+| Cột | Kiểu | Đơn vị | Giá trị hợp lệ | Cách sinh hoặc giả định |
+|---|---|---|---|---|
+| customer_id | số nguyên | mã khách | Có trong Kaggle | Khóa nối với giao dịch và hồ sơ khách. |
+| month | văn bản | tháng | 2024-01 đến 2024-12 | Tháng quan sát, định dạng YYYY-MM. |
+| app_incident_exposed | boolean | cờ | True hoặc False | Chỉ định ngẫu nhiên 55% khách thuộc nhóm chịu sự cố tháng 9. Cờ nhóm được lặp lại cho cả năm để so sánh trước và sau. |
+| app_attempts | số nguyên | lượt | ≥ 0 | Nhu cầu dùng app dựa trên tỷ trọng app của khách. Sau sự cố, lượt dự kiến có thể được chuyển kênh hoặc tạm hoãn. |
+| app_failures | số nguyên | lượt | 0 đến app_attempts | Xác suất lỗi mỗi lượt là 3% trong điều kiện thường và 45% trong tháng 9 ở nhóm chịu sự cố. Một phần lượt lỗi được thực hiện lại thành công ngoài app. |
+| app_logins | số nguyên có thể trống | lượt | ≥ 0 hoặc trống nếu thiếu số liệu | Sinh theo số lượt thử giao dịch và mức ưa thích app. Mô phỏng thiếu dữ liệu ở 20% khách tại Đức trong tháng 7. |
+| tickets_opened | số nguyên | yêu cầu | ≥ 0 | Kết hợp yêu cầu nền và xác suất phát sinh yêu cầu sau giao dịch app thất bại. |
+| tickets_closed | số nguyên | yêu cầu | 0 đến tồn đầu tháng + tickets_opened | Xác suất xử lý là 78% trong điều kiện thường, 38% trong tháng 9 và 60% trong tháng 10 đối với nhóm chịu sự cố. |
+| tickets_open_eom | số nguyên | yêu cầu | ≥ 0 | Tồn đầu tháng cộng mở mới, trừ đã xử lý. Tháng 1 khởi tạo tồn bằng 0. |
+
+## Giả định của kịch bản
+
+- Xác suất phản ứng của khách chịu sự cố là 40% chuyển kênh, 35% phục hồi dần và 25% giảm kéo dài.
+  Trong tháng 9, xác suất thực hiện lại một giao dịch app thất bại ở kênh khác lần lượt là 85%, 25% và 8%.
+  Trong tháng 10–12, nhóm chuyển kênh chuyển lần lượt 22%, 14% và 7% nhu cầu app sang kênh khác.
+  Hai nhóm còn lại tạm hoãn lần lượt 28%/8%/0% và 65%/55%/43% nhu cầu app.
+- Nhu cầu và hành vi được sinh từ hồ sơ khách và kịch bản. Nhãn Kaggle dành cho phân tích sau khi sinh dữ liệu.
+- [Nhật ký lỗi ghi nhận](reference/injection_log.csv) lưu khóa, tên trường, loại lỗi và giá trị gốc của các ô đã bị làm trống.
+  Hai bảng trong thư mục raw phản ánh dữ liệu quan sát được.
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, default=ROOT / "data" / "Bank Customer Churn Prediction.csv")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "data")
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+
+    customers = pd.read_csv(args.input, usecols=INPUT_COLUMNS).sort_values("customer_id").reset_index(drop=True)
+    if customers.empty or customers.isna().any().any() or customers.customer_id.duplicated().any():
+        parser.error("The Kaggle input must have one complete row per customer ID.")
+    rng = np.random.default_rng(args.seed)
+    transactions, behavior = simulate(customers, rng)
+    injection_log = inject_telemetry_gap(behavior, customers, rng)
+    validate_pilot(transactions, behavior, len(customers) * len(MONTHS))
+    write_pilot(args.output_dir, transactions, behavior, injection_log, args.seed)
+    print(f"Pilot seed {args.seed}: {len(transactions):,} rows per raw table, {len(injection_log)} missing login values.")
+
+
+if __name__ == "__main__":
+    main()
