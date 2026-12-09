@@ -1,10 +1,12 @@
-"""Build the report's English figures from the existing seed 42 EDA summaries."""
+"""Build report figures and monitoring tables from the reference analyses."""
 
 from calendar import month_abbr
 from pathlib import Path
 from runpy import run_path
+from shutil import copyfile
 
 import matplotlib
+import pandas as pd
 
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt
@@ -70,6 +72,82 @@ def save_silent_churn_figure(trend):
     plt.close(fig)
 
 
+def write_latex_table(name, alignment, headings, rows):
+    row_end = r" \\" + "\n"
+    body = row_end.join(" & ".join(row) for row in rows) + row_end
+    (ASSETS / name).write_text(
+        f"\\begin{{tabular}}{{{alignment}}}\n\\toprule\n" + " & ".join(headings) + row_end
+        + "\\midrule\n" + body + "\\bottomrule\n\\end{tabular}\n",
+        encoding="utf-8",
+    )
+
+
+def save_monitoring_evidence():
+    module = PROJECT_DIR / "06_model_monitoring"
+    output = module / "output"
+    distributions = pd.read_csv(output / "feature_distributions.csv")
+    plot = run_path(str(module / "distribution_plot.py"))["plot_distributions"]
+    figure = plot(distributions)
+    figure.savefig(ASSETS / "monitoring_distributions.pdf", metadata=PDF_METADATA)
+    plt.close(figure)
+
+    features = ["login_change", "transaction_change", "inflow_change"]
+    bounds = distributions.loc[distributions.cohort.eq("train")].pivot(index="bin", columns="feature", values="upper")
+    write_latex_table("monitoring_bins.tex", "@{}rrrr@{}", ["Interval", "App logins", "Transactions", "Inflow"], (
+        [str(index), *(r"$+\infty$" if value == float("inf") else f"{100 * value:.3f}" for value in values)]
+        for index, *values in bounds[features].itertuples(name=None)
+    ))
+
+    measures = {
+        "login_missing_rate": "Missing login records", "salary_loss_rate": "Payroll interruption",
+        "inflow_change": "Median inflow change", "transaction_change": "Median transaction change",
+        "transaction_trend": "Median transaction trend", "app_failure_rate": "App attempt failures",
+        "open_ticket_rate": "Open support backlog",
+    }
+    drift = pd.read_csv(output / "drift.csv").set_index(["metric", "scenario"])
+    rows = []
+    for measure, label in measures.items():
+        block = drift.loc[measure].loc[["normal", "telemetry", "financial"]]
+        normal = block.loc["normal"]
+        multiplier = 1 if normal.unit == "txn_per_month" else 100
+        numeric = [normal.reference, normal.normal_expected, normal.warning_threshold, *block.current]
+        values = [f"{multiplier * value:.3f}" if pd.notna(value) else "---" for value in numeric]
+        for index, status in enumerate(block.status, 3):
+            if status == "warning":
+                values[index] += r"\textsuperscript{*}"
+        rows.append([label, *values])
+    write_latex_table("monitoring_thresholds.tex", "@{}lrrrrrr@{}",
+                      ["Measure", "Dec. train", "Q2 center", "Threshold", "Normal", "Telemetry", "Financial"], rows)
+
+    profiles = pd.read_csv(PROJECT_DIR / "data" / "Bank Customer Churn Prediction.csv",
+                           usecols=["customer_id", "age", "gender", "country"]).set_index("customer_id", verify_integrity=True)
+    splits = pd.read_csv(PROJECT_DIR / "04_model_development" / "output" / "splits.csv")
+    snapshots = pd.read_csv(output / "snapshot_scores.csv")
+    cohorts = {"December train": splits.loc[splits.split.eq("train"), "customer_id"],
+               "March scoring": snapshots.query("as_of_date == '2025-03-31' and scenario == 'normal'").customer_id}
+    for scenario in ("normal", "telemetry", "financial"):
+        cohorts[f"June {scenario}"] = snapshots.query("as_of_date == '2025-06-30' and scenario == @scenario").customer_id
+    rows = []
+    for name, ids in cohorts.items():
+        members = profiles.loc[ids]
+        shares = [members.gender.eq("Female").mean(),
+                  *(members.country.eq(country).mean() for country in ("France", "Germany", "Spain"))]
+        rows.append([name, f"{len(members):,}", f"{members.age.median():g}", *(f"{100 * share:.1f}" for share in shares)])
+    write_latex_table("monitoring_cohorts.tex", "@{}lrrrrrr@{}",
+                      ["Cohort", "Customers", "Median age", "Female", "France", "Germany", "Spain"], rows)
+
+    transitions = pd.read_csv(output / "transitions.csv")
+    cluster_order = ["P", "E", "R", "L", "S"]
+    for scenario in ("normal", "financial"):
+        rows = []
+        for starting, group in transitions.loc[transitions.scenario.eq(scenario)].groupby("from_cluster"):
+            cells = [f"{row.customers:,} ({100 * row.row_share:.1f}\\%)" if pd.notna(row.row_share) else "---"
+                     for row in group.sort_values("to_cluster").itertuples(index=False)]
+            rows.append([cluster_order[starting], *cells, f"{group.customers.sum():,}"])
+        write_latex_table(f"monitoring_transitions_{scenario}.tex", "@{}lrrrrrr@{}",
+                          ["March", *cluster_order, "Total"], rows)
+
+
 def main():
     eda = run_path(str(PROJECT_DIR / "01_eda" / "analyze_raw_pilot.py"))
     data, _ = eda["load_monthly_data"](
@@ -84,6 +162,10 @@ def main():
     plt.rcParams.update({"font.size": 12, "pdf.fonttype": 42})
     save_channel_figure(monthly, eda["BASELINE"])
     save_silent_churn_figure(trend)
+    profile_eda = PROJECT_DIR / "01_eda" / "kaggle"
+    for name in ("profile_distributions.png", "profile_correlations.png"):
+        copyfile(profile_eda / name, ASSETS / name)
+    save_monitoring_evidence()
 
 
 if __name__ == "__main__":

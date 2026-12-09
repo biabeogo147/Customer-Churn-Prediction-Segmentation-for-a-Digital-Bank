@@ -32,6 +32,7 @@ REFERENCE = "2024-12-31"
 DEPLOYMENT = "2025-03-31"
 REVIEW = "2025-06-30"
 SCENARIOS = ("normal", "telemetry", "financial")
+DISTRIBUTION_FEATURES = ("login_change", "transaction_change", "inflow_change")
 SCENARIO_NAMES = {"normal": "Normal operation", "telemetry": "Missing login telemetry",
                   "financial": "Financial disengagement"}
 DRIFT = {
@@ -118,6 +119,25 @@ def drift_values(features, behavior, months):
                 transaction_trend=scalar(features.transaction_trend_6m.median()),
                 app_failure_rate=scalar(rows.app_failures.sum() / attempts) if attempts else None,
                 open_ticket_rate=scalar(features.unresolved_issues.gt(0).mean()))
+
+
+def distribution_table(training, scenarios):
+    rows = []
+    for feature in DISTRIBUTION_FEATURES:
+        finite = {}
+        for cohort, frame in {"train": training, **scenarios}.items():
+            values = frame[feature].to_numpy(dtype=float, na_value=np.nan)
+            finite[cohort] = (values[np.isfinite(values)], len(values))
+        reference, _ = finite["train"]
+        cuts = np.unique(np.quantile(reference, np.arange(1, 10) / 10)) if len(reference) else []
+        edges = [-np.inf, *cuts, np.inf]
+        for cohort, (values, total) in finite.items():
+            counts = np.histogram(values, bins=edges)[0]
+            for index, (lower, upper, count) in enumerate(zip(edges, edges[1:], counts), 1):
+                rows.append(dict(feature=feature, cohort=cohort, as_of=REFERENCE if cohort == "train" else REVIEW,
+                                 bin=index, lower=scalar(lower), upper=scalar(upper), customers=int(count),
+                                 observed=len(values), missing=total - len(values), total=total))
+    return pd.DataFrame(rows)
 
 
 def assess_drift(reference, current, limits, normal_expected):
@@ -269,7 +289,7 @@ def run(output, seed, normal_repeats):
     baseline = histories["normal"]
     march = score_snapshot(for_period(baseline, profiles, DEPLOYMENT, march_ids), classifier, segmenter)
     np.testing.assert_array_equal(march.index, march_ids.sort_values())
-    payload, scored_rows, snapshot_rows = {}, [], []
+    payload, scored_rows, snapshot_rows, june_snapshots = {}, [], [], {}
     for scenario, history in histories.items():
         validate_continuation(history, profiles, q1_targets.reset_index())
         for name in ("transactions", "behavior"):
@@ -278,6 +298,7 @@ def run(output, seed, normal_repeats):
             pd.testing.assert_frame_equal(original.reset_index(drop=True), branch.reset_index(drop=True), check_dtype=False)
         labels = history.q2_targets.set_index("customer_id", verify_integrity=True).loc[march.index]
         june_features = for_period(history, profiles, REVIEW, labels.index[labels[SIMULATED_TARGET].eq(0)])
+        june_snapshots[scenario] = june_features
         june = score_snapshot(june_features, classifier, segmenter)
         scored = march.assign(actual_churn=labels[SIMULATED_TARGET], event_month=labels.event_month).join(
             pd.Series(personas, name="persona"), on="cluster_id").reset_index()
@@ -310,6 +331,7 @@ def run(output, seed, normal_repeats):
     normal_samples.to_csv(output / "normal_drift_reference.csv", index=False)
     pd.concat(scored_rows, ignore_index=True).to_csv(output / "q2_holdout_scores.csv", index=False)
     snapshots.to_csv(output / "snapshot_scores.csv", index=False)
+    distribution_table(training, june_snapshots).to_csv(output / "feature_distributions.csv", index=False)
     write_json(output / "run_metadata.json", dict(seed=seed, normal_repeats=normal_repeats,
                classifier_sha256=sha256(classifier_path.read_bytes()).hexdigest(),
                segmenter_sha256=sha256(segmenter_path.read_bytes()).hexdigest()))

@@ -1,5 +1,7 @@
 \chapter{Module 4--5 Audit Evidence}
-The audit scripts export the source CSV tables. The report builder formats those tables for this appendix. The project build guide names the scripts and the source files for each section.
+This appendix supplements Chapters~4 and~5 with the fold-level results,
+operating points, subgroup counts, cluster stability and retention sensitivity
+used to support the conclusions.
 
 \section{Feature Coverage and Fold Scores}
 Coverage is counted on the 7,000 training customers. In the fold table, E4P is pruned E4, E5P is jointly pruned E5, and Dec, Inflow, and Balance refer to single removals from E5. Each AP in a given row uses the same evaluation customers for that label and fold.
@@ -27,6 +29,6 @@ Cluster features are learned separately within each E6 fold. Raw profiles use th
 \input{assets/audit/segment_profiles}
 
 \section{Retention Scenarios}
-The preferred policy maximizes the modeled net contribution. When zero outreach ties at zero net contribution, the result is recorded as no contact. The CSV records cost, gross benefit, contacts, observed churn, and cluster concentration for every policy at every grid point.
+The preferred policy maximizes modeled net contribution. When zero outreach ties at zero net contribution, the result is recorded as no contact. The table reports the preferred policy, contact count and net contribution for each combination of cost, assumed response and margin.
 
 \input{assets/audit/retention_sensitivity}

@@ -45,12 +45,12 @@ def span(row, keys, places=3, delta=False):
     return "[" + ", ".join(number(row[key], places, delta) for key in keys) + "]"
 
 
-def table(filename, caption, label, layout, headers, rows):
+def table(filename, caption, label, layout, headers, rows, *, column_spacing=5):
     def line(row):
         return " & ".join(escape(value) for value in row) + r" \\"
 
     header = line(headers)
-    lines = [r"\begingroup\small\setlength{\tabcolsep}{5pt}", rf"\begin{{longtable}}{{{layout}}}",
+    lines = [rf"\begingroup\small\setlength{{\tabcolsep}}{{{column_spacing}pt}}", rf"\begin{{longtable}}{{{layout}}}",
              rf"\caption{{{escape(caption)}}}\label{{tab:{label}}}\\", r"\toprule", header, r"\midrule",
              r"\endfirsthead", r"\toprule", header, r"\midrule", r"\endhead", r"\midrule", r"\endfoot",
              r"\bottomrule", r"\endlastfoot", *(line(row) for row in rows), r"\end{longtable}", r"\endgroup"]
@@ -105,11 +105,14 @@ def classification_tables():
               span(values[(exp, metric, series)], ("lower", "upper"), 4, delta)
               for series, delta in (("model", False), ("baseline", False), ("model_minus_baseline", True))))
            for exp in ("A", "B") for metric in METRICS))
-    table("subgroups", "Test outcomes, global priority list and ranking metrics by group.", "audit-groups", "clrrrrrrr",
-          ("Exp.", "Group", "Size", "Cases", "Rate", "Priority", "AP", "ROC AUC", "Brier"),
+    table("subgroups", "Test outcomes, mean predicted churn probability, global priority list and ranking metrics by group.",
+          "audit-groups", "clrrrrrrrr",
+          ("Exp.", "Group", "Size", "Cases", "Rate", "Mean score", "Priority", "AP", "ROC AUC", "Brier"),
           ((row["experiment"], row["group"], row["customers"], row["positives"], percent(row["observed_rate"]),
+            percent(row["mean_score"]),
             f'{row["priority_contacts"]} ({percent(row["priority_rate"])})',
-            *(number(row[k]) for k in ("average_precision", "roc_auc", "brier"))) for row in read("classification/subgroups")))
+            *(number(row[k]) for k in ("average_precision", "roc_auc", "brier"))) for row in read("classification/subgroups")),
+          column_spacing=4)
     table("calibration", "Observed and estimated churn probability within each score bin.", "audit-bins", "clrrrrr",
           ("Exp.", "Series", "Bin", "Customers", "Cases", "Observed", "Mean score"),
           ((row["experiment"], row["series"].title(), row["bin"], row["customers"], row["positives"],

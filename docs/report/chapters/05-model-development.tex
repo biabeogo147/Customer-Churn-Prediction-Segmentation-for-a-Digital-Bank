@@ -64,6 +64,7 @@ The five profiles describe payroll interruption (0), established activity (1), r
 B's highest-risk list sends 102 of 150 contacts (68.0\%) to payroll interruption, a group that represents 105 of 1,500 test customers (7.0\%). It captures all 27 simulated positives within that segment, accounting for 27 of the 33 captured cases. The group has a 25.7\% observed simulated churn rate and a 19.6\% mean prediction. Severe inflow loss is associated with the cluster and explicitly increases the Q1 hazard. This is a plausible explanation for concentration within the generator. A assigns five contacts to the same segment and 66 to low engagement. Contact actions can use these profiles, for example checking whether direct deposit routing changed or resolving an open ticket before a follow-up.
 
 \section{Retention Economics in Experiment B}
+\label{sec:retention-economics}
 For customer \(i\), let \(p_i\) be the saved churn probability, \(u\) the assumed relative risk reduction from contact, \(b_i\) the average closing balance in Q4, \(m\) the quarterly margin, and \(c\) the cost of one contact. The scenario assumes preserved quarterly contribution of \(12 + mb_i\) euros per successfully retained customer. The expected incremental net benefit of one contact in euros is
 \[
 p_i u(12+mb_i)-c.

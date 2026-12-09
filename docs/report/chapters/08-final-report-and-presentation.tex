@@ -1,4 +1,76 @@
 \chapter{Final Report and Presentation}
+\label{ch:recommendations}
+The case for a retention campaign depends on two decisions. The bank first needs to identify customers whose relationship is weakening and offer help relevant to what changed. It then needs to decide which of those contacts it can justify within a fixed budget. The recommendations below use the seed~42 simulation to make those decisions explicit and identify what a live pilot would need to measure.
+
 \section{Retention Recommendations}
+
+\subsection{Review customer recovery after an app incident}
+The affected cohort's app failure rate fell from 44.8\% in September to 2.9\% in October. Yet 164 of the 1,014 affected customers whose September transaction count fell by at least 20\% never reached 90\% of their own June--August transaction baseline during October--December. A separate pattern occurred among eligible frequent app users. Channel switching with total activity largely preserved appeared in 821 of 2,787 affected customers (29.5\%) and 169 of 2,278 comparison customers (7.4\%). The recovery and channel-switching cohorts have different eligibility rules. Section~\ref{sec:behavioral-patterns} and Figure~\ref{fig:channel-switching} give their definitions and time windows.
+
+After service is restored, review the same customers at each monthly close through the follow-up period. Compare total activity with each customer's baseline across app, ATM and branch, and check for open support requests. Customers who maintained total activity may benefit from easier access across channels. Customers with a sustained shortfall warrant a review of their experience and support status. Track the share of affected customers still below their own transaction recovery threshold.
+
+\subsection{Use financial engagement as an early signal}
+The Silent Churn rule identifies recovered logins alongside depressed inflow. It flags 319 of 5,238 eligible affected customers (6.1\%) and 112 of 4,261 eligible comparison customers (2.6\%). Figure~\ref{fig:silent-churn} shows this divergence among the 431 flagged customers. In the separate feature ablation, adding inflow change, balance delta and salary interruption to the same 23-feature design increased mean AP by 0.0293 in B and improved AP in all 15 paired folds. The corresponding mean change for A was \(-0.0019\). The simulator uses inflow decline to generate B events, so the improvement supports use of the signal within that exercise. Table~\ref{tab:audit-fe-cv} reports the paired results.
+
+Show inflow change and missed payroll alongside app and transaction measures in the review queue. Require evidence of regular earlier salary receipts before assigning a payroll-interruption signal. A well-supported flag warrants a question about payment routing or changing needs. The agent should also check whether an apparent fall in app usage coincides with missing telemetry. The EDA flag describes account behavior, while the B score ranks the risk of a separately generated churn event.
+
+\subsection{Match the contact action to the segment}
+The five K-means segments describe the reference snapshot. Their profiles support different actions even when two customers have similar churn scores. In the B holdout, payroll interruption accounts for 105 of 1,500 customers and 102 of the 150 contacts under top-risk selection. The count shows where a risk-ranked campaign would concentrate its effort. Table~\ref{tab:segment-playbook} assigns one action and one proposed KPI to each segment. The medians come from all assigned customers in the reference snapshot and are descriptive. The KPI windows define how a future pilot could record subsequent behavior. Tables~\ref{tab:audit-seg-contact} and \ref{tab:audit-seg-profiles} give the test counts and broader feature distributions.
+
+\begin{table}[!htbp]
+  \centering\small
+  \setlength{\tabcolsep}{5pt}
+  \caption{Proposed outreach and follow-up measures for the five retained K-means segments.}
+  \label{tab:segment-playbook}
+  \begin{tabular}{@{}
+    >{\raggedright\arraybackslash}p{.17\linewidth}
+    >{\raggedright\arraybackslash}p{.22\linewidth}
+    >{\raggedright\arraybackslash}p{.28\linewidth}
+    >{\raggedright\arraybackslash}p{.24\linewidth}@{}}
+    \toprule
+    Segment & Signal in the reference data & Proposed action & Follow-up KPI \\
+    \midrule
+    Payroll interruption & Median inflow change of \(-83.9\%\) from baseline to Q4. & Verify whether salary routing changed and offer help restoring direct deposit if appropriate. & Payroll receipt within two expected pay cycles among contacted customers previously paid into the account. \\
+    \addlinespace
+    Established active customers & Median of 38 transactions in Q4. & Maintain reliable service and offer an account review when the customer has a relevant need. & Share of contacted customers still transacting at the end of the next quarter. \\
+    \addlinespace
+    Regular account use & Median of 30 Q4 transactions and median average Q4 closing balance of EUR~0. & Maintain standard service. Review only when use or funding changes enough to warrant follow-up. & Share of customers in the segment with at least one successful transaction in the next month. \\
+    \addlinespace
+    Low recent engagement & Median of 13 Q4 transactions and seven days since the last transaction. & Ask about barriers and offer a low-cost guided reactivation. & Share of contacted customers with a successful transaction within 30 days. \\
+    \addlinespace
+    Support backlog & Median of one unresolved request at the snapshot. & Assign open cases for resolution and follow up after closure. & Share of assigned open cases resolved within the service-level target. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Allocate outreach according to the campaign objective}
+Use the campaign objective to choose the ranking rule. A risk-ranked list prioritizes finding customers who could churn. An economic list weighs the calibrated score alongside the value proxy, the assumed relative risk reduction and the contact cost. In the base case, both policies spend EUR 900 on 150 contacts. The risk list contains 33 simulated churn cases and shows EUR 505.54 of expected net benefit. The positive-net list contains 24 cases and shows EUR 1,139.84 of expected net benefit. The two lists share 62 IDs. The case counts describe outcomes in the selected cohort under the simulator. The net values project an intervention under the assumptions in Table~\ref{tab:audit-retention}.
+
+For a pilot that aims to improve contribution, start with the positive-net rule and compare it with top-risk selection under equal contact capacity. Keep capacity as a ceiling and contact only when expected net benefit is positive. Across the 27 combinations of margin, intervention effect and cost, the positive-net policy leads in 24. In the three remaining combinations, sending no campaign contact is preferred. All three assume just 5\% relative risk reduction. For example, raising contact cost from EUR 6 to EUR 12 at the base margin and assumed effect reduces the preferred list to 97 customers. Figure~\ref{fig:audit-retention-grid} and Appendix Table~\ref{tab:audit-retention-grid} show where the decision changes.
+
+\section{Monitor Before Changing the Campaign}
+Check data quality before interpreting a behavior alert. In the telemetry scenario, 21.2\% of April login records are missing, but successful app transactions average 5.14 per customer in both the telemetry and normal scenarios. The first step is to inspect the logging pipeline and quantify the coverage gap. Leave existing support available while the team checks whether the affected scoring inputs are usable. The financial scenario calls for a different review. Among customers eligible at both March and June snapshots, 71 move into the payroll-interruption segment from other segments, compared with two in normal operation. Check where payroll and ordinary inflow declined and whether the affected customers need help with routing or service. Figure~\ref{fig:module-seven-signals} shows the changes under each scenario.
+
+Use stable eligibility rules when comparing results across quarters. The Q1 holdout contains 1,500 customers and 193 events. The March snapshot fixes the Q2 scoring population at the 1,307 customers still eligible, with cases counted once the Q2 labels arrive. Normal Q2 AP is 0.172 against a baseline of 0.130. The financial scenario is 0.176 against 0.133. Q2 recall at 10\% uses 131 ranked customers. The economic calculation allows up to 150 contacts. The two measures serve distinct decisions, and Table~\ref{tab:module-seven-performance} identifies the cohorts.
+
+Compare incoming data with the December training reference and normal Q2
+variability. Failed reconciliation requires a data fix and a fresh check.
+With normal login coverage and at least 20 positive and 20 negative outcomes,
+start a review when AP is at or below prevalence and recall at 10\% is at or
+below 10\%. Chapter~\ref{ch:monitoring} defines the subsequent retraining
+policy for a future pilot. None of the three simulations meets the combined
+performance review trigger.
+
 \section{Limitations}
-\section{Future Work and Demo}
+\paragraph{Behavioral realism.} Transactions, app activity, payroll changes and churn timing come from a simulation. The incident mechanism and eligibility rules determine the cohorts. Observed patterns demonstrate the method on this dataset. Their rates and the simulated alert thresholds need to be estimated again from actual customer histories.
+
+\paragraph{Timing of the Kaggle label.} Experiment A uses an undated churn label and a static customer profile. Its AP of 0.661 is a benchmark for that classification task. The lack of a churn date prevents aligning those outcomes with the September incident or any outreach window.
+
+\paragraph{Performance on the simulated target.} Experiment B uses simulated quarterly outcomes generated partly from the same behavior signals available to the model. Its ranking advantage is modest, with Q1 AP of 0.177 versus the 0.129 prevalence baseline. The paired interval for the recall difference at a fixed contact budget includes zero. The Q2 exercise adds a forward simulated quarter and shares the generator's assumptions. A later real holdout with dated outcomes is required to test ranking and calibration under observed behavior.
+
+\paragraph{Retention economics.} The assumed effect applies equally across customers, and the quarterly contribution is a proxy calculated from a fixed amount and the account balance. Estimating incremental churn prevented requires a controlled outreach comparison. Real intervention costs, contribution and customer response must be measured before using the values to scale a campaign.
+
+\section{Future Work and Pilot Design}
+Define a churn event and observation window with the bank, then retain the event date, monthly transactions, payroll indicators, app data coverage, support status and contact consent. At each cutoff, construct the feature snapshot using data available on that date. Evaluate the score and segmentation on a later quarter with fully observed outcomes. Check AP against prevalence, recall at the actual contact budget and calibration across score bands before reconsidering the thresholds.
+
+Once those checks pass, run a randomized policy pilot. Assign eligible customers to three arms with similar initial risk and segment composition. Use top-risk outreach in the first arm, positive-net outreach in the second and usual service without the pilot campaign in the third. Apply the same capacity ceiling and contact channel in the two campaign arms. Continue normal support in all arms. Measure churn and observed net contribution per assigned customer at the end of the quarter, including the actual contact cost. Report the incremental results against usual service, including uncertainty. With enough observations, examine whether any segment responds differently and revise the value assumptions and outreach rules accordingly.

@@ -1,0 +1,253 @@
+\chapter{Data Dictionary and Monitoring Evidence}
+\label{app:data-monitoring}
+\section{Monthly Simulation Fields}
+
+The 2024 tables share the customer-month key. Rows from January through
+December are generated for the 10,000 profiles. The raw transaction table
+contains additional exact replays, and cleaning restores one row per key.
+The 2025 continuation uses the same field types and units and covers January
+through June. For a customer with an event, observations include the event
+month and end at that month. The three Q2 histories are separate scenarios.
+
+\begingroup\small
+\setstretch{1.06}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.47\linewidth}@{}}
+\caption{Simulated monthly transaction fields. Both monthly tables use the key in the first two rows.}\label{tab:dictionary-transactions}\\
+\toprule
+Field & Type, unit and valid values & Origin and generation rule \\
+\midrule
+\endfirsthead
+\toprule
+Field & Type, unit and valid values & Origin and generation rule \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{customer\_id} & Integer customer ID, present in Kaggle & Inherited from the customer profile. \\
+\texttt{month} & Text in YYYY-MM & Calendar observation month, January--December 2024, or January--June 2025 subject to event censoring. \\
+\texttt{txn\_count} & Integer count, at least zero & Sum of successful app, ATM and branch transactions. Potential monthly demand is Poisson with customer activity and seasonality. \\
+\texttt{txn\_amount} & Decimal EUR, non-negative & Gross movement equals inflow plus outflow. Zero when there are zero transactions. \\
+\texttt{atm\_txn} & Integer count, zero to total & Binomial split of successful transactions outside the app. The 2024 ATM weight rises with age before normalizing the channel weights. \\
+\texttt{app\_txn} & Integer count, zero to total & App attempts minus app failures. \\
+\texttt{branch\_txn} & Integer count, zero to total & Successful transactions outside the app after subtracting ATM transactions. \\
+\texttt{last\_txn\_date} & Date within the recorded month, or blank & Simulate the maximum of independent uniformly placed transaction days. Leave blank in months with zero transactions. \\
+\texttt{monthly\_inflow} & Decimal EUR, non-negative & Ordinary credits plus a payroll credit when applicable. A top-up is used if otherwise there would be insufficient funds for the minimum debits. \\
+\texttt{monthly\_outflow} & Decimal EUR, zero to opening balance plus inflow & Ordinary debits with simulated ticket sizes, capped at available funds. \\
+\texttt{ending\_balance} & Decimal EUR, non-negative & Opening balance plus inflow minus outflow. The original Kaggle balance supplies the simulated January 2024 opening balance. \\
+\texttt{salary\_received} & Boolean & An active payroll schedule uses one successful transaction as a payroll credit when the customer transacts that month. \\
+\end{longtable}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.47\linewidth}@{}}
+\caption{Simulated app and support fields.}\label{tab:dictionary-behavior}\\
+\toprule
+Field & Type, unit and valid values & Origin and generation rule \\
+\midrule
+\endfirsthead
+\toprule
+Field & Type, unit and valid values & Origin and generation rule \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{app\_incident\_exposed} & Boolean & Assignment to the randomly chosen 55\% exposed to the September 2024 incident. Constant within each customer's history. \\
+\texttt{app\_attempts} & Integer count, at least zero & Draw planned app transactions from customer demand and app preference. Subtract activity switched away from the app before the attempt. \\
+\texttt{app\_failures} & Integer count, zero to attempts & Binomial draw with per-attempt probability 3\% under normal operation and 45\% for exposed customers in September 2024. \\
+\texttt{app\_logins} & Nullable integer count, at least zero if observed & Poisson with mean $0.2+2p_{\rm app}+1.5A$, where $p_{\rm app}$ is app preference and $A$ is the attempt count. A blank marks unavailable telemetry. \\
+\texttt{tickets\_opened} & Integer count, at least zero & Binomial draw from app failures at probability 25\%, plus Poisson arrivals with mean 0.07. \\
+\texttt{tickets\_closed} & Integer count, zero to opening backlog plus new tickets & Binomial draw from available requests. The probability is 78\% normally, 38\% during the incident for exposed customers and 60\% in the following month for that group. \\
+\texttt{tickets\_open\_eom} & Integer count, at least zero & Opening backlog plus newly opened tickets minus closures. Starts at zero in January 2024. \\
+\texttt{app\_logins\_missing} & Boolean & Added to the clean behavior table and retained in 2025. True exactly when login counts are unavailable. An observed zero has a false flag. \\
+\end{longtable}
+\endgroup
+
+\section{Behavior and Cash-Flow Assumptions}
+
+In 2024, baseline demand varies with activity status, product count and age.
+Customer-level lognormal variation and a seasonal cosine term vary demand
+across customers and months. The simulation assigns some customers to
+persistent low use. Older customers generally receive a lower app preference
+and a higher ATM weight. The original churn label does not determine the
+behavior simulation. A customer's ability to switch is drawn from
+$\operatorname{Beta}(2,2)$. The probability of retrying a failed app
+transaction outside the app is 15\% normally and $0.15+0.75f$ during the
+affected incident, with $f$ the switching ability. From October, incident
+activity loss starts at $0.8r(1-f)$ and switching pressure at $0.6rf$, with
+$r$ the September app failure share for exposed customers. After each
+follow-up month, activity loss retains 82\% of its level when a ticket is
+still open and 60\% otherwise. Switching pressure retains 60\% each month.
+
+The initial payroll schedule probability is 65\% for active profiles and
+40\% for the rest. Conditional on that schedule, the median payroll credit
+is EUR~1,200 plus 1.2\% of the profile's estimated salary. From October the
+monthly probability of leaving payroll is 1.5\% plus $0.32r(1-f)$ and 0.06
+if the customer was exposed and has an open ticket at the start of the month.
+The ordinary credit probability is 28\% initially and 14\% after a funding
+change. The ledger reconciles to the cent with no modeled overdraft.
+
+For 2025, potential demand uses Q4/2024 transaction counts after removing
+seasonality, then reapplies the calendar factor and adds monthly lognormal
+variation. The app preference uses the Q4 app share smoothed with five
+transactions at the age-based app preference. The ATM split uses the Q4
+outside-app counts smoothed with 1.5 ATM transactions out of five outside-app
+transactions. All months use the normal app failure, outside-app retry and
+ticket closure probabilities. January inherits closing balances and support
+backlogs from December. Payroll is initially active for a customer with at
+least two receipts in 2024 and a receipt in the last active transaction
+month. Payroll value is approximated by the minimum recorded inflow in a
+payroll month. Ordinary movement size is estimated from 2024 activity after
+deducting that estimated payroll component. Cash flows, support counts and
+the last-transaction date follow the same accounting and sampling rules.
+
+The normal scenario continues this process. The telemetry scenario randomly
+selects 20\% of the eligible Q2 population, rounded to a whole customer, and
+masks April and May logins for selected customers wherever the corresponding
+rows are still observed. It preserves the transaction and outcome streams.
+The financial scenario randomly selects 15\% of eligible Q2 customers with
+at least two Q1 payroll receipts and stops payroll from April. Ordinary
+credits then use the funding-change probability. Draws are matched across
+scenarios where the corresponding underlying process is unchanged.
+
+\section{Quarterly Outcome Labels}
+
+Each label row has a customer ID, the binary field
+\texttt{churn\_next\_quarter\_simulated}, and the nullable text field
+\texttt{event\_month} (YYYY-MM). There is one row per eligible customer and
+quarter within a scenario. The binary value equals 1 if the customer has an
+event in that quarter and 0 otherwise. A 0 has a blank event month. Valid
+nonblank months are January--March for Q1 and April--June for Q2. Q1 uses
+the December feature snapshot. Q2 includes customers who had no Q1 event.
+Customers outside that risk set have no Q2 outcome row.
+
+In each month, a customer still at risk receives an event draw with probability
+\[
+  \operatorname{logit}^{-1}(-3.6+d_I+0.75d_T+0.50b+u+e).
+\]
+Here $d_I$ and $d_T$ are positive relative declines in inflow and transaction
+volume clipped to $[0,1]$, with zero assigned when the reference amount is
+zero. The backlog term $b$ is the open request count divided by three,
+clipped to $[0,1]$. The customer and month terms $u$ and $e$ are mean-zero
+normal draws with standard deviations 0.75 and 0.4. Q1 keeps the observed
+December-derived inputs fixed within the quarter. Q2 recomputes the declines
+from two consecutive three-month windows ending before each event month and
+uses the prior month's backlog. Only the first event is recorded. The Q1
+label seed is 202501 and the Q2 scenario seed is 202504.
+
+\section{Product Count and Activity Status}
+
+Table~\ref{tab:kaggle-product-activity} shows the activity-status split used
+to check the strong differences by product count in Chapter~2. Each group
+rate uses the denominator shown in its row.
+
+\begin{table}[!htbp]
+  \centering\small
+  \caption{Kaggle churn by product count and observed activity.}
+  \label{tab:kaggle-product-activity}
+  \begin{tabular}{@{}rlrrr@{}}
+    \toprule
+    Products & Activity & Customers & Churned & Rate \\
+    \midrule
+    1 & Inactive & 2,521 & 924 & 36.65\% \\
+    1 & Active & 2,563 & 485 & 18.92\% \\
+    2 & Inactive & 2,144 & 212 & 9.89\% \\
+    2 & Active & 2,446 & 136 & 5.56\% \\
+    3 & Inactive & 153 & 135 & 88.24\% \\
+    3 & Active & 113 & 85 & 75.22\% \\
+    4 & Inactive & 31 & 31 & 100.00\% \\
+    4 & Active & 29 & 29 & 100.00\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Monitoring Coverage and Thresholds}
+
+\begin{table}[!htbp]
+  \centering\small
+  \caption{Monitoring cohort composition using the original Kaggle profile values. Age is in years. Gender and country columns give percentages within each row. The March scoring cohort is shared by all three scenarios.}
+  \label{tab:monitoring-cohort-profiles}
+  \input{assets/monitoring_cohorts}
+\end{table}
+
+Tables~\ref{tab:monitoring-cohort-coverage} and~\ref{tab:monitoring-cutpoints}
+provide the denominators and intervals for Figure~\ref{fig:monitoring-distributions}.
+Intervals include the lower bound and exclude the upper bound. The first
+starts at negative infinity, and the last includes all finite values above
+its lower bound. Each chart share divides by the corresponding observed
+count. The cutpoints are displayed rounded.
+
+\begin{table}[!htbp]
+  \centering\small
+  \caption{Cohort size and missing feature values. The observed denominator is the cohort size minus the relevant missing count.}
+  \label{tab:monitoring-cohort-coverage}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Cohort & Customers & Login missing & Transaction missing & Inflow missing \\
+    \midrule
+    December train & 7,000 & 6 & 1 & 75 \\
+    June normal & 1,137 & 0 & 2 & 16 \\
+    June telemetry & 1,137 & 246 & 2 & 16 \\
+    June financial & 1,133 & 0 & 2 & 16 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering\small
+  \caption{Upper bounds of ordered train-based intervals, shown as percent change.}
+  \label{tab:monitoring-cutpoints}
+  \input{assets/monitoring_bins}
+\end{table}
+
+Missing login records divide missing login counts by observed customer-month
+records in the reference quarter or Q2. Payroll interruption uses customers
+with two or more baseline receipts, then checks for two consecutive months
+without receipt in the recent window. App failures divide by total attempts.
+The support measure is the proportion of customers with an open ticket at
+the cutoff. The transaction trend is the fitted monthly slope across the
+latest six transaction counts.
+
+\begin{table}[!htbp]
+  \centering\small
+  \caption{Monitoring checks by scenario. Rates and changes are in percent, their thresholds in percentage points. Transaction trend and its threshold are in transactions per month. An asterisk marks a warning.}
+  \label{tab:monitoring-thresholds}
+  \input{assets/monitoring_thresholds}
+\end{table}
+
+\section{Customer Movement Between Segments}
+
+Rows identify March segments and the five middle columns identify June
+segments. Each cell gives the count and percentage of the starting segment
+among customers present at both dates. P is Payroll interruption, E is
+Established active customers, R is Regular account use, L is Low recent
+engagement and S is Support backlog. Normal and telemetry have identical
+transition counts. The financial matrix covers a slightly different set of
+survivors.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../../06_model_monitoring/output/q2_monitoring.png}
+  \caption{Observed monthly login coverage, payroll receipts and count of financial-scenario transitions. The monthly series use the original March scoring cohort and include each customer's observed months through the first event. The matrix uses customers eligible at both dates.}
+  \label{fig:module-seven-signals}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering\small
+  \caption{Normal and missing-telemetry transitions among 1,137 matched customers.}
+  \label{tab:transition-normal}
+  \input{assets/monitoring_transitions_normal}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering\small
+  \caption{Financial-scenario transitions among 1,133 matched customers.}
+  \label{tab:transition-financial}
+  \input{assets/monitoring_transitions_financial}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[height=145pt,keepaspectratio,trim=0 84bp 0 0,clip]{assets/module67/monitoring.png}
+  \caption{Local Monitoring view in the missing-login scenario.}
+  \label{fig:local-monitoring}
+\end{figure}

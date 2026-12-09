@@ -9,6 +9,7 @@ Chạy từ thư mục `Capstone_Project`. Cần Python 3, NumPy, pandas và Mat
 ```bash
 python 00_data_generation/generate_synthetic.py --seed 42
 python 01_eda/analyze_raw_pilot.py
+python 01_eda/analyze_kaggle_profiles.py
 python 02_data_cleaning/clean_data.py
 python 01_eda/analyze_raw_pilot.py --compare-with data/clean --output-dir 02_data_cleaning/eda
 python -m pytest -q
@@ -16,6 +17,7 @@ python -m pytest -q
 
 - Dữ liệu Kaggle nằm tại `data/Bank Customer Churn Prediction.csv`. Script ghi hai CSV giả lập vào `data/raw/`. Dùng `--output-dir` để thử seed khác ở thư mục riêng.
 - EDA đọc từ `data/raw/` và ghi báo cáo cùng biểu đồ vào `01_eda/pilot/`. Báo mức đội giao dịch trên bản thô trước khi dùng bản đọc một dòng mỗi khóa cho phân tích hành vi. Dùng `--input-dir` và `--output-dir` để phân tích một lần sinh riêng.
+- EDA hồ sơ Kaggle dùng một dòng mỗi khách và nhãn gốc. Kết quả theo nhóm, thống kê phân phối và hình nằm trong `01_eda/kaggle/`.
 - Script làm sạch xuất hai CSV và `QUALITY.md` vào `data/clean/`. Khi chạy một lần sinh riêng, truyền `--input-dir`, `--output-dir` và `--injection-log` tương ứng.
 - EDA với `--compare-with data/clean` chạy cả hai bản và ghi báo cáo đối chiếu cùng biểu đồ vào `02_data_cleaning/eda/`.
 - Hai bảng dùng khóa `customer_id` + `month`. Từ điển cột nằm ở `data/data_dictionary.md`.

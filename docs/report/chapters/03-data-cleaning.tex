@@ -1,4 +1,5 @@
 \chapter{Data Cleaning}
+\label{ch:cleaning}
 \section{Data Quality Issues}
 
 The seed 42 simulation includes 120 replayed October transaction rows in
@@ -8,14 +9,53 @@ rows. The 1,646 blank dates for months with zero transactions are valid.
 
 \section{Cleaning Decisions}
 
+\subsection{Original customer profiles}
+
+The profile checks run before any monthly output is published. Customer IDs
+must be present and unique. Country must be France, Germany or Spain, and
+gender must be Female or Male, the recorded categories in the source sample.
+Age must be an integer of at least 18 under the adult-customer study assumption.
+The rule imposes no upper age cutoff.
+Balance must be finite and non-negative. A failed check stops the run and
+reports the number of affected records. The reference profiles passed all
+checks, so the 10,000 original profiles were retained with zero records changed
+or removed. Table~\ref{tab:profile-quality} gives the results.
+
+\begin{table}[!htbp]
+  \centering\small
+  \caption{Customer profile checks before and after validation.}
+  \label{tab:profile-quality}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Measure & Input & Validated \\
+    \midrule
+    Customer records & 10,000 & 10,000 \\
+    Rows with blank or duplicate IDs & 0 & 0 \\
+    Rows with missing or invalid country & 0 & 0 \\
+    Rows with missing or invalid gender & 0 & 0 \\
+    Rows with missing or invalid age & 0 & 0 \\
+    Rows with missing, non-finite or negative balance & 0 & 0 \\
+    Observed age range (years) & 18--92 & 18--92 \\
+    Observed balance range (EUR) & 0--250,898.09 & 0--250,898.09 \\
+    Legitimate zero balances & 3,617 & 3,617 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Simulated monthly observations}
+
 We remove exact copies and check customer-month coverage. Conflicting rows
 with the same key halt the run. We keep missing logins as \texttt{NA} with
 \texttt{app\_logins\_missing} flags, preserve 2,992 observed zero counts, and
-retain valid blank dates.
+retain valid blank dates. A missing login count indicates unknown app use. A
+zero is an observed count and contributes to estimates of app activity. The
+468 missing-login records with successful app transactions show how filling
+missing counts with zero could mischaracterize channel activity.
 
 The cleaner reconciles channel totals, app attempts and support backlogs.
-Cash flows and balances reconcile to the cent. The injection log verifies the
-removed copies and flagged gaps.
+Cash flows and balances reconcile to the cent, using the profile balance as
+the simulated opening balance for January. The simulation records each
+injected gap or replay and we check that the detected keys match those records.
 
 \section{Before-and-After Comparison}
 
@@ -32,9 +72,13 @@ that error would carry into a recovery KPI based on the raw total.
     Measure & Raw & Clean \\
     \midrule
     Transaction rows & 120,120 & 120,000 \\
+    Behavior rows & 120,000 & 120,000 \\
     Exact transaction copies & 120 & 0 \\
+    Conflicting or missing monthly keys & 0 & 0 \\
     Missing app login counts & 502 & 502 \\
     Rows flagged for missing app logins & --- & 502 \\
+    Observed zero login counts & 2,992 & 2,992 \\
+    Valid blank dates in zero-transaction months & 1,646 & 1,646 \\
     October transactions, affected group & 53,757 & 52,659 \\
     \bottomrule
   \end{tabular}

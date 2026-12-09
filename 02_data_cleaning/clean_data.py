@@ -20,6 +20,39 @@ TRANSACTION_COUNTS = ["txn_count", *CHANNELS]
 CASH_FIELDS = ["monthly_inflow", "monthly_outflow", "ending_balance", "salary_received"]
 BEHAVIOR_COUNTS = ["app_attempts", "app_failures", "app_logins", "tickets_opened", "tickets_closed", "tickets_open_eom"]
 CSV_TEXT = {"dtype": "string", "keep_default_na": False}
+PROFILE_COLUMNS = ["customer_id", "country", "gender", "age", "balance"]
+
+
+def audit_profiles(customers):
+    absent = sorted(set(PROFILE_COLUMNS).difference(customers.columns))
+    if absent or customers.empty:
+        raise ValueError(f"Kaggle profiles must be non-empty and include {', '.join(PROFILE_COLUMNS)}")
+    ids = customers.customer_id.str.strip()
+    age = pd.to_numeric(customers.age, errors="coerce")
+    balance = pd.to_numeric(customers.balance, errors="coerce")
+    rules = [
+        ("missing customer_id", "Mã khách trống", ids.eq("").sum()),
+        ("duplicate customer_id", "Dòng có mã khách trùng", (ids.ne("") & ids.duplicated(keep=False)).sum()),
+        ("invalid country", "Quốc gia ngoài France, Germany, Spain hoặc trống",
+         (~customers.country.isin(["France", "Germany", "Spain"])).sum()),
+        ("invalid gender", "Giới tính ngoài Female, Male hoặc trống",
+         (~customers.gender.isin(["Female", "Male"])).sum()),
+        ("invalid age", "Tuổi thiếu, không nguyên hoặc nhỏ hơn 18",
+         (~(age.ge(18) & age.mod(1).eq(0)).fillna(False)).sum()),
+        ("invalid balance", "Số dư thiếu, không hữu hạn hoặc âm",
+         (~balance.between(0, float("inf"), inclusive="left").fillna(False)).sum()),
+    ]
+    failures = [f"{rule}: {count:,}" for rule, _, count in rules if count]
+    if failures:
+        raise ValueError("Kaggle profile validation failed (rows): " + "; ".join(failures))
+    values = [
+        ("Hồ sơ khách", f"{len(customers):,}".replace(",", ".")),
+        *((label, count) for _, label, count in rules),
+        ("Tuổi quan sát nhỏ nhất–lớn nhất", f"{age.min():.0f}–{age.max():.0f}"),
+        ("Số dư quan sát nhỏ nhất–lớn nhất (EUR)", f"{balance.min():.2f}–{balance.max():.2f}"),
+        ("Số dư bằng 0 hợp lệ", f"{balance.eq(0).sum():,}".replace(",", ".")),
+    ]
+    return "\n".join(f"| {label} | {value} | {value} |" for label, value in values)
 
 
 def require_rows(frame, invalid, rule):
@@ -149,7 +182,7 @@ def verify_injected_issues(behavior, duplicate_transactions, log_path):
         raise ValueError(f"Transaction replays do not match the injection log at {len(differences):,} keys. Examples: {examples}.")
 
 
-def quality_report(transactions, behavior, raw_transaction_rows):
+def quality_report(transactions, behavior, raw_transaction_rows, profile_audit):
     raw_rows = f"{raw_transaction_rows:,}".replace(",", ".")
     copies = f"{raw_transaction_rows - len(transactions):,}".replace(",", ".")
     rows = f"{len(behavior):,}".replace(",", ".")
@@ -171,6 +204,14 @@ Dữ liệu sau làm sạch giữ các giá trị quan sát được. Báo cáo 
 | Lượt đăng nhập quan sát bằng 0 | {zero_logins} | {zero_logins} |
 | Ngày giao dịch trống hợp lệ khi có 0 giao dịch | {blank_dates} | {blank_dates} |
 | Cờ đăng nhập thiếu trong bảng hành vi | Chưa có cột | {flagged} |
+
+## Kiểm tra hồ sơ Kaggle
+
+Hồ sơ được kiểm tra trước khi xuất hai bảng sạch. Bản chạy hợp lệ giữ nguyên hồ sơ Kaggle, với 0 dòng sửa hoặc loại. Hồ sơ vi phạm làm quy trình dừng trước khi công bố kết quả.
+
+| Quy tắc hoặc chỉ số | Trước kiểm tra | Sau kiểm tra |
+|---|---:|---:|
+{profile_audit}
 
 ## Quy tắc xử lý
 
@@ -237,9 +278,8 @@ def main():
         parser.error("The output directory must be separate from the raw input directory.")
 
     try:
-        customers = pd.read_csv(args.customers, usecols=lambda name: name in {"customer_id", "balance"}, **CSV_TEXT)
-        if "customer_id" not in customers or customers.empty or customers.customer_id.eq("").any() or customers.customer_id.duplicated().any():
-            raise ValueError("The Kaggle input must contain unique, non-empty customer IDs.")
+        customers = pd.read_csv(args.customers, usecols=lambda name: name in PROFILE_COLUMNS, **CSV_TEXT)
+        profile_audit = audit_profiles(customers)
         transaction_bytes = (args.input_dir / TRANSACTIONS).read_bytes()
         raw_transactions = pd.read_csv(BytesIO(transaction_bytes), **CSV_TEXT)
         duplicates = raw_transactions.duplicated()
@@ -249,7 +289,8 @@ def main():
         verify_injected_issues(clean, raw_transactions.loc[duplicates, KEY], args.injection_log)
         if duplicates.any():
             transaction_bytes = transactions.to_csv(index=False).encode("utf-8")
-        write_clean_data(args.output_dir, transaction_bytes, clean, quality_report(transactions, clean, len(raw_transactions)))
+        report = quality_report(transactions, clean, len(raw_transactions), profile_audit)
+        write_clean_data(args.output_dir, transaction_bytes, clean, report)
     except (ValueError, OSError) as error:
         parser.exit(1, f"Cleaning failed: {error}\n")
     print(f"Clean data: {len(clean):,} rows per table, {duplicates.sum():,} replays removed, "

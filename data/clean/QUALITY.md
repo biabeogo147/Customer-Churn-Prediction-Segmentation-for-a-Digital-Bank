@@ -14,6 +14,23 @@ Dữ liệu sau làm sạch giữ các giá trị quan sát được. Báo cáo 
 | Ngày giao dịch trống hợp lệ khi có 0 giao dịch | 1.646 | 1.646 |
 | Cờ đăng nhập thiếu trong bảng hành vi | Chưa có cột | 502 |
 
+## Kiểm tra hồ sơ Kaggle
+
+Hồ sơ được kiểm tra trước khi xuất hai bảng sạch. Bản chạy hợp lệ giữ nguyên hồ sơ Kaggle, với 0 dòng sửa hoặc loại. Hồ sơ vi phạm làm quy trình dừng trước khi công bố kết quả.
+
+| Quy tắc hoặc chỉ số | Trước kiểm tra | Sau kiểm tra |
+|---|---:|---:|
+| Hồ sơ khách | 10.000 | 10.000 |
+| Mã khách trống | 0 | 0 |
+| Dòng có mã khách trùng | 0 | 0 |
+| Quốc gia ngoài France, Germany, Spain hoặc trống | 0 | 0 |
+| Giới tính ngoài Female, Male hoặc trống | 0 | 0 |
+| Tuổi thiếu, không nguyên hoặc nhỏ hơn 18 | 0 | 0 |
+| Số dư thiếu, không hữu hạn hoặc âm | 0 | 0 |
+| Tuổi quan sát nhỏ nhất–lớn nhất | 18–92 | 18–92 |
+| Số dư quan sát nhỏ nhất–lớn nhất (EUR) | 0.00–250898.09 | 0.00–250898.09 |
+| Số dư bằng 0 hợp lệ | 3.617 | 3.617 |
+
 ## Quy tắc xử lý
 
 - Cột app_logins là số nguyên cho phép thiếu. CSV lưu NA dưới dạng ô trống. Cờ app_logins_missing là boolean, bằng True đúng tại các ô đó.

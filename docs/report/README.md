@@ -1,6 +1,8 @@
 # Capstone Report
 
-The English report follows the eight modules in the Capstone assignment. Chapters 1–7 cover the business problem, the seed 42 data and EDA, cleaning, feature engineering, modeling, the local demo and the simulated Q2 monitoring exercise. Appendix A records the fold-level results, test uncertainty, holdout groups, cluster profiles and retention scenarios. The team backlog tracks the final presentation and submission. [Capstone assignment](../../Customer%20Churn%20Prediction%20%26%20Segmentation%20for%20a%20Digital%20Bank.pdf) · [Team backlog](../project-management/BACKLOG.md)
+The English PDF follows the eight modules in the Capstone assignment and can be read independently. The Executive Summary states the decision context. Chapters 1–7 cover the business problem, the seed 42 data and EDA, cleaning, feature engineering, modeling, the local demo and simulated Q2 monitoring. Chapter 8 gives retention actions and KPIs by segment, limitations and a pilot design. Appendix A records the model and segmentation evidence. Appendix B contains the data dictionary, outcome generation, additional EDA and monitoring coverage and thresholds. [Capstone assignment](../../Customer%20Churn%20Prediction%20%26%20Segmentation%20for%20a%20Digital%20Bank.pdf) · [Team backlog](../project-management/BACKLOG.md)
+
+The summary and recommendations use the seed 42 EDA and the saved model, campaign and monitoring results. [EDA comparison](../../02_data_cleaning/eda/EDA_BEFORE_AFTER.md) · [Module 4–5 evidence](../../04_model_development/output/audit/README.md) · [Q2 monitoring results](../../06_model_monitoring/README.md)
 
 ## Build the PDF
 
@@ -10,7 +12,7 @@ Run from this directory with TeX Live, XeLaTeX, and `latexmk` available.
 latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build main.tex
 ```
 
-The preview is `build/main.pdf`. Edit the cover fields in [cover.tex](cover.tex) and the module headings or chapter drafts in [chapters](chapters/). The cover uses the HUST/SoICT styling and logo from the supplied WikiPulse template.
+The build writes `build/main.pdf`. The editable report uses the HUST/SoICT cover from the supplied WikiPulse template. [Cover source](cover.tex) · [Chapter sources](chapters/)
 
 ## Regenerate the figures
 
@@ -20,7 +22,7 @@ Run from this directory with Python, NumPy, pandas, and Matplotlib available.
 python build_figures.py
 ```
 
-The script uses the existing EDA summaries and the repository's cleaned seed 42 tables. It writes the two English vector figures to [assets](assets/). The standard LaTeX build uses these generated files.
+Run the Kaggle profile EDA and the standard monitoring job from the project root before regenerating the report assets. The script uses their outputs and the cleaned seed 42 tables to write the EDA figures, monitoring distribution plot and appendix tables to [assets](assets/). The standard LaTeX build uses these generated assets.
 
 ## Regenerate Module 4–5 evidence
 

@@ -1,19 +1,19 @@
 # Tiến độ Capstone Project
 
-Cập nhật ngày 08/12/2026. Bản Silent Churn v2 bổ sung dòng tiền và khoản nhận lương định kỳ cho 10.000 khách trong 12 tháng. Seed 42 là bộ dữ liệu chính. Bản giao dịch thô có 120.120 dòng và mỗi bảng sạch có 120.000 dòng khách hàng–tháng.
+Cập nhật ngày 09/12/2026. Bản Silent Churn v2 bổ sung dòng tiền và khoản nhận lương định kỳ cho 10.000 khách trong 12 tháng. Seed 42 là bộ dữ liệu chính. Bản giao dịch thô có 120.120 dòng và mỗi bảng sạch có 120.000 dòng khách hàng–tháng.
 
 [Backlog từng việc](project-management/BACKLOG.md) · [Kế hoạch của nhóm](project-management/plans/README.md)
 
 | Module | Trạng thái | Kết quả hoặc phần việc còn lại |
 |---|---|---|
-| 1. Bài toán và sinh dữ liệu | Đã chạy v2 | [Script sinh dữ liệu](../00_data_generation/generate_synthetic.py) và [từ điển dữ liệu](../data/data_dictionary.md) mô tả sự cố app, thay đổi hành vi qua các tháng và cân đối dòng tiền. Hai CSV thô nằm trong [data/raw](../data/raw/). Còn chốt KPI nghiệp vụ cho bài nộp. |
-| 2. EDA | Đã đối chiếu trước–sau | [EDA bản thô](../01_eda/pilot/EDA_RAW.md) và [báo cáo đối chiếu](../02_data_cleaning/eda/EDA_BEFORE_AFTER.md) đo chuyển kênh, phục hồi, Silent Churn và mức đội giao dịch do sao chép. Còn mở rộng EDA theo các phân khúc và KPI đã chốt. |
-| 3. Làm sạch dữ liệu | Hoàn thành trên bản mẫu v2 | [Script làm sạch](../02_data_cleaning/clean_data.py) xuất [bản sạch](../data/clean/) kèm [báo cáo chất lượng](../data/clean/QUALITY.md). Đã loại 120 bản sao giao dịch, giữ 502 ô NA và đối soát cả hai loại lỗi với [nhật ký](../data/reference/injection_log.csv). |
+| 1. Bài toán và sinh dữ liệu | Đã kiểm chứng KPI và từ điển | [Từ điển dữ liệu](../data/data_dictionary.md) mô tả dữ liệu 2024, tiếp nối 2025, nhãn và điều kiện Q1/Q2, cách tính churn, CLV và chi phí giữ chân. Hai CSV thô nằm trong [data/raw](../data/raw/). |
+| 2. EDA | Đã đối chiếu trước–sau và hồ sơ gốc | [EDA Kaggle](../01_eda/kaggle/EDA_KAGGLE.md) có phân phối, tương quan và tỷ lệ churn theo tuổi, sản phẩm và số dư. [EDA sự cố](../01_eda/pilot/EDA_RAW.md) và [đối chiếu](../02_data_cleaning/eda/EDA_BEFORE_AFTER.md) đo chuyển kênh, phục hồi và Silent Churn. |
+| 3. Làm sạch dữ liệu | Đã kiểm chứng trên hồ sơ và bản mẫu | [Báo cáo chất lượng](../data/clean/QUALITY.md) ghi kiểm tra khóa, danh mục, tuổi và số dư cho 10.000 hồ sơ Kaggle. Hai bảng sạch có 120.000 dòng mỗi bảng sau khi loại 120 bản sao và giữ 502 ô login thiếu có cờ. |
 | 4. Tạo đặc trưng | Đã kiểm chứng sâu | Bảng 10.000 khách tại 31/12/2024. Đã kiểm tra độ đầy đủ, tương quan và ablation trên train. [Từ điển đặc trưng](../03_feature_engineering/output/FEATURE_DICTIONARY.md) · [Báo cáo kiểm chứng](../04_model_development/output/audit/features/FEATURE_AUDIT.md) |
 | 5. Phát triển mô hình | Đã kiểm chứng trên v2 | Có baseline, khoảng bootstrap test, phân tích nhóm khách, kiểm tra seed, độ bền cụm và 27 kịch bản giữ chân. [Chỉ mục kết quả](../04_model_development/output/audit/README.md) |
 | 6. Triển khai | Demo Docker local | FastAPI phục vụ điểm, phân khúc và lịch sử. Streamlit có Overview, Customer 360, Campaign Planner và Monitoring. Link cloud của bài nộp là hạng mục riêng. [Hướng dẫn demo](../05_model_deployment/README.md) |
-| 7. Giám sát | Đã chạy Q2 mô phỏng | Nối dữ liệu đến tháng 6/2025, chốt điểm 31/03, so sánh ba kịch bản và dùng 20 lần chạy bình thường để đặt ngưỡng cảnh báo. [Phương pháp và đầu ra](../06_model_monitoring/README.md) |
-| 8. Báo cáo và thuyết trình | Có Chương 1–7 và phụ lục kiểm chứng | Chương 6–7 ghi kết quả demo và giám sát Q2. Còn hoàn thiện Chương 8 và slide. [Báo cáo LaTeX](report/README.md) |
+| 7. Giám sát | Đã tái tạo Q2 và notebook | So sánh phân phối train với ba nhóm tháng 6, hiệu năng từ điểm chốt 31/03 và cảnh báo dựa trên 20 lần chạy bình thường. [Notebook](../06_model_monitoring/monitoring_report.ipynb) · [Phương pháp và đầu ra](../06_model_monitoring/README.md) |
+| 8. Báo cáo và thuyết trình | PDF đọc độc lập đã qua review | [PDF 46 trang](report/build/main.pdf) có Executive Summary, tám chương và hai phụ lục chứa từ điển, bằng chứng kiểm chứng và monitoring. Hai lượt review và các bằng chứng nằm trong [kế hoạch hai pha](project-management/plans/2026-12-09-rubric-closure-and-standalone-report.md). Còn slide PPTX và demo thuyết trình. |
 
 ## Kết quả đã xác minh với seed 42
 
@@ -44,3 +44,8 @@ B và phân cụm dùng lịch sử cùng kỳ được tạo lại trong v2. K�
 
 - **Demo local.** API tái tạo kết quả Module 5 trên 1.500 khách test. Theo giả định cơ sở, Planner cho €505,54 và 33 ca quan sát khi ưu tiên theo rủi ro, so với €1.139,84 và 24 ca khi ưu tiên theo lợi ích ròng. [Ảnh Campaign Planner](report/assets/module67/campaign.png)
 - **Theo dõi Q2.** 1.307 khách test còn đủ điều kiện tại 31/03. Vận hành bình thường và lỗi log cùng có 170 ca churn mô phỏng, AP 0,172. Kịch bản tài chính có 174 ca, AP 0,176. Tỷ lệ thiếu log tháng 4 đạt 21,2% trong kịch bản lỗi dù số giao dịch app khớp mốc bình thường. Trong kịch bản tài chính, 71 khách chuyển vào cụm gián đoạn lương từ nhóm khác, so với hai khách ở mốc bình thường. [Chỉ số theo kỳ](../06_model_monitoring/output/metrics.csv) · [Ma trận chuyển cụm](../06_model_monitoring/output/transitions.csv)
+
+## Module 8
+
+- **Báo cáo tiếng Anh.** Đã build PDF 36 trang, gồm một trang Executive Summary và 25 trang Chương 1–8. Các số liệu chính được đối chiếu với EDA, ablation, các bảng phân cụm, kết quả chiến dịch và monitoring Q2. [Kế hoạch và bằng chứng](project-management/plans/2026-12-09-module-8-final-report.md)
+- **Khuyến nghị giữ chân.** Chương 8 nối tín hiệu từng phân khúc với hành động và KPI, trình bày cách chia ngân sách và đề xuất thử nghiệm ngẫu nhiên ba nhóm để đo hiệu quả thực tế. [Nguồn Chương 8](report/chapters/08-final-report-and-presentation.tex)

@@ -1,5 +1,7 @@
 # Data dictionary
 
+This dictionary is retained for the original generator version. The adjacent Excel workbook describes the same historical version. Use the [current Silent Churn data dictionary](../data/data_dictionary.md) for the active pipeline.
+
 ## Synthetic data
 
 | Table | Column | Type | Unit | Valid range | Generation logic / business assumption |

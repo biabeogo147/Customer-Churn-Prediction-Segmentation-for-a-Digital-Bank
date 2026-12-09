@@ -1,18 +1,37 @@
 \chapter{Exploratory Data Analysis}
 \section{Data Distributions}
 
-The Kaggle benchmark has 10,000 unique customer IDs. The median customer age
-is 37, and 3,617 records have a zero account balance. The target distribution
-contains 2,037 churned customers and 7,963 labeled as non-churners.
-These figures come from the original customer table. The monthly analysis
-that follows uses the cleaned seed 42 simulation.
+Profile analysis uses all 10,000 Kaggle customers and the original binary
+label. The sample contains 2,037 churned and 7,963 non-churned customers.
+The median age is 37 years, with an interquartile range of 32 to 44 and an
+observed range of 18 to 92. Zero balances account for 3,617 customers (36.17\%).
+Among the 6,383 positive balances, the median is EUR~119,839.69 and the middle
+half lies between EUR~100,181.975 and EUR~139,512.29. The positive-balance
+histogram in Figure~\ref{fig:kaggle-distributions} uses those 6,383 customers
+as its denominator.
+
+The 1.5-interquartile-range rule flags 359 ages above 62 and 73 positive
+balances outside EUR~41,186.50 to EUR~198,507.76 (rounded). We retain these
+valid observations. Chapter~3 covers the separate validity checks and the
+deliberately injected problems in the monthly records.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{assets/profile_distributions.png}
+  \caption{Distributions of age among all Kaggle customers and account balance among customers with positive balances. The dashed lines mark the panel medians.}
+  \label{fig:kaggle-distributions}
+\end{figure}
 
 \section{Churn by Customer Group}
 
 Table~\ref{tab:kaggle-churn-by-activity} shows a difference of 12.6 percentage
-points between the two activity groups. This is a descriptive association
-in the Kaggle sample. It gives the classification stage a relevant
-benchmark feature to evaluate.
+points between the two activity groups. Table~\ref{tab:kaggle-churn-by-profile}
+shows similarly large differences within selected profile attributes.
+The rate peaks at 56.04\% for ages 50--59 (487/869) and falls to 27.95\%
+at ages 60 and above (147/526). Across balances,
+the lowest rate is for zero balances (500/3,617, or 13.82\%). Positive-balance
+rates peak in the second interval and then fall, so a single monotone
+balance effect would miss the pattern in these groups.
 
 \begin{table}[!htbp]
   \centering
@@ -30,15 +49,71 @@ benchmark feature to evaluate.
   \end{tabular}
 \end{table}
 
+\begin{table}[!htbp]
+  \centering\small
+  \caption{Churn by original Kaggle profile. Each set of groups covers the same 10,000 customers and 2,037 churn labels. Positive-balance cutpoints are the sample quartiles among positive balances.}
+  \label{tab:kaggle-churn-by-profile}
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    Attribute & Group & Customers & Churned & Rate \\
+    \midrule
+    Age (years) & 18--29 & 1,641 & 124 & 7.56\% \\
+    & 30--39 & 4,346 & 473 & 10.88\% \\
+    & 40--49 & 2,618 & 806 & 30.79\% \\
+    & 50--59 & 869 & 487 & 56.04\% \\
+    & 60 and above & 526 & 147 & 27.95\% \\
+    \addlinespace
+    Products & 1 & 5,084 & 1,409 & 27.71\% \\
+    & 2 & 4,590 & 348 & 7.58\% \\
+    & 3 & 266 & 220 & 82.71\% \\
+    & 4 & 60 & 60 & 100.00\% \\
+    \addlinespace
+    Balance (EUR) & Zero & 3,617 & 500 & 13.82\% \\
+    & $(0, 100{,}181.975]$ & 1,596 & 329 & 20.61\% \\
+    & $(100{,}181.975, 119{,}839.69]$ & 1,596 & 437 & 27.38\% \\
+    & $(119{,}839.69, 139{,}512.29]$ & 1,595 & 404 & 25.33\% \\
+    & Above 139,512.29 & 1,596 & 367 & 22.99\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The three-product and four-product groups are small. The four-product group
+contains 60 churn labels across 31 inactive and 29 active customers. In the
+three-product group, the rate is 135/153 (88.24\%) among inactive customers
+and 85/113 (75.22\%) among active customers. Appendix~\ref{app:data-monitoring}
+provides the full product-by-activity breakdown. These rates describe the
+source sample. Estimating the effect of assigning an additional product would
+require a design that accounts for who receives it and when.
+
+\section{Rank Correlations}
+
+Figure~\ref{fig:kaggle-spearman} shows pairwise Spearman rank coefficients for
+eight original variables. Within this set, age has the largest absolute rank
+association with the original churn label (0.324). Activity status is next
+($-0.156$, with active coded as 1). Product count has a weaker pooled rank
+coefficient alongside a group rate that dips for two products and then rises.
+Group counts help interpret that pattern
+alongside the correlation matrix.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.70\linewidth]{assets/profile_correlations.png}
+  \caption{Spearman rank correlations among eight complete Kaggle fields for 10,000 customers. Churn and active status are binary.}
+  \label{fig:kaggle-spearman}
+\end{figure}
+
 \section{Behavioral Patterns}
 \label{sec:behavioral-patterns}
+
+The following analysis uses the cleaned seed 42 monthly simulation, joined
+by customer and month. It compares behavior during and after the app incident.
 
 \subsection{Channel switching during the incident}
 
 The channel analysis includes customers who averaged at least five transactions
 per month during June--August and completed at least half of them through the
 app. We flag a channel switch when September app transactions fall by at least
-25\%, transactions through ATMs and branches increase, and total transactions
+25\%, combined ATM and branch transactions increase, and total transactions
 remain at least 90\% of the customer's baseline. The pattern appears in 821
 of 2,787 affected customers (29.5\%) and 169 of 2,278 comparison customers
 (7.4\%). Figure~\ref{fig:channel-switching} shows how the two cohorts move
@@ -64,7 +139,9 @@ their baseline transaction volume during October--December.
 Eligible customers have at least two observed login months, a positive
 mean login count, and positive inflow in at least two months in June--August.
 Silent Churn requires two consecutive months in October--December with
-logins at least 90\% of baseline and inflow at most 60\%. The rule identifies
+logins at least 90\% of the customer's June--August mean and inflow at most
+60\% of the corresponding mean. A month with missing logins cannot qualify.
+The rule identifies
 319 of 5,238 affected customers (6.1\%) and 112 of 4,261 comparison
 customers (2.6\%) among those eligible.
 

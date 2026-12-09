@@ -54,6 +54,25 @@ def test_financial_warning_when_shock_moves_toward_december_training_value():
     assert np.isclose(rows[0]["deviation_from_normal"], .126)
 
 
+def test_distributions_share_train_bins_and_track_missing_and_outside_values():
+    from run_monitoring import distribution_table
+
+    train = pd.DataFrame({"login_change": [0, 0, np.nan], "transaction_change": [-1, 0, 1],
+                          "inflow_change": [np.nan] * 3})
+    july = pd.DataFrame({"login_change": [-2, 3, np.inf], "transaction_change": [-5, 0, 5],
+                         "inflow_change": [1, np.nan, 2]})
+    rows = distribution_table(train, {"normal": july})
+    for _, feature in rows.groupby("feature"):
+        reference = feature.loc[feature.cohort.eq("train")]
+        current = feature.loc[feature.cohort.eq("normal")]
+        assert reference.bin.tolist() == current.bin.tolist()
+        for sample in (reference, current):
+            assert sample.customers.sum() == sample.observed.iloc[0]
+            assert sample.observed.iloc[0] + sample.missing.iloc[0] == sample.total.iloc[0] == 3
+    login = rows.loc[rows.feature.eq("login_change") & rows.cohort.eq("normal")]
+    assert login.customers.tolist() == [1, 1]
+
+
 def test_monitoring_endpoint_does_not_present_stale_evidence_as_current(tmp_path, monkeypatch):
     fastapi = pytest.importorskip("fastapi")
     pytest.importorskip("httpx")

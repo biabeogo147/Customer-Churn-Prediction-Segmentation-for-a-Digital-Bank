@@ -47,6 +47,19 @@ def test_default_generator_and_eda_share_data_raw(tmp_path):
     assert (tmp_path / "01_eda" / "pilot" / "EDA_RAW.md").is_file()
 
 
+def test_kaggle_eda_groups_reconcile_to_the_original_labels(tmp_path):
+    run_script(EDA.with_name("analyze_kaggle_profiles.py"), "--customers", KAGGLE, "--output-dir", tmp_path)
+    source = pd.read_csv(KAGGLE)
+    results = pd.read_csv(tmp_path / "churn_by_group.csv")
+    totals = results.groupby("dimension")[["customers", "churn_cases"]].sum()
+    assert (totals.customers == len(source)).all()
+    assert (totals.churn_cases == source.churn.sum()).all()
+    zero = results.loc[results.dimension.eq("balance") & results.group.eq("Zero balance")].iloc[0]
+    assert zero.customers == source.balance.eq(0).sum()
+    assert (tmp_path / "profile_distributions.png").is_file()
+    assert (tmp_path / "profile_correlations.png").is_file()
+
+
 @pytest.fixture(scope="module")
 def pilot(tmp_path_factory):
     output = tmp_path_factory.mktemp("pilot")
@@ -238,7 +251,34 @@ def test_cleaning_preserves_values_and_flags_only_missing_logins(pilot, clean):
     assert flag.equals(behavior.app_logins.isna())
     assert flag.sum() == 502
     assert behavior.app_logins.eq(0).sum() > 0
-    assert (clean / "QUALITY.md").is_file()
+    assert "| Tuổi quan sát nhỏ nhất–lớn nhất | 18–92 | 18–92 |" in (clean / "QUALITY.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(("column", "invalid", "rule"), [
+    ("customer_id", "", "missing customer_id"),
+    ("customer_id", "duplicate", "duplicate customer_id"),
+    ("country", "Unknown", "invalid country"),
+    ("gender", "", "invalid gender"),
+    ("age", "17", "invalid age"),
+    ("balance", "-0.01", "invalid balance"),
+    ("balance", "inf", "invalid balance"),
+])
+def test_cleaner_checks_kaggle_profile_before_publishing(pilot, clean, tmp_path, column, invalid, rule):
+    profiles = pd.read_csv(KAGGLE, dtype=str)
+    duplicate = invalid == "duplicate"
+    profiles.loc[0, column] = profiles.loc[1, column] if duplicate else invalid
+    customer_csv = tmp_path / KAGGLE.name
+    profiles.to_csv(customer_csv, index=False)
+    before = {name: (clean / name).read_bytes() for name in (TRANSACTIONS, BEHAVIOR, "QUALITY.md")}
+
+    result = subprocess.run(
+        [sys.executable, str(CLEANER), "--input-dir", str(pilot / "raw"), "--output-dir", str(clean),
+         "--customers", str(customer_csv), "--injection-log", str(pilot / "reference" / "injection_log.csv")],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+    )
+    assert result.returncode != 0
+    assert f"{rule}: {2 if duplicate else 1}" in result.stderr
+    assert {name: (clean / name).read_bytes() for name in before} == before
 
 
 @pytest.mark.parametrize(("defect", "error"), [

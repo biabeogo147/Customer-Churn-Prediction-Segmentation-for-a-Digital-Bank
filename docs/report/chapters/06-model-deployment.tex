@@ -36,4 +36,9 @@ The Campaign Planner compares no contact, random outreach, top risk and positive
 }{}
 
 \section{Local Docker Deployment}
-Docker Compose runs FastAPI and Streamlit as two services. The API image contains the versioned model artifacts and reads the cleaned reference inputs from read-only mounts. Streamlit calls the API over the Compose network. The monitoring command runs from the same API image and writes evidence to a mounted output directory, which the API reads. The demo is available at \url{http://localhost:8501} and the API reference at \url{http://localhost:8000/docs}. Both ports are bound to the local machine. This build supports the local acceptance scope. The assignment's cloud link is a separate submission item.
+Docker Compose runs FastAPI and Streamlit as two services. The API loads the
+fitted classifier and segmenter and reads the cleaned reference data. Streamlit
+calls that API over the local service network. A separate monitoring job
+updates evidence for the API to serve to the Monitoring tab. The deployment
+described here is the local demonstration. The assignment's public cloud link
+is a separate submission item.
