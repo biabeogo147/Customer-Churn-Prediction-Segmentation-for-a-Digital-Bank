@@ -15,3 +15,4 @@ Mỗi plan mô tả một việc hoặc một nhóm việc liên quan trong [bac
 - [DOC-02 · Hoàn thiện báo cáo Module 8](2026-12-09-module-8-final-report.md)
 - [BA-01, DATA-01, EDA-02, CLN-01, MON-01, DOC-02 · Hoàn thiện rubric và PDF tự chứa](2026-12-09-rubric-closure-and-standalone-report.md)
 - [DEP-02 · Triển khai Module 6 trên AWS](2026-12-10-module-6-aws-deploy.md)
+- [DOC-04 · Sơ đồ, bảng và thuật ngữ trong báo cáo](2026-12-10-report-diagrams-and-terminology.md)

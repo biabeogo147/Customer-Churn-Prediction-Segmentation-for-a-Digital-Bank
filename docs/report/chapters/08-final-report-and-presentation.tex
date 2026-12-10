@@ -53,13 +53,9 @@ Check data quality before interpreting a behavior alert. In the telemetry scenar
 
 Use stable eligibility rules when comparing results across quarters. The Q1 holdout contains 1,500 customers and 193 events. The March snapshot fixes the Q2 scoring population at the 1,307 customers still eligible, with cases counted once the Q2 labels arrive. Normal Q2 AP is 0.172 against a baseline of 0.130. The financial scenario is 0.176 against 0.133. Q2 recall at 10\% uses 131 ranked customers. The economic calculation allows up to 150 contacts. The two measures serve distinct decisions, and Table~\ref{tab:module-seven-performance} identifies the cohorts.
 
-Compare incoming data with the December training reference and normal Q2
-variability. Failed reconciliation requires a data fix and a fresh check.
-With normal login coverage and at least 20 positive and 20 negative outcomes,
-start a review when AP is at or below prevalence and recall at 10\% is at or
-below 10\%. Chapter~\ref{ch:monitoring} defines the subsequent retraining
-policy for a future pilot. None of the three simulations meets the combined
-performance review trigger.
+Use Table~\ref{tab:monitoring-actions} to decide whether to pause publication,
+check data collection or review model performance. The proposed retraining
+policy in Chapter~\ref{ch:monitoring} applies to a future pilot.
 
 \section{Limitations}
 \paragraph{Behavioral realism.} Transactions, app activity, payroll changes and churn timing come from a simulation. The incident mechanism and eligibility rules determine the cohorts. Observed patterns demonstrate the method on this dataset. Their rates and the simulated alert thresholds need to be estimated again from actual customer histories.
@@ -71,6 +67,21 @@ performance review trigger.
 \paragraph{Retention economics.} The assumed effect applies equally across customers, and the quarterly contribution is a proxy calculated from a fixed amount and the account balance. Estimating incremental churn prevented requires a controlled outreach comparison. Real intervention costs, contribution and customer response must be measured before using the values to scale a campaign.
 
 \section{Future Work and Pilot Design}
-Define a churn event and observation window with the bank, then retain the event date, monthly transactions, payroll indicators, app data coverage, support status and contact consent. At each cutoff, construct the feature snapshot using data available on that date. Evaluate the score and segmentation on a later quarter with fully observed outcomes. Check AP against prevalence, recall at the actual contact budget and calibration across score bands before reconsidering the thresholds.
+Define the churn event and observation window with the bank. Retain event dates,
+monthly transactions, payroll indicators, app data coverage, support status and
+contact consent. Build each feature snapshot from data available at its cutoff.
+Figure~\ref{fig:retention-pilot} shows how a dated holdout and a randomized pilot
+would validate the score, segments and campaign policies.
 
-Once those checks pass, run a randomized policy pilot. Assign eligible customers to three arms with similar initial risk and segment composition. Use top-risk outreach in the first arm, positive-net outreach in the second and usual service without the pilot campaign in the third. Apply the same capacity ceiling and contact channel in the two campaign arms. Continue normal support in all arms. Measure churn and observed net contribution per assigned customer at the end of the quarter, including the actual contact cost. Report the incremental results against usual service, including uncertainty. With enough observations, examine whether any segment responds differently and revise the value assumptions and outreach rules accordingly.
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.90\linewidth]{assets/diagrams/retention-pilot.pdf}
+  \caption{Proposed randomized pilot. Both outreach arms use the same contact limit and channel. All arms receive normal support. Outcomes are compared with usual service.}
+  \label{fig:retention-pilot}
+\end{figure}
+
+Before the pilot, compare AP with prevalence and check recall at the actual
+contact budget and calibration across score bands. At quarter end, include
+actual contact cost in net contribution and report incremental results with
+uncertainty against usual service. With enough observations, examine differences
+in response by segment and revise the value assumptions and outreach rules.

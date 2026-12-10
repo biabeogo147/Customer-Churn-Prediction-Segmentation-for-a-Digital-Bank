@@ -105,19 +105,33 @@ alongside the correlation matrix.
 \section{Behavioral Patterns}
 \label{sec:behavioral-patterns}
 
-The following analysis uses the cleaned seed 42 monthly simulation, joined
-by customer and month. It compares behavior during and after the app incident.
+The analysis uses the cleaned seed 42 simulation, joined by customer and month.
+Table~\ref{tab:behavioral-rules} gives the eligibility, thresholds and observed
+counts for the three behavioral patterns. Each customer's June--August activity
+provides their baseline.
+
+\begin{table}[!htbp]
+  \centering\small
+  \setlength{\tabcolsep}{4pt}
+  \caption{Behavioral rules and results. Rates divide flagged by eligible customers. The affected cohort was exposed in September and the comparison cohort was unexposed.}
+  \label{tab:behavioral-rules}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}@{}}
+    \toprule
+    Pattern & Eligible customers & Classification rule & Observed result \\
+    \midrule
+    Channel switching & June--August mean of at least 5 transactions per month, with at least half through the app & September app transactions fall by at least 25\%. Combined ATM and branch transactions rise, and total transactions reach at least 90\% of baseline. & Affected: 821/2,787 (29.5\%). Comparison: 169/2,278 (7.4\%). \\
+    \addlinespace
+    No transaction recovery & Affected customers who meet the channel switching eligibility criteria and whose September total transactions decline by at least 20\% & Total transactions stay below 90\% of baseline in every month from October through December. & Affected: 164/1,014 (16.2\%). \\
+    \addlinespace
+    Silent Churn & At least two observed login months, a positive mean login count, and positive inflow in at least two June--August months & In two consecutive October--December months, logins reach at least 90\% and inflow stays at or below 60\% of their respective baseline means. A month with missing logins cannot qualify. & Affected: 319/5,238 (6.1\%). Comparison: 112/4,261 (2.6\%). \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \subsection{Channel switching during the incident}
 
-The channel analysis includes customers who averaged at least five transactions
-per month during June--August and completed at least half of them through the
-app. We flag a channel switch when September app transactions fall by at least
-25\%, combined ATM and branch transactions increase, and total transactions
-remain at least 90\% of the customer's baseline. The pattern appears in 821
-of 2,787 affected customers (29.5\%) and 169 of 2,278 comparison customers
-(7.4\%). Figure~\ref{fig:channel-switching} shows how the two cohorts move
-across channels around the incident.
+Figure~\ref{fig:channel-switching} shows how the two cohorts move across
+channels around the incident.
 
 \begin{figure}[!htbp]
   \centering
@@ -130,24 +144,14 @@ across channels around the incident.
 \subsection{Technical and behavioral recovery}
 
 The affected cohort's app failure rate fell from 44.8\% in September to
-2.9\% in October. Of the 1,014 affected customers whose September total
-transactions fell by at least 20\%, 164 (16.2\%) never reached 90\% of
-their baseline transaction volume during October--December.
+2.9\% in October. Transaction activity recovered more slowly for some customers
+who experienced a large drop in September.
 
 \subsection{Silent Churn after login recovery}
 
-Eligible customers have at least two observed login months, a positive
-mean login count, and positive inflow in at least two months in June--August.
-Silent Churn requires two consecutive months in October--December with
-logins at least 90\% of the customer's June--August mean and inflow at most
-60\% of the corresponding mean. A month with missing logins cannot qualify.
-The rule identifies
-319 of 5,238 affected customers (6.1\%) and 112 of 4,261 comparison
-customers (2.6\%) among those eligible.
-
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.90\linewidth]{assets/silent_churn.pdf}
+  \includegraphics[width=0.83\linewidth]{assets/silent_churn.pdf}
   \caption{Login recovery and inflow decline for the 431 flagged customers
     in seed 42. Each line averages ratios to individual June--August baselines.}
   \label{fig:silent-churn}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="incident-timeline" name="incident-timeline">
+    <mxGraphModel dx="840" dy="550" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="612" pageHeight="204" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="base" value="&lt;b&gt;June–August 2024&lt;/b&gt;&lt;br&gt;Baseline for customer&lt;br&gt;activity and inflow" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=5;fontFamily=Arial;fontSize=14;fontColor=#183147;fillColor=#edf3f8;strokeColor=#587082;strokeWidth=1.1;" vertex="1" parent="1"><mxGeometry x="0" y="4" width="174" height="75" as="geometry"/></mxCell>
+        <mxCell id="incident" value="&lt;b&gt;September incident&lt;/b&gt;&lt;br&gt;55% exposed&lt;br&gt;Failure per attempt&lt;br&gt;45% exposed, 3% usual" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=5;fontFamily=Arial;fontSize=14;fontColor=#183147;fillColor=#f8f1e4;strokeColor=#587082;strokeWidth=1.1;" vertex="1" parent="1"><mxGeometry x="203" y="4" width="174" height="75" as="geometry"/></mxCell>
+        <mxCell id="follow" value="&lt;b&gt;October–December&lt;/b&gt;&lt;br&gt;Follow transaction recovery,&lt;br&gt;open tickets and payroll" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=5;fontFamily=Arial;fontSize=14;fontColor=#183147;fillColor=#e9f5f2;strokeColor=#587082;strokeWidth=1.1;" vertex="1" parent="1"><mxGeometry x="406" y="4" width="174" height="75" as="geometry"/></mxCell>
+        <mxCell id="retry" value="&lt;b&gt;Failed app attempt&lt;/b&gt;&lt;br&gt;May retry at ATM or branch" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=5;fontFamily=Arial;fontSize=14;fontColor=#183147;fillColor=#f8f1e4;strokeColor=#587082;strokeWidth=1.1;" vertex="1" parent="1"><mxGeometry x="203" y="106" width="174" height="57" as="geometry"/></mxCell>
+        <mxCell id="different" value="&lt;b&gt;After the incident&lt;/b&gt;&lt;br&gt;Payroll can change even&lt;br&gt;when logins recover" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacing=5;fontFamily=Arial;fontSize=14;fontColor=#183147;fillColor=#e9f5f2;strokeColor=#587082;strokeWidth=1.1;" vertex="1" parent="1"><mxGeometry x="406" y="106" width="174" height="57" as="geometry"/></mxCell>
+        <mxCell id="b-i" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#587082;strokeWidth=1.4;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="base" target="incident"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="i-f" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#587082;strokeWidth=1.4;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="incident" target="follow"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="i-r" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#587082;strokeWidth=1.4;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="incident" target="retry"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="f-d" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#587082;strokeWidth=1.4;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="follow" target="different"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

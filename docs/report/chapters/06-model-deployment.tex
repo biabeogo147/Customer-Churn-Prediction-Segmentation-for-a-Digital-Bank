@@ -35,23 +35,25 @@ The Campaign Planner compares no contact, random outreach, top risk and positive
   \end{figure}%
 }{}
 
+\clearpage
 \section{Docker and Cloud Deployment}
-Docker Compose runs Streamlit and FastAPI on a private container network.
-The API loads the fitted models, cleaned reference data and saved monitoring
-scenarios described in Chapter~\ref{ch:monitoring}.
-
 Terraform provisions one \texttt{t3.small} EC2 instance in AWS Ohio under
-the Free Plan and assigns an Elastic IP. Caddy redirects HTTP to HTTPS and
-routes the \href{https://churn.recruitai.io.vn/}{dashboard} at
-\texttt{churn.recruitai.io.vn} and the
-\href{https://churn.recruitai.io.vn/api/docs}{interactive API reference}
-at \texttt{/api/docs} on the same hostname.
+the Free Plan. Caddy redirects HTTP to HTTPS. Figure~\ref{fig:aws-deployment}
+shows public access and the release process.
 
-On a push to \texttt{main}, GitHub Actions tests the commit and assumes a
-short-lived AWS role through OpenID Connect. Systems Manager invokes the
-deployment on EC2. The instance builds the commit before switching
-containers and attempts rollback if the new release fails readiness checks.
-The workflow then checks both public HTTPS endpoints.
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{assets/diagrams/aws-deployment.pdf}
+  \caption{Public access and deployment on one EC2 instance. Streamlit calls FastAPI over the private Docker Compose network. OpenID Connect grants a short-lived AWS role, and AWS Systems Manager (SSM) invokes deployment. EC2 builds the tested commit before switching containers.}
+  \label{fig:aws-deployment}
+\end{figure}
+
+Open the \href{https://churn.recruitai.io.vn/}{dashboard} at
+\texttt{churn.recruitai.io.vn} or the
+\href{https://churn.recruitai.io.vn/api/docs}{interactive API reference}
+at \texttt{/api/docs} on the same hostname. The API loads the fitted models,
+cleaned reference data and saved monitoring scenarios described in
+Chapter~\ref{ch:monitoring}.
 
 On 10 December 2026, two pushes passed 87 Python tests and deployed
 automatically. Both HTTPS health endpoints returned HTTP~200 with the latest

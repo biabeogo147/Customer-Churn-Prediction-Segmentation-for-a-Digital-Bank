@@ -1,14 +1,23 @@
 \chapter{Model Development}
 \label{ch:model-development}
 \section{Churn Targets and Evaluation Design}
-Experiment A predicts the Kaggle churn label from eight customer profile predictors. The original dataset contains 2,037 positive customers out of 10,000. Experiment B predicts the first simulated churn event in January--March 2025 from the 31 December 2024 snapshot. Each customer still at risk in month \(m\) has event probability
+Figure~\ref{fig:model-evaluation} shows the two targets and their common evaluation design.
+The Kaggle dataset contains 2,037 customers labeled as churned among 10,000.
+In Experiment B, each customer still at risk in month \(m\) has event probability
 \[
 \operatorname{logistic}\!\left(-3.6 + L_i^{\mathrm{in}} + 0.75L_i^{\mathrm{txn}}
 + 0.5 U_i + \epsilon_i + \eta_{im}\right),
 \]
 where \(L_i^{\mathrm{in}}\) and \(L_i^{\mathrm{txn}}\) are the magnitudes of relative inflow and transaction decline, clipped to \([0,1]\), with undefined values assigned zero in the target generator. The December backlog \(U_i\) is unresolved issues divided by three and clipped to \([0,1]\). The independent terms \(\epsilon_i\) and \(\eta_{im}\) are zero-mean Gaussian disturbances with standard deviations 0.75 per customer and 0.40 per customer-month, respectively. The reference run records 1,286 events, including 193 on the test set.
 
-The experiments share a saved customer-level split, stratified jointly on the Kaggle and reference simulated labels. Training has 7,000 customers, validation has 1,500 and test has 1,500. Five-fold tuning on training compares logistic regression, random forest and XGBoost. Validation AP selects the simplest model within 0.01 of the best. The selected algorithm undergoes out-of-fold sigmoid calibration on training and yields a threshold on validation. The classification audit reloads each stored model and checks its test predictions against the published scores. The logistic regression ablations use training folds for separate comparisons of feature designs.
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{assets/diagrams/model-evaluation.pdf}
+  \caption{Evaluation design for A and B. Five-fold tuning compares logistic regression, random forest and XGBoost. Validation selects the simplest model within 0.01 average precision (AP) of the best. Reuse training for calibration and validation for threshold selection.}
+  \label{fig:model-evaluation}
+\end{figure}
+
+The classification audit reloads each stored model and checks its test predictions against the published scores. The logistic regression ablations use training folds for separate comparisons of feature designs.
 
 \section{Baseline, Calibration and Test Uncertainty}
 Each constant baseline assigns the training event prevalence to all test customers, 20.37\% for A and 12.86\% for B. AP assesses recovery of rare events along the ranking. ROC AUC measures how often a positive outranks a negative. Brier score measures squared probability error and is better when smaller. At the validation-derived operating point, the fixed threshold contacts 132 test customers in A and 156 in B. The fixed-budget evaluation instead sorts scores rounded to 12 decimals, breaks ties by ascending customer ID and takes exactly 150 customers. For the constant baseline this ranks only by customer ID. Its threshold metrics use a 0.5 classification cutoff.
@@ -75,7 +84,6 @@ The outreach budget allows up to 150 customers. No contact returns zero incremen
 
 At a EUR 6 cost, 20\% assumed effect and 0.25\% quarterly margin, both deterministic rules use the full budget. The economic rule yields EUR 1,139.84 estimated net contribution, compared with EUR 505.54 for highest risk and EUR \(-12.26\) for uniform random. The two deterministic lists overlap on 62 contacts. Highest risk reaches 33 simulated cases. The economic rule reaches 24 and shifts the largest share of contacts to established activity (64 of 150). This shift reflects the balance term in expected contribution. Cases are observed under the synthetic target generator. The monetary totals assume an outreach effect for those contacts and provide a different decision measure.
 
-\newpage
 \subsection{Sensitivity to Outreach Assumptions}
 The grid varies cost (EUR 3, 6, 12), relative effect (5\%, 20\%, 35\%) and margin (0.125\%, 0.25\%, 0.50\%). Positive-net ranking is preferred in 24 scenarios, including nine with a partially filled budget. No contact is preferred in the remaining three. All three assume a 5\% effect. Two combine a 0.125\% margin with a cost of EUR 6 or EUR 12. The third combines a 0.25\% margin with a cost of EUR 12.
 

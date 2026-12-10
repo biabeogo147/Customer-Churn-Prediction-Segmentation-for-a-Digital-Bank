@@ -24,6 +24,16 @@ python build_figures.py
 
 Run the Kaggle profile EDA and the standard monitoring job from the project root before regenerating the report assets. The script uses their outputs and the cleaned seed 42 tables to write the EDA figures, monitoring distribution plot and appendix tables to [assets](assets/). The standard LaTeX build uses these generated assets.
 
+## Edit the diagrams
+
+Edit the Draw.io sources and export the whole folder from this directory with Draw.io Desktop. Use the executable path for your installation in place of `draw.io` when needed.
+
+```sh
+draw.io --export --format pdf --crop --border 5 --theme light --output assets/diagrams diagrams
+```
+
+The LaTeX build includes the exported vector PDFs. Keep the source and export together when updating a diagram, and use approved terminology for its labels and caption. [Editable diagrams](diagrams/) · [Approved terminology](TERMINOLOGY.md)
+
 ## Regenerate Module 4–5 evidence
 
 Run the Module 4–5 and audit commands from the project root. The classification audit builds the alternate histories used by the segmentation audit. It uses the saved customer split, model artifacts and reference seed 42 snapshot. [Project commands](../../AGENTS.md#chạy-module-45)

@@ -1,13 +1,22 @@
 \chapter{Model Monitoring}
 \label{ch:monitoring}
 \section{Time, Eligibility and Simulation Design}
-The monitoring exercise advances the reference data from December 2024 to June 2025. The December scores in Module 5 are a retrospective evaluation on January--March 2025 synthetic outcomes. We use the March snapshot to produce the second-quarter scores after the first-quarter event period has closed. This gives 1,307 eligible test customers after excluding the 193 with a Q1 churn event. The June snapshot describes changes and supports a new scoring comparison. It supplies no input to the March scores.
+Figure~\ref{fig:monitoring-cohorts} separates the December drift reference,
+the Q2 scoring cohort and the June cohorts. The December test scores support
+the retrospective Q1 evaluation in Module 5. June records support drift and
+rescoring comparisons, with the Q2 predictions fixed in March.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{assets/diagrams/monitoring-cohorts.pdf}
+  \caption{Monitoring cohorts and dates. The same 1,307 March scores enter the Q2 evaluation in every scenario. June survivor counts are scenario-specific. The December training cohort supplies the drift reference.}
+  \label{fig:monitoring-cohorts}
+\end{figure}
 
 The continuation carries forward the December ending balance and ticket backlog. It infers recurring payroll from recent receipts and estimates its amount from the smallest observed 2024 inflow in a receipt month because the source combines payroll and other credits. Records stop after a customer's first simulated event month. The pipeline reconciles account balances to the cent, transaction channels, app attempts and ticket backlogs. The feature builder uses October--December as the March baseline and January--March as recent behavior. The incident failure and recovery variables retain their original historical meaning. The customer features and classifiers use the same column contract as the December reference.
 
-Each scenario starts with the same March history. The reference seed is
-202504. The normal scenario continues customer behavior with seeded
-variation. The telemetry branch selects 20\% of the full simulated Q2 risk
+The reference seed is 202504. The normal scenario continues customer
+behavior with seeded variation. The telemetry branch selects 20\% of the full simulated Q2 risk
 set and masks their observed April and May logins. The held-out cohort is a
 subset of that risk set. Transactions and true events match the normal
 branch. The financial branch stops payroll from April for 15\% of eligible
@@ -92,21 +101,39 @@ The April--June results below use scores frozen at 31 March. AP baseline is the 
   \label{tab:module-seven-performance}
 \end{table}
 
+\clearpage
 \section{Review Triggers}
-An invalid ledger, duplicate key or inconsistent support count blocks
-publication of new monitoring evidence. The normal seed itself triggered a
-ticket-backlog warning, illustrating ordinary variability. The model-review
-rule requires normal login coverage status, at least 20 positive and 20
-negative outcomes, AP at or below prevalence and recall at 10\% at or below
-10\%. None of the three scenarios meets all conditions. A performance review
-checks input quality, labels and cohort composition before a decision to
-retrain. The thresholds capture variability in this generator and can be
-recalibrated with observations from future real quarters. For a future pilot,
-we propose initiating retraining if the same performance rule is confirmed
-in two consecutive fully labeled quarters after checking data and label
-integrity and applying the same eligibility rules. The incumbent and
-retrained models should then be compared on a later holdout using both AP and
-recall at the follow-up budget before replacing the incumbent. This is a
-proposed operating policy. The simulation issues review alerts and does not
-retrain automatically. Figure~\ref{fig:local-monitoring} shows the local view
-of the missing-login scenario.
+Table~\ref{tab:monitoring-actions} links each check to the first action.
+The normal scenario triggered a ticket-backlog warning, illustrating
+ordinary variability. Table~\ref{tab:monitoring-thresholds} gives the open-ticket
+threshold. None of the three scenarios meets the combined
+performance review condition.
+
+\begin{table}[!htbp]
+  \centering\small
+  \setlength{\tabcolsep}{4pt}
+  \caption{Monitoring conditions and initial actions. The drift thresholds are defined in Table~\ref{tab:monitoring-thresholds}.}
+  \label{tab:monitoring-actions}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.40\linewidth}>{\raggedright\arraybackslash}p{0.32\linewidth}@{}}
+    \toprule
+    Signal & Condition & First action \\
+    \midrule
+    Reconciliation failure & Invalid ledger, duplicate key or inconsistent support count & Block publication, fix the data and rerun the checks. \\
+    \addlinespace
+    Missing login records & Login coverage deviates beyond its normal Q2 threshold & Check logging and app activity before changing outreach. \\
+    \addlinespace
+    Payroll or inflow change & Payroll interruption or inflow change deviates beyond its normal Q2 threshold & Review payments and segment movements to guide follow-up. \\
+    \addlinespace
+    Model performance & Normal login coverage, at least 20 positive and 20 negative outcomes, AP at or below prevalence, and the top 10\% of ranked customers capture at most 10\% of churn events & Review input quality, labels and cohort composition before deciding whether to retrain. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+These thresholds describe variability within the simulator. For a future
+pilot, initiate retraining when the same performance rule is confirmed in two
+consecutive fully labeled quarters with checked data and labels and consistent
+eligibility. Compare the incumbent and retrained models on a later holdout
+using AP and recall at the follow-up budget before replacing the incumbent.
+The simulation reports review alerts for human follow-up. Future observed data
+can inform revised thresholds. Figure~\ref{fig:local-monitoring} shows the local
+view of the missing-login scenario.

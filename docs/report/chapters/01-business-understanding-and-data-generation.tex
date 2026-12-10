@@ -84,17 +84,18 @@ Table~\ref{tab:study-inputs} summarizes the analytical units and periods.
 
 We use seed 42 for the main analysis. Customer attributes help set the
 initial level of activity and channel preferences. The simulation adds
-individual differences and seasonality to produce monthly activity. June
-through August form the reference period. In September, a randomly selected
-55\% of customers face a modeled app failure probability of 45\% per attempt.
-The usual modeled probability is 3\%. October through December form the
-follow-up period.
+individual differences and seasonality to produce monthly activity.
+Figure~\ref{fig:incident-timeline} shows the study windows and the simulated
+response to the app incident. The disruption can persist into later months
+depending on its severity and outstanding support requests. The original
+Kaggle churn label is reserved for analysis.
 
-The simulation allows customers to retry failed app transactions through
-another channel. The effect of the incident can carry into later months
-depending on the level of disruption and outstanding support requests.
-Payroll receipt can change separately from channel use and login recovery.
-The original Kaggle churn label is reserved for analysis.
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{assets/diagrams/incident-timeline.pdf}
+  \caption{The 2024 app incident and follow-up windows. In September, 55\% of customers are randomly exposed. The 45\% probability applies to app attempts by exposed customers. The usual probability is 3\% per app attempt.}
+  \label{fig:incident-timeline}
+\end{figure}
 
 The ledger uses the Kaggle balance as a simulated January opening balance.
 Each month's closing balance is its opening balance plus inflow minus outflow,

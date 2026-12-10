@@ -26,3 +26,4 @@ Trạng thái gồm **Chưa làm**, **Đang làm**, **Bị chặn** và **Hoàn 
 | DOC-01 | 8 | Mã LaTeX, bìa, mục lục, tám chương và PDF xem trước | Chưa phân công | Hoàn thành | [Plan khởi tạo](plans/2026-12-08-initial-report.md) · [Hướng dẫn build](../report/README.md) |
 | DOC-02 | 8 | Báo cáo PDF đọc độc lập, khuyến nghị giữ chân và phụ lục bằng chứng | Codex | Hoàn thành | [PDF đã review](../report/build/main.pdf) · [Kế hoạch hai pha](plans/2026-12-09-rubric-closure-and-standalone-report.md) · [Hướng dẫn build](../report/README.md) |
 | DOC-03 | 8 | Slide PPTX và demo thuyết trình | Chưa phân công | Chưa làm | [Tiến độ](../PROGRESS.md) |
+| DOC-04 | 8 | Quy tắc viết báo cáo, danh mục thuật ngữ và trực quan hóa bảy mục | Codex | Hoàn thành | [Kế hoạch và kết quả](plans/2026-12-10-report-diagrams-and-terminology.md) |

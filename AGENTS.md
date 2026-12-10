@@ -82,6 +82,9 @@ docker compose run --rm monitor
 - Ghi việc nhiều bước trong [thư mục plan](docs/project-management/plans/README.md) theo mẫu `YYYY-MM-DD-<task>.md`. Gắn mã backlog và cập nhật các bước sau mỗi thay đổi có ảnh hưởng đến kế hoạch.
 - Cập nhật [PROGRESS.md](docs/PROGRESS.md) theo module khi có kết quả đã xác minh. Ghi đường dẫn đầu ra, trạng thái và phần việc còn lại.
 - Mã báo cáo tiếng Anh nằm trong [docs/report](docs/report/README.md). Chạy các lệnh sau từ gốc repo để tạo `docs/report/build/main.pdf`.
+- Ưu tiên sơ đồ Draw.io cho quy trình, mốc thời gian và nhánh quyết định. Ưu tiên bảng cho điều kiện, so sánh, mẫu số và hành động. Dùng văn xuôi cho diễn giải, giả định và giới hạn cần giải thích. Khi đã đưa thông tin vào sơ đồ hoặc bảng, dùng dẫn chiếu nội bộ để tránh lặp lại đoạn mô tả.
+- Lưu nguồn `.drawio` cùng bản PDF vector dùng để build. Mỗi hình và bảng có chú thích, đơn vị và mẫu số khi cần. Kiểm tra ảnh trang A4 sau khi build để bảo đảm chữ đọc được và hướng mũi tên rõ ràng.
+- Chỉ dùng thuật ngữ chuyên môn đã có trong [TERMINOLOGY.md](docs/report/TERMINOLOGY.md), kể cả nhãn sơ đồ, tiêu đề, bảng, chú thích và phụ lục. Dùng cách gọi tiếng Anh tự nhiên, phổ biến trong ngành. Bổ sung và định nghĩa thuật ngữ trước khi đưa vào báo cáo. Báo cáo PDF chứa đủ nội dung để đọc độc lập và dùng dẫn chiếu nội bộ cho bằng chứng.
 
 ```bash
 cd docs/report
