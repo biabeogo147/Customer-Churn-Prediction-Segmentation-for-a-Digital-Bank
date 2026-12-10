@@ -1,0 +1,47 @@
+services:
+  api:
+    image: capstone-silent-churn-api:${CAPSTONE_SHA:?Set the deployment commit}
+    ports: !reset []
+    command:
+      - python
+      - -m
+      - uvicorn
+      - api:app
+      - --app-dir=05_model_deployment
+      - --host=0.0.0.0
+      - --port=8000
+      - --root-path=/api
+      - --forwarded-allow-ips=*
+    restart: unless-stopped
+
+  dashboard:
+    image: capstone-silent-churn-dashboard:${CAPSTONE_SHA:?Set the deployment commit}
+    ports: !reset []
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      CAPSTONE_SHA: ${CAPSTONE_SHA:?Set the deployment commit}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./05_model_deployment/cloud/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+    depends_on:
+      api:
+        condition: service_healthy
+      dashboard:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

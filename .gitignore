@@ -1,3 +1,7 @@
 __pycache__/
 .pytest_cache/
 /06_model_monitoring/output/histories/
+/infra/aws/.terraform/
+/infra/aws/*.tfstate*
+/infra/aws/*.tfplan
+/infra/aws/crash.log

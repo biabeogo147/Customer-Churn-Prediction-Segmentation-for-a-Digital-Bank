@@ -1,0 +1,11 @@
+churn.recruitai.io.vn {
+	header X-Capstone-Commit {$CAPSTONE_SHA}
+
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy dashboard:8501
+	}
+}

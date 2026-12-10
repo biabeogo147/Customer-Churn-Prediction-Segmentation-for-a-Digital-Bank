@@ -1,4 +1,6 @@
-# Local Silent Churn demo
+# Silent Churn deployment
+
+## Local demo
 
 Run from `Capstone_Project` with Docker Desktop running.
 
@@ -43,3 +45,26 @@ python -m pytest -q
 ```
 
 Reference screenshots from the local demo are available for [Overview](../docs/report/assets/module67/overview.png), [Customer 360](../docs/report/assets/module67/customer.png), [Campaign Planner](../docs/report/assets/module67/campaign.png) and [Monitoring](../docs/report/assets/module67/monitoring.png).
+
+## AWS demo
+
+The Module 6 cloud deployment uses one EC2 instance in Ohio (`us-east-2`). Caddy serves the [dashboard](https://churn.recruitai.io.vn/) and [API documentation](https://churn.recruitai.io.vn/api/docs) at the same hostname. The app serves the project demo data and the saved monitoring scenarios.
+
+### Provisioning and DNS
+
+From the project root, use the operator's AWS `default` profile. Check the account's Free Plan and credit balance before provisioning. The Terraform state stays with the operator and should be backed up outside Git.
+
+```powershell
+terraform -chdir=infra/aws init
+terraform -chdir=infra/aws plan
+terraform -chdir=infra/aws apply
+terraform -chdir=infra/aws output -raw elastic_ip
+```
+
+Set one DNS `A` record for `churn.recruitai.io.vn` to the Terraform Elastic IP, with TTL 300. Caddy serves the ACME challenge on the public listener and persists its TLS state in Compose volumes.
+
+### App releases
+
+Set GitHub repository variables `CAPSTONE_INSTANCE_ID` and `CAPSTONE_DEPLOY_ROLE_ARN` to the matching Terraform outputs. A push to `main` runs the test suite and release checks, then GitHub Actions uses OIDC and AWS Systems Manager to deploy the tested SHA. The machine fetches the public repository and builds both images before switching. A failed container health check attempts to restore the previous healthy release and returns failure to GitHub Actions. A run superseded by a newer main commit skips the outdated release.
+
+The API and dashboard listen on the Docker network. Use `/api/health` and `/_stcore/health` over HTTPS and inspect `X-Capstone-Commit` to identify the served revision. SSM Run Command and the GitHub Actions run show deployment output. First-time EC2 provisioning can be checked with `cloud-init status --wait` through SSM.

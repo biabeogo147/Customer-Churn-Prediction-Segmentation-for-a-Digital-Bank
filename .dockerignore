@@ -9,3 +9,5 @@ tests
 04_model_development/output/audit
 06_model_monitoring/output
 data
+infra
+.github
