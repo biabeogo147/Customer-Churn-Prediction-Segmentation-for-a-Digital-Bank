@@ -1,6 +1,6 @@
 # Tiến độ Capstone Project
 
-Cập nhật ngày 09/12/2026. Bản Silent Churn v2 bổ sung dòng tiền và khoản nhận lương định kỳ cho 10.000 khách trong 12 tháng. Seed 42 là bộ dữ liệu chính. Bản giao dịch thô có 120.120 dòng và mỗi bảng sạch có 120.000 dòng khách hàng–tháng.
+Cập nhật ngày 10/12/2026. Bản Silent Churn v2 bổ sung dòng tiền và khoản nhận lương định kỳ cho 10.000 khách trong 12 tháng. Seed 42 là bộ dữ liệu chính. Bản giao dịch thô có 120.120 dòng và mỗi bảng sạch có 120.000 dòng khách hàng–tháng.
 
 [Backlog từng việc](project-management/BACKLOG.md) · [Kế hoạch của nhóm](project-management/plans/README.md)
 
@@ -11,7 +11,7 @@ Cập nhật ngày 09/12/2026. Bản Silent Churn v2 bổ sung dòng tiền và 
 | 3. Làm sạch dữ liệu | Đã kiểm chứng trên hồ sơ và bản mẫu | [Báo cáo chất lượng](../data/clean/QUALITY.md) ghi kiểm tra khóa, danh mục, tuổi và số dư cho 10.000 hồ sơ Kaggle. Hai bảng sạch có 120.000 dòng mỗi bảng sau khi loại 120 bản sao và giữ 502 ô login thiếu có cờ. |
 | 4. Tạo đặc trưng | Đã kiểm chứng sâu | Bảng 10.000 khách tại 31/12/2024. Đã kiểm tra độ đầy đủ, tương quan và ablation trên train. [Từ điển đặc trưng](../03_feature_engineering/output/FEATURE_DICTIONARY.md) · [Báo cáo kiểm chứng](../04_model_development/output/audit/features/FEATURE_AUDIT.md) |
 | 5. Phát triển mô hình | Đã kiểm chứng trên v2 | Có baseline, khoảng bootstrap test, phân tích nhóm khách, kiểm tra seed, độ bền cụm và 27 kịch bản giữ chân. [Chỉ mục kết quả](../04_model_development/output/audit/README.md) |
-| 6. Triển khai | Demo Docker local | FastAPI phục vụ điểm, phân khúc và lịch sử. Streamlit có Overview, Customer 360, Campaign Planner và Monitoring. Link cloud của bài nộp là hạng mục riêng. [Hướng dẫn demo](../05_model_deployment/README.md) |
+| 6. Triển khai | Đã xác minh AWS và CI/CD | Caddy phục vụ HTTPS trên một EC2 ở Ohio. Push lên `main` chạy test rồi triển khai qua GitHub OIDC và SSM. Đã xác minh API và cả bốn màn hình Streamlit từ bên ngoài AWS. [Dashboard](https://churn.recruitai.io.vn/) · [API](https://churn.recruitai.io.vn/api/docs) · [Hướng dẫn](../05_model_deployment/README.md) |
 | 7. Giám sát | Đã tái tạo Q2 và notebook | So sánh phân phối train với ba nhóm tháng 6, hiệu năng từ điểm chốt 31/03 và cảnh báo dựa trên 20 lần chạy bình thường. [Notebook](../06_model_monitoring/monitoring_report.ipynb) · [Phương pháp và đầu ra](../06_model_monitoring/README.md) |
 | 8. Báo cáo và thuyết trình | PDF đọc độc lập đã qua review | [PDF 46 trang](report/build/main.pdf) có Executive Summary, tám chương và hai phụ lục chứa từ điển, bằng chứng kiểm chứng và monitoring. Hai lượt review và các bằng chứng nằm trong [kế hoạch hai pha](project-management/plans/2026-12-09-rubric-closure-and-standalone-report.md). Còn slide PPTX và demo thuyết trình. |
 

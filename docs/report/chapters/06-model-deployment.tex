@@ -18,7 +18,7 @@ Endpoint & Purpose \\
 \texttt{GET /monitoring} & Latest validated scenario evidence from Module 7. \\
 \bottomrule
 \end{tabular}
-\caption{Local API contract for the dashboard.}
+\caption{Internal API contract. The public proxy prefixes these routes with \texttt{/api}.}
 \end{table}
 
 \section{Streamlit Demo}
@@ -29,16 +29,24 @@ The Campaign Planner compares no contact, random outreach, top risk and positive
 \IfFileExists{assets/module67/campaign.png}{%
   \begin{figure}[htbp]
     \centering
-    \includegraphics[width=.94\textwidth,trim=0 42bp 0 0,clip]{assets/module67/campaign.png}
+    \includegraphics[width=.79\textwidth,trim=0 42bp 0 0,clip]{assets/module67/campaign.png}
     \caption{Campaign Planner running locally with the reference Experiment B holdout and budget assumptions.}
     \label{fig:module-six-planner}
   \end{figure}%
 }{}
 
-\section{Local Docker Deployment}
-Docker Compose runs FastAPI and Streamlit as two services. The API loads the
-fitted classifier and segmenter and reads the cleaned reference data. Streamlit
-calls that API over the local service network. A separate monitoring job
-updates evidence for the API to serve to the Monitoring tab. The deployment
-described here is the local demonstration. The assignment's public cloud link
-is a separate submission item.
+\section{Docker and Cloud Deployment}
+Docker Compose runs Streamlit and FastAPI on a private container network.
+The API loads the fitted models, cleaned reference data and saved monitoring
+scenarios described in Chapter~\ref{ch:monitoring}.
+
+Terraform provisions one EC2 instance in AWS Ohio with a fixed public IP.
+Caddy terminates HTTPS and routes the dashboard and API on one hostname.
+Open the \href{https://churn.recruitai.io.vn/}{dashboard} at
+\texttt{churn.recruitai.io.vn} or the
+\href{https://churn.recruitai.io.vn/api/docs}{interactive API reference} at \texttt{/api/docs}.
+
+On a push to the main branch, GitHub Actions tests the commit and uses a
+short-lived AWS role to deploy through Systems Manager. The instance builds
+the commit before switching containers. Failed readiness checks trigger a
+rollback attempt. The workflow then checks both public HTTPS endpoints.
