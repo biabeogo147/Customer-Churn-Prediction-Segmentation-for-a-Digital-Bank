@@ -1,6 +1,6 @@
 \chapter{Model Deployment}
 \section{Decision Workflow}
-The local prototype brings the Module 5 churn score, customer segmentation and retention economics into one workflow. A staff user first reviews which groups are concentrated in the contact list, then looks up the behaviors behind an individual customer's score. The campaign planner lets a manager compare how different outreach rules would allocate the same capacity. The reference dashboard uses the 1,500 customers in the Experiment B test set, the snapshot dated 31 December 2024 and the observed synthetic outcomes for January--March 2025.
+The deployed demo brings the Module 5 churn score, customer segmentation and retention economics into one workflow. A staff user first reviews which groups are concentrated in the contact list, then looks up the behaviors behind an individual customer's score. The campaign planner lets a manager compare how different outreach rules would allocate the same capacity. The reference dashboard uses the 1,500 customers in the Experiment B test set, the snapshot dated 31 December 2024 and the observed synthetic outcomes for January--March 2025.
 
 \section{Model API}
 FastAPI loads the saved calibrated logistic regression and the five-cluster K-means pipeline once at startup. It checks the feature and customer keys and reconciles the frozen holdout scores before serving requests. The API keeps the original profile fields and the monthly cleaned activity together so that a customer lookup can show both the score and its context. The lookup covers all 10,000 original snapshot IDs and identifies the original partition. Cohort-level test evidence stays scoped to the saved holdout.
@@ -22,14 +22,14 @@ Endpoint & Purpose \\
 \end{table}
 
 \section{Streamlit Demo}
-The interface uses a navy sidebar, a light analysis area, and consistent KPI and chart typography. Overview shows the concentration of the highest-risk contact list, with 102 of the 150 contacts coming from the payroll-interruption cluster. Customer 360 shows transactions and inflows on the same monthly timeline, alongside app and support context. The behavioral notes report observed changes and suggested follow-up actions. A change in account behavior can have several explanations, so outreach starts by checking the customer's circumstances.
+Overview shows that 102 of the 150 highest-risk contacts come from the payroll-interruption cluster. Customer 360 shows transactions and inflows on the same monthly timeline alongside app use and support requests. The behavioral notes describe observed changes and suggest follow-up actions. Outreach starts by checking the customer's circumstances because a change in account behavior can have several explanations.
 
-The Campaign Planner compares no contact, random outreach, top risk and positive expected net benefit. It recalculates after changing capacity, contact cost, quarterly margin or assumed relative risk reduction. At the reference defaults of 150 contacts, EUR 6 per contact, 0.25\% margin and 20\% assumed effect, top risk reaches 33 simulated cases and estimates EUR 505.54 net contribution. The economic rule reaches 24 simulated cases and estimates EUR 1,139.84. The display keeps the observed case count next to the expected contribution so managers can see how the objective changes the list. For an unlabeled quarter, only the economic estimates are available.
+The Campaign Planner compares no contact, random outreach, top risk and positive expected net benefit. Users can adjust capacity, contact cost, quarterly margin and assumed risk reduction. With 150 contacts, EUR~6 per contact, 0.25\% margin and 20\% assumed effect, top risk reaches 33 simulated cases with expected net contribution of EUR~505.54. The economic rule reaches 24 cases with expected net contribution of EUR~1,139.84. Case counts are unavailable for unlabeled quarters.
 
 \IfFileExists{assets/module67/campaign.png}{%
   \begin{figure}[htbp]
     \centering
-    \includegraphics[width=.79\textwidth,trim=0 42bp 0 0,clip]{assets/module67/campaign.png}
+    \includegraphics[width=.73\textwidth,trim=0 42bp 0 0,clip]{assets/module67/campaign.png}
     \caption{Campaign Planner running locally with the reference Experiment B holdout and budget assumptions.}
     \label{fig:module-six-planner}
   \end{figure}%
@@ -40,13 +40,20 @@ Docker Compose runs Streamlit and FastAPI on a private container network.
 The API loads the fitted models, cleaned reference data and saved monitoring
 scenarios described in Chapter~\ref{ch:monitoring}.
 
-Terraform provisions one EC2 instance in AWS Ohio with a fixed public IP.
-Caddy terminates HTTPS and routes the dashboard and API on one hostname.
-Open the \href{https://churn.recruitai.io.vn/}{dashboard} at
-\texttt{churn.recruitai.io.vn} or the
-\href{https://churn.recruitai.io.vn/api/docs}{interactive API reference} at \texttt{/api/docs}.
+Terraform provisions one \texttt{t3.small} EC2 instance in AWS Ohio under
+the Free Plan and assigns an Elastic IP. Caddy redirects HTTP to HTTPS and
+routes the \href{https://churn.recruitai.io.vn/}{dashboard} at
+\texttt{churn.recruitai.io.vn} and the
+\href{https://churn.recruitai.io.vn/api/docs}{interactive API reference}
+at \texttt{/api/docs} on the same hostname.
 
-On a push to the main branch, GitHub Actions tests the commit and uses a
-short-lived AWS role to deploy through Systems Manager. The instance builds
-the commit before switching containers. Failed readiness checks trigger a
-rollback attempt. The workflow then checks both public HTTPS endpoints.
+On a push to \texttt{main}, GitHub Actions tests the commit and assumes a
+short-lived AWS role through OpenID Connect. Systems Manager invokes the
+deployment on EC2. The instance builds the commit before switching
+containers and attempts rollback if the new release fails readiness checks.
+The workflow then checks both public HTTPS endpoints.
+
+On 10 December 2026, two pushes passed 87 Python tests and deployed
+automatically. Both HTTPS health endpoints returned HTTP~200 with the latest
+commit. Browser checks covered all four views. An isolated test confirmed
+that a simulated readiness failure invoked rollback.
