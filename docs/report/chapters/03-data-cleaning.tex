@@ -1,89 +1,121 @@
+
 \chapter{Data Cleaning}
 \label{ch:cleaning}
+
 \section{Data Quality Issues}
 
-The seed 42 simulation includes 120 replayed October transaction rows in
-the affected group and 502 missing July login counts in Germany (20.0\% of
-2,509 rows). Successful app transactions appear in 468 of the missing-login
-rows. The 1,646 blank dates for months with zero transactions are valid.
+The seed 42 simulation contains 120 replayed October transaction rows
+in the affected group and 502 missing July login counts in Germany
+(20.0\% of 2,509 records). Of the records with missing logins, 468
+still contain successful app transactions. The 1,646 blank transaction
+dates in months with no transactions are valid.
 
 \section{Cleaning Decisions}
 
 \subsection{Original customer profiles}
 
-The profile checks run before any monthly output is published. Customer IDs
-must be present and unique. Country must be France, Germany or Spain, and
-gender must be Female or Male, the recorded categories in the source sample.
-Age must be an integer of at least 18 under the adult-customer study assumption.
-The rule imposes no upper age cutoff.
-Balance must be finite and non-negative. A failed check stops the run and
-reports the number of affected records. The reference profiles passed all
-checks, so the 10,000 original profiles were retained with zero records changed
-or removed. Table~\ref{tab:profile-quality} gives the results.
+Profile checks run before any monthly data are published. Customer IDs
+must be present and unique. Country and gender must match the categories
+recorded in the source sample: France, Germany or Spain, and Female or
+Male, respectively. Age must be an integer of at least 18, consistent
+with the study's adult-customer assumption; no upper age limit is imposed.
+Balance must be finite and non-negative.
 
-\begin{table}[!htbp]
+Any failed check stops the run and reports the number of affected records.
+All 10,000 source profiles passed the checks, so no records were changed
+or removed. Table~\ref{tab:profile-quality} summarizes the results.
+
+\begin{table}[H]
   \centering\small
-  \caption{Customer profile checks before and after validation.}
-  \label{tab:profile-quality}
-  \begin{tabular}{@{}lrr@{}}
-    \toprule
-    Measure & Input & Validated \\
-    \midrule
-    Customer records & 10,000 & 10,000 \\
-    Rows with blank or duplicate IDs & 0 & 0 \\
-    Rows with missing or invalid country & 0 & 0 \\
-    Rows with missing or invalid gender & 0 & 0 \\
-    Rows with missing or invalid age & 0 & 0 \\
-    Rows with missing, non-finite or negative balance & 0 & 0 \\
-    Observed age range (years) & 18--92 & 18--92 \\
-    Observed balance range (EUR) & 0--250,898.09 & 0--250,898.09 \\
-    Legitimate zero balances & 3,617 & 3,617 \\
-    \bottomrule
-  \end{tabular}
+  \begin{threeparttable}
+    \caption{Customer profile validation.}
+    \label{tab:profile-quality}
+
+    \begin{tabular}{@{}lrr@{}}
+      \toprule
+      Measure & Input & After validation \\
+      \midrule
+      Customer records & 10,000 & 10,000 \\
+      Rows with blank or duplicate IDs & 0 & 0 \\
+      Rows with missing or invalid country & 0 & 0 \\
+      Rows with missing or invalid gender & 0 & 0 \\
+      Rows with missing or invalid age & 0 & 0 \\
+      Rows with missing, non-finite or negative balance & 0 & 0 \\
+      Observed age range (years) & 18--92 & 18--92 \\
+      Observed balance range (EUR) & 0--250,898.09 & 0--250,898.09 \\
+      Legitimate zero balances & 3,617 & 3,617 \\
+      \bottomrule
+    \end{tabular}
+
+    \begin{tablenotes}[flushleft]
+      \footnotesize
+      \item[] \textit{Note.} Age and balance ranges are observed values,
+      not imposed upper limits. Zero balances are valid.
+    \end{tablenotes}
+  \end{threeparttable}
 \end{table}
 
 \subsection{Simulated monthly observations}
 
-We remove exact copies and check customer-month coverage. Conflicting rows
-with the same key halt the run. We keep missing logins as \texttt{NA} with
-\texttt{app\_logins\_missing} flags, preserve 2,992 observed zero counts, and
-retain valid blank dates. A missing login count indicates unknown app use. A
-zero is an observed count and contributes to estimates of app activity. The
-468 missing-login records with successful app transactions show how filling
-missing counts with zero could mischaracterize channel activity.
+Exact duplicate transaction rows are removed, and customer-month
+coverage is checked. Conflicting rows with the same key stop the run.
+Missing login counts are retained as \texttt{NA} and marked with
+\texttt{app\_logins\_missing}. The cleaner also preserves 2,992
+observed zero counts and all valid blank dates.
 
-The cleaner reconciles channel totals, app attempts and support backlogs.
-Cash flows and balances reconcile to the cent, using the profile balance as
-the simulated opening balance for January. The simulation records each
-injected gap or replay and we check that the detected keys match those records.
+A missing login count means app use is unknown, whereas a zero is an
+observed count that contributes to estimates of app activity. The
+468 records with missing logins but successful app transactions
+show why missing values must not be replaced with zero.
+
+The cleaning checks also reconcile channel totals, app attempts and
+support backlogs. Monthly cash flows and balances reconcile to the
+cent, using the profile balance as the January opening balance.
+The cleaner verifies that detected gaps and replayed rows match
+the records injected by the simulation.
 
 \section{Before-and-After Comparison}
 
-Replayed records inflate the affected group's October volume by
-1,098 transactions (2.1\%). Table~\ref{tab:cleaning-before-after} shows how
-that error would carry into a recovery KPI based on the raw total.
+The 120 replayed rows increase the affected group's October transaction
+volume by 1,098 transactions (2.1\%). Table~\ref{tab:cleaning-before-after}
+compares the raw and cleaned data and shows how the duplicated records
+affect the October total. A recovery measure based on the raw total
+could therefore be overstated.
 
-\begin{table}[!htbp]
+\begin{table}[H]
   \centering
-  \caption{Before-and-after cleaning metrics for seed 42.}
-  \label{tab:cleaning-before-after}
-  \begin{tabular}{@{}lrr@{}}
-    \toprule
-    Measure & Raw & Clean \\
-    \midrule
-    Transaction rows & 120,120 & 120,000 \\
-    Behavior rows & 120,000 & 120,000 \\
-    Exact transaction copies & 120 & 0 \\
-    Conflicting or missing monthly keys & 0 & 0 \\
-    Missing app login counts & 502 & 502 \\
-    Rows flagged for missing app logins & --- & 502 \\
-    Observed zero login counts & 2,992 & 2,992 \\
-    Valid blank dates in zero-transaction months & 1,646 & 1,646 \\
-    October transactions, affected group & 53,757 & 52,659 \\
-    \bottomrule
-  \end{tabular}
+  \begin{threeparttable}
+    \caption{Monthly data cleaning results.}
+    \label{tab:cleaning-before-after}
+
+    \begin{tabular}{@{}lrr@{}}
+      \toprule
+      Measure & Raw & Clean \\
+      \midrule
+      Transaction rows & 120,120 & 120,000 \\
+      Behavior rows & 120,000 & 120,000 \\
+      Exact transaction copies & 120 & 0 \\
+      Conflicting or missing monthly keys & 0 & 0 \\
+      Missing app login counts & 502 & 502 \\
+      Rows flagged for missing app logins & --- & 502 \\
+      Observed zero login counts & 2,992 & 2,992 \\
+      Valid blank dates in zero-transaction months & 1,646 & 1,646 \\
+      October transactions, affected group & 53,757 & 52,659 \\
+      \bottomrule
+    \end{tabular}
+
+    \begin{tablenotes}[flushleft]
+      \footnotesize
+      \item[] \textit{Note.} All counts refer to seed 42. The clean
+      data remove the 120 replayed transaction rows. Missing login
+      counts remain \texttt{NA} and are flagged; observed zero counts
+      and valid blank dates are retained. A dash indicates that the
+      missing-login flag is not present in the raw data.
+    \end{tablenotes}
+  \end{threeparttable}
 \end{table}
 
-The EDA uses one row per customer and month on both sides of the behavior
-comparison. Channel switching, transaction recovery and Silent Churn give
-the same results on those comparable observations.
+The EDA compares raw and cleaned data at the customer-month level.
+On comparable customer-month observations, the results for channel
+switching, transaction recovery and login recovery with low inflows
+remain unchanged.

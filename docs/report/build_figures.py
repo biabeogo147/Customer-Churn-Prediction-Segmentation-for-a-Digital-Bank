@@ -72,13 +72,12 @@ def save_silent_churn_figure(trend):
     plt.close(fig)
 
 
-def write_latex_table(name, alignment, headings, rows):
-    row_end = r" \\" + "\n"
-    body = row_end.join(" & ".join(row) for row in rows) + row_end
+def write_table_rows(name, rows):
+    row_separator = r" \\" + "\n"
     (ASSETS / name).write_text(
-        f"\\begin{{tabular}}{{{alignment}}}\n\\toprule\n" + " & ".join(headings) + row_end
-        + "\\midrule\n" + body + "\\bottomrule\n\\end{tabular}\n",
+        row_separator.join(" & ".join(row) for row in rows) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
 
 
@@ -93,7 +92,7 @@ def save_monitoring_evidence():
 
     features = ["login_change", "transaction_change", "inflow_change"]
     bounds = distributions.loc[distributions.cohort.eq("train")].pivot(index="bin", columns="feature", values="upper")
-    write_latex_table("monitoring_bins.tex", "@{}rrrr@{}", ["Interval", "App logins", "Transactions", "Inflow"], (
+    write_table_rows("monitoring_bins.tex", (
         [str(index), *(r"$+\infty$" if value == float("inf") else f"{100 * value:.3f}" for value in values)]
         for index, *values in bounds[features].itertuples(name=None)
     ))
@@ -116,8 +115,7 @@ def save_monitoring_evidence():
             if status == "warning":
                 values[index] += r"\textsuperscript{*}"
         rows.append([label, *values])
-    write_latex_table("monitoring_thresholds.tex", "@{}lrrrrrr@{}",
-                      ["Measure", "Dec. train", "Q2 center", "Threshold", "Normal", "Telemetry", "Financial"], rows)
+    write_table_rows("monitoring_thresholds.tex", rows)
 
     profiles = pd.read_csv(PROJECT_DIR / "data" / "Bank Customer Churn Prediction.csv",
                            usecols=["customer_id", "age", "gender", "country"]).set_index("customer_id", verify_integrity=True)
@@ -133,8 +131,7 @@ def save_monitoring_evidence():
         shares = [members.gender.eq("Female").mean(),
                   *(members.country.eq(country).mean() for country in ("France", "Germany", "Spain"))]
         rows.append([name, f"{len(members):,}", f"{members.age.median():g}", *(f"{100 * share:.1f}" for share in shares)])
-    write_latex_table("monitoring_cohorts.tex", "@{}lrrrrrr@{}",
-                      ["Cohort", "Customers", "Median age", "Female", "France", "Germany", "Spain"], rows)
+    write_table_rows("monitoring_cohorts.tex", rows)
 
     transitions = pd.read_csv(output / "transitions.csv")
     cluster_order = ["P", "E", "R", "L", "S"]
@@ -144,8 +141,7 @@ def save_monitoring_evidence():
             cells = [f"{row.customers:,} ({100 * row.row_share:.1f}\\%)" if pd.notna(row.row_share) else "---"
                      for row in group.sort_values("to_cluster").itertuples(index=False)]
             rows.append([cluster_order[starting], *cells, f"{group.customers.sum():,}"])
-        write_latex_table(f"monitoring_transitions_{scenario}.tex", "@{}lrrrrrr@{}",
-                          ["March", *cluster_order, "Total"], rows)
+        write_table_rows(f"monitoring_transitions_{scenario}.tex", rows)
 
 
 def main():

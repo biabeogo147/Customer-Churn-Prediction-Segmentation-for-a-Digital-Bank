@@ -1,99 +1,586 @@
+
 \chapter{Model Development}
 \label{ch:model-development}
-\section{Churn Targets and Evaluation Design}
-Figure~\ref{fig:model-evaluation} shows the two targets and their common evaluation design.
-The Kaggle dataset contains 2,037 customers labeled as churned among 10,000.
-In Experiment B, each customer still at risk in month \(m\) has event probability
-\[
-\operatorname{logistic}\!\left(-3.6 + L_i^{\mathrm{in}} + 0.75L_i^{\mathrm{txn}}
-+ 0.5 U_i + \epsilon_i + \eta_{im}\right),
-\]
-where \(L_i^{\mathrm{in}}\) and \(L_i^{\mathrm{txn}}\) are the magnitudes of relative inflow and transaction decline, clipped to \([0,1]\), with undefined values assigned zero in the target generator. The December backlog \(U_i\) is unresolved issues divided by three and clipped to \([0,1]\). The independent terms \(\epsilon_i\) and \(\eta_{im}\) are zero-mean Gaussian disturbances with standard deviations 0.75 per customer and 0.40 per customer-month, respectively. The reference run records 1,286 events, including 193 on the test set.
 
-\begin{figure}[!htbp]
+\section{Churn Targets and Evaluation Design}
+
+Experiments A and B use different churn targets but share the
+evaluation process shown in Figure~\ref{fig:model-evaluation}.
+The Kaggle dataset labels 2,037 of its 10,000 customers as
+churned.
+
+In Experiment B, each customer who remains at risk in month
+$m$ has a simulated event probability given by
+
+\[
+\operatorname{logistic}\left(
+-3.6 + L_i^{\mathrm{in}}
++ 0.75L_i^{\mathrm{txn}}
++ 0.5U_i
++ \epsilon_i + \eta_{im}
+\right),
+\]
+
+where $L_i^{\mathrm{in}}$ and $L_i^{\mathrm{txn}}$ represent
+the relative declines in inflow and transaction activity,
+respectively, clipped to $[0,1]$. Undefined values are set
+to zero when generating the target. The December support
+backlog, $U_i$, is the number of unresolved issues divided
+by three, capped at 1. The two independent disturbances,
+$\epsilon_i$ and $\eta_{im}$, have zero-mean Gaussian
+distributions with standard deviations of 0.75 at the
+customer level and 0.40 at the customer-month level,
+respectively. The reference simulation generates 1,286
+events, including 193 among test customers.
+
+\begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{assets/diagrams/model-evaluation.pdf}
-  \caption{Evaluation design for A and B. Five-fold tuning compares logistic regression, random forest and XGBoost. Validation selects the simplest model within 0.01 average precision (AP) of the best. Reuse training for calibration and validation for threshold selection.}
+  \caption{Evaluation process for both experiments.}
   \label{fig:model-evaluation}
+
+  \par\smallskip
+  \begin{minipage}{0.96\linewidth}
+    \footnotesize
+    \textit{Note.} Five-fold tuning compares logistic
+    regression, random forest and XGBoost. The validation
+    set selects the simplest model within 0.01 average
+    precision (AP) of the best validation score.
+    Out-of-fold predictions from the training set are used
+    for sigmoid calibration, while validation predictions
+    are used to select the classification threshold.
+    The test set evaluates the selected model and threshold.
+  \end{minipage}
 \end{figure}
 
-The classification audit reloads each stored model and checks its test predictions against the published scores. The logistic regression ablations use training folds for separate comparisons of feature designs.
+Each saved model is reloaded, and its test predictions
+are compared with the reported results. Feature-design
+ablations are evaluated separately using training folds;
+they do not replace the saved pipelines used for the
+final test evaluation.
+
 
 \section{Baseline, Calibration and Test Uncertainty}
-Each constant baseline assigns the training event prevalence to all test customers, 20.37\% for A and 12.86\% for B. AP assesses recovery of rare events along the ranking. ROC AUC measures how often a positive outranks a negative. Brier score measures squared probability error and is better when smaller. At the validation-derived operating point, the fixed threshold contacts 132 test customers in A and 156 in B. The fixed-budget evaluation instead sorts scores rounded to 12 decimals, breaks ties by ascending customer ID and takes exactly 150 customers. For the constant baseline this ranks only by customer ID. Its threshold metrics use a 0.5 classification cutoff.
 
-\input{assets/audit/class_metrics}
+The constant baseline assigns the training event prevalence to
+every test customer: 20.37\% in A and 12.86\% in B. Average
+precision (AP) summarizes precision across recall levels, while
+ROC AUC measures how often a randomly selected positive receives
+a higher score than a randomly selected negative. The Brier score
+measures the mean squared error of predicted probabilities, with
+lower values indicating better accuracy.
 
-On the fixed budget, the random forest in A captures 118 of 305 Kaggle positives. Logistic regression in B captures 33 of 193 simulated positives. Relative to the constant reference, A gains 0.4581 AP. B gains 0.0484 AP. B's Brier score decreases by about 0.0009, consistent with small probability differences near its 12.9\% prevalence.
+At the thresholds selected on validation data, 132 test customers
+are flagged in A and 156 in B. The fixed-budget evaluation uses
+a separate ranking rule: scores are rounded to 12 decimal places,
+ties are broken by ascending customer ID, and the top 150
+customers are selected. All constant-baseline scores are equal,
+so customer ID alone determines their ranking. Threshold metrics
+for this baseline use a 0.5 cutoff, which classifies all customers
+as negative because both baseline probabilities are below 0.5.
 
-For uncertainty, we draw 2,000 bootstrap samples of 1,500 test customers with replacement. Both score series share each sampled index set and the resulting metric differences are paired. Each draw recomputes the 10\% ranking metrics. The 2.5th and 97.5th percentiles describe sampling variation within the current holdout conditional on the fitted pipelines. In B the AP gain has interval \([0.0197,0.0963]\). The Brier difference and the improvement in recall at a 150-customer budget both have intervals that include zero. This distinction matters if the business case depends on the number of high-risk cases reached each month. Appendix Tables~\ref{tab:audit-threshold} and \ref{tab:audit-bootstrap} give both operating points and all paired intervals.
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{5pt}
+  \begin{threeparttable}
+    \caption{Test-set ranking and calibration.}
+    \label{tab:audit-clf}
+    \begin{tabular}{@{}clrrrrrr@{}}
+      \toprule
+      Exp. & Score & AP & ROC AUC & Brier & Recall@10\% & Lift@10\% & Cases@10\% \\
+      \midrule
+      \input{assets/audit/class_metrics}\tabularnewline
+      \bottomrule
+    \end{tabular}
 
-\begin{figure}[htbp]
+    \begin{tablenotes}[flushleft]
+      \footnotesize
+      \item[] \textit{Note.} All metrics are calculated on the
+      same 1,500-customer test set. The top 10\% corresponds
+      to 150 customers. Cases@10\% counts positive cases in
+      this group.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+Under the fixed budget, the random forest in A captures 118 of
+305 positive cases. Logistic regression in B captures 33 of
+193 simulated events. Compared with the constant baseline,
+AP increases by 0.4581 in A and 0.0484 in B. In B, the Brier
+score is approximately 0.0009 lower than the baseline.
+
+To assess uncertainty, we draw 2,000 bootstrap samples of
+1,500 test customers with replacement. The model and baseline
+scores use the same sampled indices, allowing paired
+differences to be calculated. Each sample also recomputes
+the ranking metrics at the 10\% budget.
+
+The 2.5th and 97.5th percentiles describe sampling variation
+within the current test set, conditional on the fitted
+pipelines. In B, the AP gain has an interval of
+[0.0197, 0.0963]. The intervals for the Brier difference
+and recall improvement at the 150-customer budget include
+zero. Thus, the evidence for improved ranking is stronger
+than the evidence for improved case capture at a fixed budget.
+Appendix Tables~\ref{tab:audit-threshold} and
+\ref{tab:audit-bootstrap} report the operating points
+and paired bootstrap intervals.
+
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.92\textwidth]{../../04_model_development/output/audit/classification/calibration_audit.png}
-  \caption{Reliability diagrams using up to eight quantile bins per model. The constant probability forms a single bin. The axes zoom in for Experiment B.}
+  \caption{Calibration by experiment.}
   \label{fig:audit-calibration}
+
+  \par\smallskip
+  \begin{minipage}{0.96\linewidth}
+    \footnotesize
+    \textit{Note.} Reliability diagrams use up to eight
+    quantile bins per model. The constant baseline forms
+    a single bin. The axes are zoomed for Experiment B.
+  \end{minipage}
 \end{figure}
 
-Figure~\ref{fig:audit-calibration} plots each bin's mean score against its observed event rate. A's highest bin has a mean score of 73.0\% and observed rate of 71.8\%. B's highest bin has a mean score of 18.3\% and an observed rate of 21.3\%. The B bins below it vary between roughly 9\% and 14\% observed churn. The bin counts in Appendix Table~\ref{tab:audit-bins} help assess how much weight to give a calibration gap. The stored SHAP plots explain the uncalibrated models on their native scales, raw probability for the random forest and log-odds for logistic regression. Outreach analyses use the calibrated probabilities.
+Figure~\ref{fig:audit-calibration} compares each bin's mean
+predicted probability with its observed event rate. In A,
+the highest bin has a mean score of 73.0\% and an observed
+rate of 71.8\%. In B, the corresponding values are 18.3\%
+and 21.3\%. The remaining B bins have observed event rates
+of approximately 9\%--14\%. Appendix Table~\ref{tab:audit-bins}
+reports the bin counts, which help assess the reliability
+of these comparisons.
+
+The SHAP plots explain the uncalibrated model outputs:
+raw probabilities for the random forest and log-odds for
+logistic regression. Outreach analyses use the calibrated
+probabilities.
+
 
 \section{Subgroups and Simulated History Sensitivity}
-Each group report includes size, cases, observed prevalence, mean probability and representation in the global priority list. We report AP, ROC AUC and Brier only when a group has at least 100 customers and at least 20 customers in each outcome class. All 22 rows meet these thresholds. Country, gender and their intersections provide different views of the same customers, so counts across views overlap. In A, Germany has 118 positive outcomes among 370 customers and supplies 57 contacts, a within-country selection rate of 15.4\%, compared with 8.2\% for France (64 of 776). In B the corresponding rates are 11.1\% and 10.1\%. Different event rates, score distributions, and simulated behavior matter for interpretation. These are descriptive signals for reviewing outreach coverage. They provide no estimate of the effect of group membership or a fairness certification.
 
-To test how B responds to variation in the scenario, we regenerate complete histories for seeds 43 and 44 and run the same cleaner and feature builder. History seed 42 supplies the reference. Each history is combined with Q1 target RNG seeds 202501, 202502 and 202503. The hazard draws run on all 10,000 customers in ID order. Evaluation uses the same 1,500 test IDs, pipeline, calibration, validation threshold and 150-contact ranking rule in all scenarios. The reference pair reproduces the saved labels, event months and metrics.
+Each subgroup summary reports its size, positive cases,
+observed event rate, mean predicted probability and share
+of the global priority list. AP, ROC AUC and Brier are
+reported only for groups with at least 100 customers and
+at least 20 cases in each outcome class. All 22 reported
+groups meet these requirements. Country, gender and their
+intersections describe overlapping groups, so their counts
+should not be added together.
 
-\begin{figure}[htbp]
+In A, Germany has 118 positive cases among 370 customers.
+Of these customers, 57 enter the global priority list,
+giving a within-country selection rate of 15.4\%. The
+corresponding rate for France is 8.2\% (64 of 776).
+In B, the selection rates are 11.1\% for Germany and
+10.1\% for France. These differences should be interpreted
+alongside group event rates and score distributions.
+The results describe outreach coverage; they do not
+estimate the effect of group membership or establish
+model fairness.
+
+To assess the sensitivity of Experiment B to the simulated
+scenario, we regenerate customer histories using seeds 43
+and 44, with seed 42 as the reference. Each history is
+paired with three random seeds for Q1 event generation:
+202501, 202502 and 202503. Hazard draws are generated for
+all 10,000 customers in ID order.
+
+All scenarios use the same 1,500 test IDs, fitted pipeline,
+calibration, validation threshold and 150-customer ranking
+budget. The reference combination reproduces the saved
+labels, event months and metrics.
+
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.90\textwidth]{../../04_model_development/output/audit/classification/sensitivity_B.png}
-  \caption{Experiment B AP and recall at a 150-customer budget across history and target seeds.}
+  \caption{Experiment B scenario sensitivity.}
   \label{fig:audit-seed-sensitivity}
+
+  \par\smallskip
+  \begin{minipage}{0.96\linewidth}
+    \footnotesize
+    \textit{Note.} Each scenario combines a history seed
+    with a Q1 event-generation seed. The figure reports
+    AP and recall at a 150-customer budget.
+  \end{minipage}
 \end{figure}
 
-AP spans 0.1647--0.2057 and recall at 10\% spans 13.3--21.2\%. The scenario with history seed 43 and target seed 202501 captures 26 of 195 positives, whereas history seed 44 and target seed 202502 captures 42 of 198. These changes reflect the specific generator and hazard assumptions while the customer pool and cutoff date remain fixed. Risk ranking in a future real quarter would require an observed outcome and a later time-based holdout. The complete test metrics by scenario appear in Appendix Table~\ref{tab:audit-seeds}.
+Across the scenarios, AP ranges from 0.1647 to 0.2057,
+while recall at the 150-customer budget ranges from
+13.3\% to 21.2\%. With history seed 43 and target seed
+202501, the model captures 26 of 195 positive cases.
+With history seed 44 and target seed 202502, it captures
+42 of 198.
+
+These differences reflect changes in the simulated
+histories and event-generation draws, while the customer
+pool and snapshot date remain fixed. Applying the ranking
+approach to a future real quarter would require dated
+observed outcomes and a later time-based holdout.
+Appendix Table~\ref{tab:audit-seeds} reports the complete
+test metrics for each scenario.
+
 
 \section{Customer Segmentation and Stability}
-The K-means baseline uses ten behavioral fields. We compared \(K=2,\ldots,8\) over five seeds using validation silhouette, adjusted Rand index (ARI), and minimum segment size. The selection rule favored \(K=5\), with median validation silhouette 0.260 and median pairwise ARI 0.998 across initializations. Its test silhouette is 0.264. Ward clustering at the same \(K\) on 2,000 training customers yields silhouette 0.277 and ARI 0.602 with K-means on that sample. The clustering method changes some assignments even when both methods identify a similar number of useful profiles.
 
-To test sensitivity to the training sample, we draw 50 bootstrap training samples of 7,000 customers. Each run refits preprocessing and K-means, then predicts the original 1,500 validation customers. The Hungarian algorithm aligns labels by maximizing overlap with the stored solution. We calculate ARI on the full assignment, Jaccard similarity within each aligned cluster and variation in each cluster's size. The median ARI is 0.952 with empirical 2.5th--97.5th percentiles of 0.904--0.985. Cluster 3, low recent engagement, shows the widest Jaccard range (0.862--0.977), while the payroll-interruption and support-backlog memberships are unchanged in these resamples.
+The K-means baseline uses ten behavioral fields. We
+evaluated $K=2,\ldots,8$ across five seeds using validation
+silhouette, adjusted Rand index (ARI) and minimum cluster
+size. The selection rule favored $K=5$, with a median
+validation silhouette of 0.260 and median pairwise ARI
+of 0.998 across initializations. The test silhouette is
+0.264.
 
-\input{assets/audit/segment_bootstrap}
-\input{assets/audit/segment_histories}
+For comparison, Ward clustering with $K=5$ on a sample
+of 2,000 training customers gives a silhouette of 0.277
+and an ARI of 0.602 against K-means assignments on the
+same sample. The two methods therefore produce different
+assignments despite using the same number of clusters.
 
-Regenerating the histories affects assignments more strongly. The frozen segmenter assigns 54.4\% of test IDs to a different cluster for seed 43 and 52.9\% for seed 44. Only seven and twelve of the 105 reference payroll-interruption customers still belong to that cluster, respectively. Bootstrap stability describes the reproducibility of the clustering fit for one set of customer histories. The alternate runs change individual underlying histories and capture the sensitivity of the assignment to those behaviors.
+To assess sensitivity to the training sample, we draw
+50 bootstrap samples of 7,000 customers. Preprocessing
+and K-means are refitted for each sample, and the resulting
+models predict the original 1,500 validation customers.
+The Hungarian algorithm aligns cluster labels with the
+stored solution by maximizing overlap. We then calculate
+ARI across the full assignments, Jaccard similarity
+within each aligned cluster, and variation in cluster size.
 
-\section{Cluster Features and Contact Concentration}
-To test whether segment membership adds ranking information for B, we compare three fixed logistic regression designs on the same repeated folds. E5 uses the original profile and behavior predictors. Original E6 adds the four-cluster labels. Aligned E6 adds five-cluster labels from the final segmentation settings. Clustering, transformations, encoding and regression are fitted from each fold's training rows. Aligned E6 changes mean AP by approximately \(-0.0001\) versus E5 and wins seven of 15 paired folds. The empirical difference spans \(-0.0068\) to \(+0.0063\) between its 2.5th and 97.5th percentiles. We use segment labels to describe outreach groups and retain E5 for scoring. The appendix reports all fold scores.
+The median ARI is 0.952, with empirical 2.5th--97.5th
+percentiles of 0.904--0.985. Cluster 3 (low recent
+engagement) has the widest Jaccard range, from 0.862
+to 0.977. Membership in the payroll-interruption and
+support-backlog clusters remains unchanged across
+these resamples.
 
-\input{assets/audit/segment_e6}
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{5pt}
+  \begin{threeparttable}
+    \caption{Cluster stability across bootstrap samples.}
+    \label{tab:audit-seg-stability}
+    \begin{tabular}{@{}crrrr@{}}
+      \toprule
+      Cluster & Jaccard & Jaccard percentiles & Size share & Size percentiles \\
+      \midrule
+      \input{assets/audit/segment_bootstrap}\tabularnewline
+      \bottomrule
+    \end{tabular}
 
-The five profiles describe payroll interruption (0), established activity (1), regular account use (2), low recent engagement (3), and support backlog (4). Rank-based changes and coverage help interpret these labels. Payroll interruption has a median inflow change of \(-83.9\%\) with a middle half from \(-95.2\%\) to \(-63.6\%\). Salary loss is observed for every member of this cluster. In regular account use, none of the customers has an eligible salary-loss comparison. Their median average Q4 closing balance is zero. Low recent engagement has a median of 13 Q4 transactions compared with 38 for established activity. Support backlog has a median of one unresolved issue at the cutoff. Appendix Table~\ref{tab:audit-seg-profiles} gives median, quartiles and coverage for every segmentation input.
+    \begin{tablenotes}[flushleft]
+      \footnotesize
+      \item[] \textit{Note.} Results cover 50 bootstrap
+      fits evaluated on the same 1,500 validation customers.
+      Cluster labels are aligned with the stored solution
+      before calculating overlap. Percentile ranges are
+      empirical 2.5th--97.5th percentiles.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
 
-\input{assets/audit/segment_contacts}
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{5pt}
+  \begin{threeparttable}
+    \caption{Cluster assignments across simulated histories.}
+    \label{tab:audit-seg-history}
+    \begin{tabular}{@{}rrrrr@{}}
+      \toprule
+      History seed & Matched test IDs & Switched IDs & Switch rate & ARI \\
+      \midrule
+      \input{assets/audit/segment_histories}\tabularnewline
+      \bottomrule
+    \end{tabular}
 
-B's highest-risk list sends 102 of 150 contacts (68.0\%) to payroll interruption, a group that represents 105 of 1,500 test customers (7.0\%). It captures all 27 simulated positives within that segment, accounting for 27 of the 33 captured cases. The group has a 25.7\% observed simulated churn rate and a 19.6\% mean prediction. Severe inflow loss is associated with the cluster and explicitly increases the Q1 hazard. This is a plausible explanation for concentration within the generator. A assigns five contacts to the same segment and 66 to low engagement. Contact actions can use these profiles, for example checking whether direct deposit routing changed or resolving an open ticket before a follow-up.
+    \begin{tablenotes}[flushleft]
+      \footnotesize
+      \item[] \textit{Note.} The K-means segmenter fitted
+      on history seed 42 is held fixed and applied to
+      regenerated histories. Switch rate is the proportion
+      of matched test customers assigned to a different
+      cluster. ARI compares each alternative assignment
+      with the reference.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+Changing the underlying histories has a much larger
+effect on cluster assignments. The segmenter fitted
+on seed 42 assigns 54.4\% of test customers to a
+different cluster under history seed 43 and 52.9\%
+under seed 44. Of the 105 customers in the reference
+payroll-interruption cluster, only 7 remain in that
+cluster under seed 43 and 12 under seed 44.
+
+These results distinguish two types of stability.
+Bootstrap resampling measures how consistently the
+clustering process reproduces assignments for the same
+customer histories. Alternative history seeds instead
+change the underlying customer behavior and show how
+sensitive the assignments are to those changes.
+
+
+\section{Cluster Features and Contact Allocation}
+
+To assess whether cluster labels improve ranking in
+Experiment B, we compared three fixed logistic regression
+designs on the same 15 cross-validation folds. E5 uses
+the original profile and behavioral predictors. Original
+E6 adds labels from the four-cluster solution, while
+aligned E6 adds labels from the final five-cluster
+segmentation. Clustering, preprocessing, encoding and
+regression are fitted using only the training rows
+within each fold.
+
+Aligned E6 changes mean AP by approximately $-0.0001$
+relative to E5 and achieves a higher AP in 7 of 15 folds.
+The empirical 2.5th--97.5th percentile range of paired
+differences is $-0.0068$ to $+0.0063$, spanning zero.
+The results provide no clear evidence that cluster labels
+improve ranking. We therefore retain E5 for scoring and
+use the clusters to describe customer groups. Appendix
+results report all fold-level comparisons.
+
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{5pt}
+  \begin{threeparttable}
+    \caption{Experiment B cluster-feature comparison.}
+    \label{tab:audit-e6}
+    \begin{tabular}{@{}lrrr@{}}
+      \toprule
+      Design or comparison & Mean AP or $\Delta AP$ &
+      2.5th--97.5th percentiles & Wins \\
+      \midrule
+      \input{assets/audit/segment_e6}\tabularnewline
+      \bottomrule
+    \end{tabular}
+
+    \begin{tablenotes}[flushleft]
+      \footnotesize
+      \item[] \textit{Note.} AP differences are paired
+      across the same 15 folds. Percentiles are empirical
+      2.5th and 97.5th percentiles of the paired
+      differences. Wins count folds in which the design
+      achieves higher AP than its reference.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+The five clusters represent payroll interruption (0),
+established activity (1), regular account use (2),
+low recent engagement (3), and support backlog (4).
+Their characteristics help explain the group labels.
+
+Payroll interruption has a median relative inflow change
+of $-83.9\%$, with an interquartile range of
+$-95.2\%$ to $-63.6\%$. All members show an observed
+salary loss. In regular account use, no customer has
+enough baseline salary history for an eligible
+salary-loss comparison. This does not establish that
+salary interruptions are absent in that group. Its
+median average Q4 closing balance is zero.
+
+Low recent engagement has a median of 13 Q4 transactions,
+compared with 38 for established activity. Support
+backlog has a median of one unresolved issue at the
+December cutoff. Appendix Table~\ref{tab:audit-seg-profiles}
+reports the medians, quartiles and data coverage for
+all segmentation inputs.
+
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{4pt}
+  \begin{threeparttable}
+    \caption{Test outcomes and priority-list coverage by cluster.}
+    \label{tab:audit-seg-contact}
+    \begin{tabular}{@{}ccrrrrrr@{}}
+      \toprule
+      Exp. & Cluster & Customers & Positive rate &
+      Mean score & Selected & List share & Cases reached \\
+      \midrule
+      \input{assets/audit/segment_contacts}\tabularnewline
+      \bottomrule
+    \end{tabular}
+
+    \begin{tablenotes}[flushleft]
+      \footnotesize
+      \item[] \textit{Note.} A uses the Kaggle churn label;
+      B uses simulated Q1 events. Selected counts customers
+      from each cluster in the global priority list.
+      List share is the proportion of all selected customers.
+      Cases reached counts positive outcomes among selected
+      customers. Mean score is the average predicted
+      probability within the cluster.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+In B, the highest-risk list selects 102 of 150 customers
+(68.0\%) from the payroll-interruption cluster, although
+this group represents only 105 of the 1,500 test customers
+(7.0\%). The list captures all 27 positive cases in this
+cluster, accounting for 27 of the 33 captured cases.
+The cluster has an observed simulated event rate of
+25.7\% and a mean predicted probability of 19.6\%.
+
+This concentration is consistent with the simulated
+target generator, in which inflow decline directly
+contributes to the Q1 event hazard. It should not be
+interpreted as evidence of the same relationship in
+real customer populations.
+
+In A, the highest-risk list selects five customers from
+the payroll-interruption cluster and 66 from low recent
+engagement. These profiles can help guide follow-up,
+such as checking whether direct deposit routing has
+changed or resolving an outstanding support issue.
+
 
 \section{Retention Economics in Experiment B}
 \label{sec:retention-economics}
-For customer \(i\), let \(p_i\) be the saved churn probability, \(u\) the assumed relative risk reduction from contact, \(b_i\) the average closing balance in Q4, \(m\) the quarterly margin, and \(c\) the cost of one contact. The scenario assumes preserved quarterly contribution of \(12 + mb_i\) euros per successfully retained customer. The expected incremental net benefit of one contact in euros is
+
+For customer $i$, let $p_i$ denote the saved churn
+probability, $u$ the assumed relative risk reduction
+from contact, $b_i$ the average Q4 closing balance,
+$m$ the quarterly margin, and $c$ the cost per contact.
+The scenario assumes that a successfully retained
+customer contributes EUR~$12+mb_i$ over the quarter.
+
+The expected incremental net benefit of contacting
+customer $i$ is therefore
+
 \[
 p_i u(12+mb_i)-c.
 \]
-The outreach budget allows up to 150 customers. No contact returns zero incremental benefit. The uniform random comparator averages 200 lists of 150 unique customers. Highest risk takes the top 150 by score. The economic policy contacts up to 150 customers in descending order of expected net benefit and requires it to be strictly positive. The same random draws are shared across parameters, with seed 42. Ties in economic rank use ascending customer ID.
 
-\input{assets/audit/retention_base}
+The campaign budget allows up to 150 contacts. Choosing
+not to contact a customer gives zero incremental benefit.
+We compare three policies:
 
-At a EUR 6 cost, 20\% assumed effect and 0.25\% quarterly margin, both deterministic rules use the full budget. The economic rule yields EUR 1,139.84 estimated net contribution, compared with EUR 505.54 for highest risk and EUR \(-12.26\) for uniform random. The two deterministic lists overlap on 62 contacts. Highest risk reaches 33 simulated cases. The economic rule reaches 24 and shifts the largest share of contacts to established activity (64 of 150). This shift reflects the balance term in expected contribution. Cases are observed under the synthetic target generator. The monetary totals assume an outreach effect for those contacts and provide a different decision measure.
+\begin{itemize}
+  \item \textbf{Uniform random:} Select 150 unique
+  customers at random and average results across
+  200 lists.
+
+  \item \textbf{Highest risk:} Select the 150 customers
+  with the highest predicted churn probabilities.
+
+  \item \textbf{Economic policy:} Rank customers by
+  expected net benefit and select up to 150, retaining
+  only customers with strictly positive expected benefit.
+\end{itemize}
+
+The same random lists are used across parameter settings,
+with seed 42. Ties in the economic ranking are broken
+by ascending customer ID.
+
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{5pt}
+  \begin{threeparttable}
+    \caption{Base-case retention policy comparison.}
+    \label{tab:audit-retention}
+    \begin{tabular}{@{}lrrrrrr@{}}
+      \toprule
+      Policy & Contacts & Cost & Gross & Net & Cases &
+      Largest share \\
+      \midrule
+      \input{assets/audit/retention_base}\tabularnewline
+      \bottomrule
+    \end{tabular}
+
+    \begin{tablenotes}[flushleft]
+      \footnotesize
+      \item[] \textit{Note.} Monetary values are in EUR
+      per quarter. Gross is the estimated contribution
+      before contact costs; net is gross less contact
+      costs. Cases count simulated Q1 events among
+      selected customers. Contacts represent selected
+      customers under the scenario assumptions, not
+      completed outreach.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+Under the base assumptions of EUR~6 per contact, a 20\%
+relative risk reduction and a 0.25\% quarterly margin,
+both deterministic policies use the full budget.
+The economic policy produces an estimated net benefit
+of EUR~1,139.84, compared with EUR~505.54 for the
+highest-risk policy and EUR~-12.26 for uniform random.
+
+The two deterministic lists overlap on 62 customers.
+The highest-risk policy reaches 33 simulated cases,
+while the economic policy reaches 24. The latter
+allocates 64 of its 150 selected customers to established
+activity, reflecting the balance component in the
+expected contribution calculation.
+
+These results compare two different objectives:
+capturing simulated churn cases and maximizing estimated
+net benefit. The case counts come from the synthetic
+target generator, while the monetary estimates depend
+on the assumed effect of outreach.
 
 \subsection{Sensitivity to Outreach Assumptions}
-The grid varies cost (EUR 3, 6, 12), relative effect (5\%, 20\%, 35\%) and margin (0.125\%, 0.25\%, 0.50\%). Positive-net ranking is preferred in 24 scenarios, including nine with a partially filled budget. No contact is preferred in the remaining three. All three assume a 5\% effect. Two combine a 0.125\% margin with a cost of EUR 6 or EUR 12. The third combines a 0.25\% margin with a cost of EUR 12.
 
-\begin{figure}[htbp]
+The sensitivity analysis considers three contact costs
+(EUR~3, 6 and 12), three assumed relative risk reductions
+(5\%, 20\% and 35\%), and three quarterly margins
+(0.125\%, 0.25\% and 0.50\%), giving 27 scenarios.
+
+The economic policy is preferred in 24 scenarios. In nine
+of these, it selects fewer than 150 customers because the
+remaining contacts would have non-positive expected net
+benefits. In the other three scenarios, contacting no
+customers is preferred. All three assume a 5\% relative
+risk reduction. Two combine a 0.125\% margin with a
+contact cost of EUR~6 or EUR~12. The third combines a
+0.25\% margin with a contact cost of EUR~12.
+
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.94\textwidth]{../../04_model_development/output/audit/retention/retention_sensitivity.pdf}
-  \caption{Preferred policy and simulated net benefit across contact costs, assumed response and margins.}
+  \caption{Retention policy sensitivity.}
   \label{fig:audit-retention-grid}
+
+  \par\smallskip
+  \begin{minipage}{0.96\linewidth}
+    \footnotesize
+    \textit{Note.} Scenarios vary contact cost, assumed
+    relative risk reduction and quarterly margin.
+    The figure reports the preferred policy and estimated
+    net benefit for each combination.
+  \end{minipage}
 \end{figure}
 
-The per-customer break-even condition is \(c < p_i u(12+mb_i)\). With the base-case assumptions, a customer scored at 15\% would need an average closing balance above EUR 75,200 to justify a EUR 6 contact. At the same 0.25\% margin and 20\% effect, increasing cost from EUR 6 to EUR 12 reduces the preferred list from 150 to 97 customers and expected net contribution to EUR 265.03. The fixed-capacity policies would still contact 150. This example illustrates why both the threshold and usable capacity depend on the assumptions.
+The break-even condition for contacting customer $i$ is
 
-The EUR 12 term, margin and uplift are scenario inputs. Their business use would require observed outreach costs, contribution data and a controlled estimate of treatment effect. The value model also assigns the same treatment effect to every customer. It therefore gives no evidence that the shift in outreach between segments reflects differences in responsiveness.
+\[
+c < p_i u(12+mb_i).
+\]
+
+Under the base-case assumptions, a customer with a
+predicted churn probability of 15\% would need an average
+Q4 closing balance above EUR~75,200 to justify a
+EUR~6 contact. At the same quarterly margin of 0.25\%
+and assumed risk reduction of 20\%, increasing the
+contact cost from EUR~6 to EUR~12 reduces the economic
+policy's selected list from 150 to 97 customers and its
+estimated net benefit to EUR~265.03. The highest-risk
+and random policies would still select 150 customers,
+as they use the full available capacity regardless of
+expected net benefit. This illustrates how both the
+selection threshold and the number of customers contacted
+depend on the economic assumptions.
+
+The EUR~12 contribution term, quarterly margin and
+assumed relative risk reduction are scenario inputs.
+Applying this value model in practice would require
+observed outreach costs, contribution data and a
+controlled estimate of the treatment effect. The model
+also assumes the same relative risk reduction for every
+customer. It therefore cannot establish whether
+differences in allocation across segments reflect
+differences in responsiveness to outreach.

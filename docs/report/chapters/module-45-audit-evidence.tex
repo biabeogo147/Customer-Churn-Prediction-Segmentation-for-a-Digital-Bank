@@ -6,29 +6,199 @@ used to support the conclusions.
 \section{Feature Coverage and Fold Scores}
 Coverage is counted on the 7,000 training customers. In the fold table, E4P is pruned E4, E5P is jointly pruned E5, and Dec, Inflow, and Balance refer to single removals from E5. Each AP in a given row uses the same evaluation customers for that label and fold.
 
-\input{assets/audit/feature_coverage}
-\input{assets/audit/feature_folds}
+\begingroup
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{longtable}{lrrr}
+  \caption{Training-only coverage for the 29 candidate predictors.}\label{tab:audit-fe-cov}\\
+  \toprule
+  Feature & Observed & Missing & Missing share \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Feature & Observed & Missing & Missing share \\
+  \midrule
+  \endhead
+  \midrule
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \input{assets/audit/feature_coverage}\tabularnewline
+\end{longtable}
+\endgroup
+\begingroup
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{longtable}{crrrrrrrrr}
+  \caption{Fixed-LR AP by experiment, seed, fold and feature design.}\label{tab:audit-fe-folds}\\
+  \toprule
+  Exp. & Seed & Fold & E1 & E4P & E5 & Dec & Inflow & Balance & E5P \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Exp. & Seed & Fold & E1 & E4P & E5 & Dec & Inflow & Balance & E5P \\
+  \midrule
+  \endhead
+  \midrule
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \input{assets/audit/feature_folds}\tabularnewline
+\end{longtable}
+\endgroup
 
 \section{Test Operating Points and Paired Intervals}
 The threshold metrics use the model's validation threshold, while the rightmost column reports precision at a fixed 150 contacts. The paired bootstrap uses 2,000 common test samples per experiment. The last column of Table~\ref{tab:audit-bootstrap} subtracts the constant baseline from the fitted model. A negative Brier difference favors the model.
 
-\input{assets/audit/threshold_metrics}
-\input{assets/audit/bootstrap}
-\input{assets/audit/calibration}
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{5pt}
+  \begin{threeparttable}
+    \caption{Threshold and fixed-budget operating points on the test set.}
+    \label{tab:audit-threshold}
+    \begin{tabular}{@{}clrrrrrr@{}}
+      \toprule
+      Exp. & Score & Threshold & Contacted & Precision & Recall & F1 & Prec.@10\% \\
+      \midrule
+      \input{assets/audit/threshold_metrics}\tabularnewline
+      \bottomrule
+    \end{tabular}
+  \end{threeparttable}
+\end{table}
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{5pt}
+  \begin{threeparttable}
+    \caption{Paired test bootstrap estimates and 95\% percentile intervals.}
+    \label{tab:audit-bootstrap}
+    \begin{tabular}{@{}clrrr@{}}
+      \toprule
+      Exp. & Metric & Model [interval] & Baseline [interval] & Difference [interval] \\
+      \midrule
+      \input{assets/audit/bootstrap}\tabularnewline
+      \bottomrule
+    \end{tabular}
+  \end{threeparttable}
+\end{table}
+\begingroup
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{longtable}{clrrrrr}
+  \caption{Observed and estimated churn probability within each score bin.}\label{tab:audit-bins}\\
+  \toprule
+  Exp. & Series & Bin & Customers & Cases & Observed & Mean score \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Exp. & Series & Bin & Customers & Cases & Observed & Mean score \\
+  \midrule
+  \endhead
+  \midrule
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \input{assets/audit/calibration}\tabularnewline
+\end{longtable}
+\endgroup
 
 \section{Subgroup Counts and Simulated Scenarios}
 Priority refers to membership in the global 150-person list for each experiment. The parenthetical percentage divides the priority count by the group size. The sensitivity runs use a recalculated target and frozen model on the reference test IDs.
 
-\input{assets/audit/subgroups}
-\input{assets/audit/class_sensitivity}
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{clrrrrrrrr}
+  \caption{Test outcomes, mean predicted churn probability, global priority list and ranking metrics by group.}\label{tab:audit-groups}\\
+  \toprule
+  Exp. & Group & Size & Cases & Rate & Mean score & Priority & AP & ROC AUC & Brier \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Exp. & Group & Size & Cases & Rate & Mean score & Priority & AP & ROC AUC & Brier \\
+  \midrule
+  \endhead
+  \midrule
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \input{assets/audit/subgroups}\tabularnewline
+\end{longtable}
+\endgroup
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{5pt}
+  \begin{threeparttable}
+    \caption{Frozen B pipeline scored on the same test IDs in all nine scenarios.}
+    \label{tab:audit-seeds}
+    \begin{tabular}{@{}rrrrrrrr@{}}
+      \toprule
+      History & Target & Cases & AP & ROC AUC & Brier & Cases@10\% & Recall@10\% \\
+      \midrule
+      \input{assets/audit/class_sensitivity}\tabularnewline
+      \bottomrule
+    \end{tabular}
+  \end{threeparttable}
+\end{table}
 
 \section{Segmentation Evidence}
 Cluster features are learned separately within each E6 fold. Raw profiles use the full reference snapshot assigned by the fitted segmenter. Coverage counts observed values, and quartiles use the observed rows. Monetary columns are in the same currency as the simulated accounts. App share and inflow and transaction changes use fractions. For a feature with zero coverage, the quartiles are undefined.
 
-\input{assets/audit/segment_folds}
-\input{assets/audit/segment_profiles}
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{5pt}
+  \begin{threeparttable}
+    \caption{Matched Experiment B fold scores and AP differences after adding cluster IDs.}
+    \label{tab:audit-e6-folds}
+    \begin{tabular}{@{}rrrrrrr@{}}
+      \toprule
+      Seed & Fold & E5 & Original K=4 & Aligned K=5 & K=4 minus E5 & K=5 minus E5 \\
+      \midrule
+      \input{assets/audit/segment_folds}\tabularnewline
+      \bottomrule
+    \end{tabular}
+  \end{threeparttable}
+\end{table}
+\begingroup
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{longtable}{clrrrrr}
+  \caption{Raw distributions and coverage of the ten clustering inputs by cluster.}\label{tab:audit-seg-profiles}\\
+  \toprule
+  Cluster & Feature & Observed & Coverage & Median & Q1 & Q3 \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Cluster & Feature & Observed & Coverage & Median & Q1 & Q3 \\
+  \midrule
+  \endhead
+  \midrule
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \input{assets/audit/segment_profiles}\tabularnewline
+\end{longtable}
+\endgroup
 
 \section{Retention Scenarios}
 The preferred policy maximizes modeled net contribution. When zero outreach ties at zero net contribution, the result is recorded as no contact. The table reports the preferred policy, contact count and net contribution for each combination of cost, assumed response and margin.
 
-\input{assets/audit/retention_sensitivity}
+\begingroup
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{longtable}{rrrlrr}
+  \caption{Preferred policy, outreach and expected net contribution in all 27 scenarios.}\label{tab:audit-retention-grid}\\
+  \toprule
+  Margin & Effect & Cost (EUR) & Policy & Contacts & Net (EUR) \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Margin & Effect & Cost (EUR) & Policy & Contacts & Net (EUR) \\
+  \midrule
+  \endhead
+  \midrule
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \input{assets/audit/retention_sensitivity}\tabularnewline
+\end{longtable}
+\endgroup

@@ -1,44 +1,275 @@
 \chapter{Feature Engineering}
-\section{Customer Snapshot and Observation Windows}
-The feature table contains 10,000 customers and 29 candidate predictors as of 31 December 2024. We join the two cleaned monthly tables on customer and month, aggregate the resulting 12 records per customer, then join the Kaggle profile. Each output row carries the customer ID, snapshot date, country, gender, and two app-login coverage counts. The ID supports joins. Country and gender support subgroup evaluation. The coverage counts help diagnose a missing login comparison. The Kaggle label, simulated event and month, and saved split each live outside the feature table.
 
-June--August provides a baseline before the September app incident. October--December measures recent behavior, and July--December supplies the six-month transaction trend. The September failure rate measures incident exposure, while the fourth-quarter rate measures failures during the later period. This design lets a customer have a large September disruption and still recover before the snapshot. It makes behavioral change visible even when recent volume by itself appears ordinary.
+\section{Customer Snapshot and Observation Windows}
+
+The feature table contains one row for each of the 10,000 customers
+and 29 candidate predictors, using data available as of 31 December
+2024. We first join the two cleaned monthly tables by customer ID and
+month, aggregate each customer's 12 monthly records, and then join
+the Kaggle profile.
+
+Each row also stores the customer ID, snapshot date, country, gender
+and two app-login coverage counts. These fields support record
+linkage, subgroup evaluation and checks on login coverage; they are
+not among the 29 candidate predictors. The Kaggle churn label,
+simulated event and event month, and saved data split are kept
+outside the feature table.
+
+June--August provides the pre-incident baseline. October--December
+captures recent behavior, while July--December is used to calculate
+the six-month transaction trend. The September failure rate measures
+app failures during the incident, and the Q4 rate measures failures
+during the later period. This allows the analysis to retain information
+about the incident even when a customer's recent transaction activity
+has recovered by the snapshot date.
 
 \begin{description}
-  \item[Profile (8).] Age, tenure, credit score, product count, credit card, active-member flag, balance, and estimated salary supply the Kaggle benchmark.
-  \item[Recency, frequency, and monetary activity (4).] Days since the most recent successful transaction, transaction count and gross value in Q4, and gross value per successful transaction distinguish inactivity from low-volume account use.
-  \item[Trends and channel behavior (7).] December count, six-month transaction trend, inactive Q4 months, and changes in transactions, logins and app share describe recent engagement. App share uses successful app transactions divided by successful transactions across all channels. Changes in that share use differences between fractions.
-  \item[Service and recovery (5).] The September and Q4 failure rates use attempts as the denominator. Tickets opened during Q4 measure recent demand for support. December unresolved issues measure open work at the cutoff. Recovery status summarizes the EDA recovery rule for eligible customers, with a separate category for those outside that cohort.
-  \item[Financial engagement (5).] Q4 inflow, relative inflow change from the baseline, average Q4 closing balance, the December-minus-August balance delta, and the salary-loss indicator capture funding and balance changes. The salary-loss comparison requires at least two baseline salary receipts. Loss means a run of at least two consecutive Q4 months without salary.
+  \item[Profile (8).] Age, tenure, credit score, product count,
+  credit card, active-member flag, balance and estimated salary
+  provide the original Kaggle profile variables.
+
+  \item[Transaction activity (4).] Days since the most recent
+  successful transaction, Q4 transaction count and gross value,
+  and gross value per successful transaction distinguish
+  inactivity from low-volume account use.
+
+  \item[Trends and channel behavior (7).] December transaction count, six-month transaction
+  trend, inactive Q4 months, transaction-count change, login change, app share and
+  app-share change describe recent activity. App share is the proportion of successful
+  transactions made through the app. App-share change is the difference between the
+  October–December and June–August shares.
+
+  \item[Service and recovery (5).] September and Q4 app failure
+  rates use app attempts as the denominator. Tickets opened
+  during Q4 measure recent support demand, while unresolved
+  issues in December measure the remaining support backlog.
+  Recovery status records the EDA recovery classification for
+  eligible customers, with a separate category for those
+  outside the eligible group.
+
+  \item[Financial activity (5).] Q4 inflow, relative inflow
+  change from the baseline, average Q4 closing balance, the
+  December-minus-August balance change, and the salary-loss
+  indicator describe changes in account funding and balances.
+  The salary-loss indicator requires at least two salary
+  receipts during the baseline. It is flagged when salary
+  receipts are absent for at least two consecutive Q4 months.
 \end{description}
 
 \section{Training Coverage and Preprocessing}
-The inventory uses the 7,000 training customers. The largest missing component is the salary-loss indicator, undefined for 3,324 customers (47.49\%) who lack the baseline salary history required to assess interruption. The September failure rate is undefined for 352 customers without app attempts. The relative inflow change is undefined for 75 customers with zero baseline inflow. Login change is undefined when either window has fewer than two observed months or the baseline mean is zero. Observed zeros count toward login coverage. Table~\ref{tab:audit-fe-cov} lists the 29 predictors and the number of observed and missing values for each.
 
-During classifier training, a log transform compresses selected nonnegative volumes. Numeric branches learn medians with missingness indicators. The recovery category is encoded separately, and the logistic regression branch scales its inputs. All learned transformations are fitted inside the relevant training partition or fold. An indicator allows the model to distinguish an imputed value from an identical observed value. The clustering pipeline uses its own ten behavioral fields and fitted transformations.
+Feature coverage is assessed on the 7,000 training customers.
+The salary-loss indicator has the highest missing rate: it is
+undefined for 3,324 customers (47.49\%) who do not have enough
+baseline salary history to assess an interruption. The September
+failure rate is undefined for 352 customers without app attempts,
+while relative inflow change is undefined for 75 customers with
+zero baseline inflow. Login change is undefined when either
+observation window has fewer than two observed months or the
+baseline mean is zero. Observed zero login counts still contribute
+to coverage. Appendix Table~\ref{tab:audit-fe-cov} reports
+the observed and missing counts for all 29 predictors.
 
-\section{Redundancy and Paired Ablations}
-We screened numeric predictors using the absolute Spearman rank correlation on jointly observed training rows. A pair was flagged when \(\lvert\rho\rvert\geq 0.90\) and at least 500 customers had both measurements. Each flagged pair here had complete training overlap (Table~\ref{tab:audit-spearman}). Correlations identify overlapping rankings and motivate matched comparisons. They leave room for one field to carry additional information.
+During classifier training, selected nonnegative volume variables
+are log-transformed. Missing numeric values are imputed using
+medians estimated from the training data, with separate indicators
+to mark imputed values. Recovery status is encoded as a categorical
+variable, and the logistic regression inputs are scaled.
 
-\input{assets/audit/spearman}
+All learned transformations are fitted within the relevant training
+partition or cross-validation fold. This prevents information from
+the evaluation data from influencing preprocessing and allows the
+model to distinguish an imputed value from an identical observed
+value. The clustering pipeline uses a separate set of ten behavioral
+fields and its own fitted transformations.
 
-The three proposed removals preserve the Q4 transaction count, gross transaction value, and profile balance. They also preserve relative inflow change, the balance delta, and salary interruption. For example, a customer can transact regularly while redirecting their salary. Removing total Q4 inflow in that experiment still leaves an input that measures the direction and magnitude of the funding change. The original June--August and October--December windows are shared by all designs.
+\section{Feature Redundancy and Removal Tests}
 
-Within each label, we fit the same logistic regression (\(C=1\)) across identical stratified folds. Seeds 42, 43, and 44 each define five folds on the saved training customers. E1 is the eight-field profile reference. Full E5 contains all 29 predictors. Three E5 variants drop one candidate each, and joint pruning drops all three. Pruned E4 has the same 23 nonfinancial predictors as pruned E5. Pruned E5 adds only inflow change, balance delta and the salary-loss indicator, so this comparison isolates the three retained financial signals. Differences are calculated on the same fold. The fold spread and wins describe repeatability under resampling of the same customer pool.
+We screened numeric predictors using absolute Spearman rank
+correlations among the 7,000 training customers. A pair was flagged
+when $|\rho| \geq 0.90$ and at least 500 customers had both
+measurements. All three flagged pairs had complete overlap
+(Table~\ref{tab:audit-spearman}).
 
-\input{assets/audit/feature_comparisons}
+High correlations indicate that two predictors have similar
+rankings, but do not establish that they carry identical
+information. We therefore tested whether removing individual
+predictors affected model performance.
 
-With the Kaggle label, full E5 lowered CV AP from 0.439 to 0.430 relative to the profile reference. Adding the three financial signals to pruned E4 lowered mean AP by 0.0019. With the simulated Q1 label, full E5 increased AP from 0.136 to 0.173. The matched financial addition raised mean AP from 0.1451 to 0.1744, with gains in all 15 folds. Inflow decline directly contributes to the simulated hazard described in Chapter~\ref{ch:model-development}. The improvement therefore shows that the pipeline recovers an intended signal in this scenario. The Kaggle comparison tests a different label and produces a different feature conclusion.
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{5pt}
+  \begin{threeparttable}
+    \caption{Highly correlated predictor pairs.}
+    \label{tab:audit-spearman}
+    \begin{tabular}{@{}>{\ttfamily}l>{\ttfamily}lrr@{}}
+      \toprule
+      \multicolumn{1}{@{}l}{First predictor} &
+      \multicolumn{1}{l}{Second predictor} & Spearman's $\rho$ & Overlap ($n$) \\
+      \midrule
+      \input{assets/audit/spearman}\tabularnewline
+      \bottomrule
+    \end{tabular}
+    \begin{tablenotes}[flushleft]
+      \footnotesize\raggedright
+      \item[] \textit{Note.} Pairs are flagged when
+      $|\rho| \geq 0.90$ and at least 500 training customers
+      have both measurements. Overlap is the number of customers
+      with both values observed.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
 
-\clearpage
-\section{Validation and Feature Choice}
-We fit each design on all 7,000 training customers and used the 1,500 validation customers to select the smallest E5 variant within 0.005 AP of the best E5 validation score. Ties in feature count favor higher AP. E1 and pruned E4 provide reference values. Within the E5 candidates, A favors the 26-field joint prune. B favors the 28-field variant that drops Q4 inflow. For B the 26-field variant falls 0.005122 below the best AP using the displayed six-decimal scores. The two ablation choices characterize the fixed-LR study. Chapter~\ref{ch:model-development} evaluates the original saved A and B pipelines to preserve their holdout comparison.
+The three proposed removals retain related information in the
+remaining predictors:
 
-\input{assets/audit/feature_selection}
+\begin{itemize}
+  \item Removing the December transaction count retains the Q4
+  transaction count.
+  \item Removing total Q4 inflow retains gross transaction value
+  and relative inflow change.
+  \item Removing average Q4 balance retains the profile balance
+  and the December-minus-August balance change.
+\end{itemize}
 
-\begin{figure}[htbp]
+The salary-loss indicator is also retained in these designs.
+For example, a customer may continue making transactions while
+redirecting their salary elsewhere. Removing total Q4 inflow
+therefore still leaves relative inflow change as a measure of
+the change in account funding.
+
+For each target, we fitted the same logistic regression model
+($C=1$) using identical stratified folds. Seeds 42, 43 and 44
+each define five folds on the saved training customers, giving
+15 paired comparisons.
+
+E1 is the eight-predictor profile reference. Full E5 contains
+all 29 predictors. Three E5 variants remove one candidate each,
+while joint pruning removes all three. Pruned E4 contains the
+same 23 nonfinancial predictors as pruned E5. Pruned E5 adds
+only three financial predictors: inflow change, balance delta
+and the salary-loss indicator.
+
+AP differences are calculated on the same fold. The fold spread
+and number of wins show how consistently a design performs
+better across these repeated splits of the same customer pool.
+
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{4pt}
+  \begin{threeparttable}
+    \caption{Paired cross-validation AP differences.}
+    \label{tab:audit-fe-cv}
+    \begin{tabular}{@{}cllrrrl@{}}
+      \toprule
+      Exp. & Design & Reference & Mean $\Delta AP$ & SD & Wins & Range \\
+      \midrule
+      \input{assets/audit/feature_comparisons}\tabularnewline
+      \bottomrule
+    \end{tabular}
+    \begin{tablenotes}[flushleft]
+      \footnotesize\raggedright
+      \item[] \textit{Note.} Mean $\Delta AP$ is the mean difference
+      between the design and its reference, calculated on the
+      same fold. SD is the standard deviation of paired
+      differences. Wins count folds with a positive difference.
+      Range gives the minimum and maximum paired differences.
+      Results cover 15 folds across three five-fold repeats,
+      using seeds 42, 43 and 44.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+With the Kaggle label, full E5 achieved a mean cross-validation
+AP of 0.430, below the 0.439 achieved by the profile reference.
+Adding the three financial predictors to pruned E4 also reduced
+mean AP by 0.0019.
+
+With the simulated Q1 label, full E5 increased mean AP from
+0.136 to 0.173. Adding the three financial predictors to pruned
+E4 raised mean AP from 0.1451 to 0.1744, with higher AP in
+all 15 folds.
+
+Inflow decline is part of the simulated hazard described in
+Chapter~\ref{ch:model-development}. The improvement is therefore
+consistent with the model recovering financial signals built
+into this simulation. However, because the three predictors
+are added together, this comparison does not isolate the
+contribution of any individual predictor.
+
+The Kaggle and simulated Q1 labels represent different outcomes
+and produce different conclusions about the value of the
+additional predictors.
+
+
+\section{Validation and Feature Selection}
+
+Each fixed-LR design was fitted on the 7,000 training customers
+and evaluated on the 1,500 validation customers. Among the E5
+variants, we selected the design with the fewest predictors
+whose validation AP was within 0.005 of the highest E5
+validation score. When eligible designs had the same number
+of predictors, the one with higher AP was preferred. E1 and
+pruned E4 are included as reference designs.
+
+Under this rule, Experiment A selects the 26-predictor joint
+prune, while Experiment B selects the 28-predictor variant
+that removes Q4 inflow. For Experiment B, the 26-predictor
+joint-pruned variant falls 0.005122 below the best E5
+validation AP, placing it just outside the selection threshold.
+
+The selected designs characterize the fixed-LR feature
+selection study. They do not replace the original saved
+Experiment A and B pipelines. Chapter~\ref{ch:model-development}
+evaluates those original pipelines on the holdout data to
+preserve their original comparison.
+
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{5pt}
+  \begin{threeparttable}
+    \caption{Validation AP by feature design.}
+    \label{tab:audit-fe-val}
+    \begin{tabular}{@{}clrrl@{}}
+      \toprule
+      Exp. & Design & Predictors & AP & Selection status \\
+      \midrule
+      \input{assets/audit/feature_selection}\tabularnewline
+      \bottomrule
+    \end{tabular}
+    \begin{tablenotes}[flushleft]
+      \footnotesize\raggedright
+      \item[] \textit{Note.} E5 variants are eligible when their
+      validation AP is within 0.005 of the highest E5 validation
+      AP for the same experiment. Selection favors the fewest
+      predictors; ties are resolved in favor of higher AP.
+      E1 and E4 are reference designs and are not selection
+      candidates. A uses the Kaggle churn label; B uses the
+      simulated Q1 label.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+The figure complements the validation results by showing
+paired AP differences across the 15 cross-validation folds.
+These comparisons provide additional evidence about the
+consistency of feature removal results across different folds.
+
+\begin{figure}[H]
   \centering
-  \includegraphics[width=0.91\textwidth]{../../04_model_development/output/audit/features/paired_ap_deltas.png}
-  \caption{Matched AP differences for the two labels. The horizontal intervals span the smallest and largest paired changes across the 15 folds.}
+  \includegraphics[
+    width=\linewidth
+  ]{../../04_model_development/output/audit/features/paired_ap_deltas.png}
+
+  \caption{Paired AP differences by feature design.}
   \label{fig:audit-feature-deltas}
+
+  \par\smallskip
+  \begin{minipage}{0.96\linewidth}
+    \footnotesize
+    \textit{Note.} Points show mean paired AP differences.
+    Horizontal intervals span the minimum and maximum
+    across 15 folds. Panels A and B use different
+    horizontal scales.
+  \end{minipage}
 \end{figure}

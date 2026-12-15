@@ -4,13 +4,20 @@
 \usepackage{fontspec}
 \usepackage[american]{babel}
 \usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{float}
 \usepackage{array}
 \usepackage{booktabs}
 \usepackage{amsmath}
+\usepackage{threeparttable}
 \usepackage{longtable}
 \usepackage[margin=27mm]{geometry}
 \usepackage{setspace}
 \usepackage[hidelinks]{hyperref}
+
+\newcommand{\tablerowseparator}{%
+  \noalign{\vskip 2pt {\color[gray]{0.72}\hrule height 0.35pt}\vskip 2pt}%
+}
 
 \hypersetup{
   pdftitle={Customer Churn Prediction and Segmentation for a Digital Bank}

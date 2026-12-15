@@ -9,10 +9,10 @@ The summary and recommendations use the seed 42 EDA and the saved model, campaig
 Run from this directory with TeX Live, XeLaTeX, and `latexmk` available.
 
 ```sh
-latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build main.tex
+latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-The build writes `build/main.pdf`. The editable report uses the HUST/SoICT cover from the supplied WikiPulse template. [Cover source](cover.tex) · [Chapter sources](chapters/)
+The build writes [main.pdf](main.pdf) alongside `main.tex` so Git can track the report. The [latexmk configuration](.latexmkrc) puts auxiliary files in the ignored `build/` directory. The editable report uses the HUST/SoICT cover from the supplied WikiPulse template. [Cover source](cover.tex) · [Chapter sources](chapters/)
 
 ## Regenerate the figures
 
@@ -22,7 +22,7 @@ Run from this directory with Python, NumPy, pandas, and Matplotlib available.
 python build_figures.py
 ```
 
-Run the Kaggle profile EDA and the standard monitoring job from the project root before regenerating the report assets. The script uses their outputs and the cleaned seed 42 tables to write the EDA figures, monitoring distribution plot and appendix tables to [assets](assets/). The standard LaTeX build uses these generated assets.
+Run the Kaggle profile EDA and the standard monitoring job from the project root before regenerating the report assets. The script uses their outputs and the cleaned seed 42 tables to write the EDA figures, monitoring distribution plot and monitoring table rows to [assets](assets/). Edit monitoring table captions, headings and layout in [Appendix B](chapters/data-and-monitoring-evidence.tex).
 
 ## Edit the diagrams
 
@@ -42,10 +42,10 @@ From `docs/report`, format the audit CSVs into LaTeX source and rebuild the PDF.
 
 ```sh
 python build_audit_evidence.py
-latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build main.tex
+latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-The appendix and Chapters 4–5 read the generated tables from `assets/audit` and the audit figures from the Module 5 output folders. [Source tables and figures](../../04_model_development/output/audit/README.md)
+Chapters 4–5 and Appendix A read the generated table rows from `assets/audit` and the audit figures from the Module 5 output folders. Edit table captions, headings, notes and layout in the chapter sources. [Chapter sources](chapters/) · [Source tables and figures](../../04_model_development/output/audit/README.md)
 
 ## Regenerate Module 6–7 evidence
 

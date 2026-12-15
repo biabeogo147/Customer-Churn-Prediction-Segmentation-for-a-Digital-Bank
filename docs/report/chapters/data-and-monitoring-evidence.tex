@@ -140,7 +140,7 @@ Table~\ref{tab:kaggle-product-activity} shows the activity-status split used
 to check the strong differences by product count in Chapter~2. Each group
 rate uses the denominator shown in its row.
 
-\begin{table}[!htbp]
+\begin{table}[H]
   \centering\small
   \caption{Kaggle churn by product count and observed activity.}
   \label{tab:kaggle-product-activity}
@@ -162,11 +162,19 @@ rate uses the denominator shown in its row.
 
 \section{Monitoring Coverage and Thresholds}
 
-\begin{table}[!htbp]
+\begin{table}[H]
   \centering\small
-  \caption{Monitoring cohort composition using the original Kaggle profile values. Age is in years. Gender and country columns give percentages within each row. The March scoring cohort is shared by all three scenarios.}
-  \label{tab:monitoring-cohort-profiles}
-  \input{assets/monitoring_cohorts}
+  \begin{threeparttable}
+    \caption{Monitoring cohort composition using the original Kaggle profile values. Age is in years. Gender and country columns give percentages within each row. The March scoring cohort is shared by all three scenarios.}
+    \label{tab:monitoring-cohort-profiles}
+    \begin{tabular}{@{}lrrrrrr@{}}
+      \toprule
+      Cohort & Customers & Median age & Female & France & Germany & Spain \\
+      \midrule
+      \input{assets/monitoring_cohorts}\tabularnewline
+      \bottomrule
+    \end{tabular}
+  \end{threeparttable}
 \end{table}
 
 Tables~\ref{tab:monitoring-cohort-coverage} and~\ref{tab:monitoring-cutpoints}
@@ -176,7 +184,7 @@ starts at negative infinity, and the last includes all finite values above
 its lower bound. Each chart share divides by the corresponding observed
 count. The cutpoints are displayed rounded.
 
-\begin{table}[!htbp]
+\begin{table}[H]
   \centering\small
   \caption{Cohort size and missing feature values. The observed denominator is the cohort size minus the relevant missing count.}
   \label{tab:monitoring-cohort-coverage}
@@ -192,11 +200,19 @@ count. The cutpoints are displayed rounded.
   \end{tabular}
 \end{table}
 
-\begin{table}[!htbp]
+\begin{table}[H]
   \centering\small
-  \caption{Upper bounds of ordered train-based intervals, shown as percent change.}
-  \label{tab:monitoring-cutpoints}
-  \input{assets/monitoring_bins}
+  \begin{threeparttable}
+    \caption{Upper bounds of ordered train-based intervals, shown as percent change.}
+    \label{tab:monitoring-cutpoints}
+    \begin{tabular}{@{}rrrr@{}}
+      \toprule
+      Interval & App logins & Transactions & Inflow \\
+      \midrule
+      \input{assets/monitoring_bins}\tabularnewline
+      \bottomrule
+    \end{tabular}
+  \end{threeparttable}
 \end{table}
 
 Missing login records divide missing login counts by observed customer-month
@@ -207,11 +223,19 @@ The support measure is the proportion of customers with an open ticket at
 the cutoff. The transaction trend is the fitted monthly slope across the
 latest six transaction counts.
 
-\begin{table}[!htbp]
+\begin{table}[H]
   \centering\small
-  \caption{Monitoring checks by scenario. Rates and changes are in percent, their thresholds in percentage points. Transaction trend and its threshold are in transactions per month. An asterisk marks a warning.}
-  \label{tab:monitoring-thresholds}
-  \input{assets/monitoring_thresholds}
+  \begin{threeparttable}
+    \caption{Monitoring checks by scenario. Rates and changes are in percent, their thresholds in percentage points. Transaction trend and its threshold are in transactions per month. An asterisk marks a warning.}
+    \label{tab:monitoring-thresholds}
+    \begin{tabular}{@{}lrrrrrr@{}}
+      \toprule
+      Measure & Dec. train & Q2 center & Threshold & Normal & Telemetry & Financial \\
+      \midrule
+      \input{assets/monitoring_thresholds}\tabularnewline
+      \bottomrule
+    \end{tabular}
+  \end{threeparttable}
 \end{table}
 
 \section{Customer Movement Between Segments}
@@ -224,28 +248,44 @@ engagement and S is Support backlog. Normal and telemetry have identical
 transition counts. The financial matrix covers a slightly different set of
 survivors.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{../../06_model_monitoring/output/q2_monitoring.png}
   \caption{Observed monthly login coverage, payroll receipts and count of financial-scenario transitions. The monthly series use the original March scoring cohort and include each customer's observed months through the first event. The matrix uses customers eligible at both dates.}
   \label{fig:module-seven-signals}
 \end{figure}
 
-\begin{table}[!htbp]
+\begin{table}[H]
   \centering\small
-  \caption{Normal and missing-telemetry transitions among 1,137 matched customers.}
-  \label{tab:transition-normal}
-  \input{assets/monitoring_transitions_normal}
+  \begin{threeparttable}
+    \caption{Normal and missing-telemetry transitions among 1,137 matched customers.}
+    \label{tab:transition-normal}
+    \begin{tabular}{@{}lrrrrrr@{}}
+      \toprule
+      March & P & E & R & L & S & Total \\
+      \midrule
+      \input{assets/monitoring_transitions_normal}\tabularnewline
+      \bottomrule
+    \end{tabular}
+  \end{threeparttable}
 \end{table}
 
-\begin{table}[!htbp]
+\begin{table}[H]
   \centering\small
-  \caption{Financial-scenario transitions among 1,133 matched customers.}
-  \label{tab:transition-financial}
-  \input{assets/monitoring_transitions_financial}
+  \begin{threeparttable}
+    \caption{Financial-scenario transitions among 1,133 matched customers.}
+    \label{tab:transition-financial}
+    \begin{tabular}{@{}lrrrrrr@{}}
+      \toprule
+      March & P & E & R & L & S & Total \\
+      \midrule
+      \input{assets/monitoring_transitions_financial}\tabularnewline
+      \bottomrule
+    \end{tabular}
+  \end{threeparttable}
 \end{table}
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[height=145pt,keepaspectratio,trim=0 84bp 0 0,clip]{assets/module67/monitoring.png}
   \caption{Local Monitoring view in the missing-login scenario.}

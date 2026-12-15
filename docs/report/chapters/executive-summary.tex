@@ -1,14 +1,19 @@
 \chapter*{Executive Summary}
 \addcontentsline{toc}{chapter}{Executive Summary}
 
-The September app incident in the simulation exposed two different problems. Some customers moved to ATMs or branches and kept transacting. Others continued to use the app while directing less money into their accounts. The project examines how a bank can recognize these patterns and decide which customers to contact within a limited budget.
+The simulated September app incident revealed two distinct patterns of customer behavior. Some customers shifted transactions to ATMs or branches and continued banking. Others resumed using the app but had less money entering their accounts. These patterns require different responses. The project examines how a bank can identify them and decide whom to contact with limited outreach capacity.
 
-The study combines 10,000 Kaggle customer profiles with simulated monthly transactions, cash flows and app activity. Experiment A uses the original undated Kaggle churn label as a classification benchmark. Experiment B uses a December 2024 snapshot to rank customers for a simulated churn event in the first quarter of 2025. These targets answer different questions. B supplies the scores for the retention exercise. Its test average precision (AP) is 0.177 against a prevalence baseline of 0.129, indicating some ranking information under the simulation assumptions.
+The study combines 10,000 Kaggle customer profiles with simulated monthly transaction, cash-flow and app records. Experiment A uses the original undated Kaggle churn label as a classification benchmark. Experiment B uses a December 2024 snapshot to rank customers for simulated Q1 2025 churn. Its scores support the retention analysis. On the 1,500-customer test set, AP is 0.177, above the prevalence baseline of 0.129, indicating some ranking ability under the simulation assumptions.
 
 \begin{itemize}
-  \item \textbf{Track customer recovery after service is restored.} The app failure rate in the affected group fell from 44.8\% to 2.9\% from September to October. Among 1,014 affected customers with a sharp drop in transactions, 164 still had not reached the recovery threshold by December. Monitor transaction activity across channels and check whether incoming funds and payroll return.
-  \item \textbf{Allocate a contact budget with an explicit objective.} On the 1,500-customer Q1 test set, both the risk and economic rules choose 150 customers in the base case. The highest-risk list contains 33 simulated churn cases and has an expected net benefit of EUR 505.54. The economic list contains 24 cases and has an expected net benefit of EUR 1,139.84. The figures use a EUR 6 contact cost, a 0.25\% quarterly margin and an assumed 20\% relative risk reduction.
-  \item \textbf{Check the source of an alert before changing outreach.} In simulated Q2, 21.2\% of April login records are missing in one scenario while successful app activity matches the normal scenario. In the financial scenario, 71 customers enter the payroll-interruption segment from other segments, compared with two under normal operation. The first signal calls for a logging check. The second calls for a review of payroll and inflow patterns.
+  \item \textbf{Monitor customer recovery across channels.}
+  The app failure rate among affected customers fell from 44.8\% in September to 2.9\% in October. However, 164 of the 1,014 affected customers with sharply lower transaction activity had not met the recovery threshold by December. Monitor transactions across channels and check whether incoming funds and payroll have recovered.
+
+  \item \textbf{Match the outreach rule to the campaign objective.}
+  Both approaches select 150 customers in the Q1 test set under the base-case assumptions. The highest-risk list contains 33 simulated churn cases and yields an expected net benefit of EUR 505.54. The net-benefit-based list contains 24 cases and yields EUR 1,139.84. These estimates assume a EUR 6 contact cost, a 0.25\% quarterly margin and a 20\% reduction in churn risk.
+
+  \item \textbf{Investigate alerts before changing outreach.}
+  In one simulated Q2 scenario, 21.2\% of April login records are missing, although successful app activity matches normal operation. In the financial scenario, 71 customers move into the payroll-interruption segment from other segments, compared with two under normal operation. Check login recording for the first alert and payroll and incoming funds for the second.
 \end{itemize}
 
-The dashboard combines these steps, from customer lookup to campaign planning and monitoring. A reasonable next decision is a controlled pilot with recent real data. Measure the incremental retention and contribution of each outreach policy against usual service before expanding the campaign.
+The dashboard supports customer lookup, campaign planning and monitoring. Before expanding outreach, run a controlled pilot with recent real data and compare each approach with usual service in terms of retention and net contribution.

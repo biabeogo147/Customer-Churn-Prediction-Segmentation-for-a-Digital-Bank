@@ -1,0 +1,142 @@
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram id="incident-timeline-refined" name="Incident timeline">
+    <mxGraphModel dx="531" dy="648" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="0" page="1" pageScale="1" pageWidth="1160" pageHeight="470" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="baseline-stage" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=23;fontColor=#172B4D;fontStyle=1;resizable=1;movable=1;editable=1;locked=0;" value="Baseline" vertex="1">
+          <mxGeometry height="34" width="250" x="75" y="101" as="geometry" />
+        </mxCell>
+        <mxCell id="baseline-date" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=19;fontColor=#43566C;fontStyle=0;resizable=1;movable=1;editable=1;locked=0;" value="June–August 2024" vertex="1">
+          <mxGeometry height="28" width="250" x="75" y="132" as="geometry" />
+        </mxCell>
+        <mxCell id="incident-stage" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=23;fontColor=#92400E;fontStyle=1;resizable=1;movable=1;editable=1;locked=0;" value="September incident" vertex="1">
+          <mxGeometry height="34" width="310" x="430" y="101" as="geometry" />
+        </mxCell>
+        <mxCell id="incident-date" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=19;fontColor=#43566C;fontStyle=0;resizable=1;movable=1;editable=1;locked=0;" value="September 2024" vertex="1">
+          <mxGeometry height="28" width="310" x="430" y="132" as="geometry" />
+        </mxCell>
+        <mxCell id="followup-stage" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=23;fontColor=#23503B;fontStyle=1;resizable=1;movable=1;editable=1;locked=0;" value="Follow-up" vertex="1">
+          <mxGeometry height="34" width="250" x="855" y="101" as="geometry" />
+        </mxCell>
+        <mxCell id="followup-date" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=19;fontColor=#43566C;fontStyle=0;resizable=1;movable=1;editable=1;locked=0;" value="October–December 2024" vertex="1">
+          <mxGeometry height="28" width="250" x="855" y="132" as="geometry" />
+        </mxCell>
+        <mxCell id="timeline" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#8092A6;strokeWidth=2.5;endArrow=block;endFill=1;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="72" y="174" as="sourcePoint" />
+            <mxPoint x="1090" y="174" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tick-baseline" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#7D9FC7;strokeWidth=2;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200" y="174" as="sourcePoint" />
+            <mxPoint x="200" y="197" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tick-incident" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#D97706;strokeWidth=2;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="585" y="174" as="sourcePoint" />
+            <mxPoint x="585" y="197" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tick-followup" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#83B69A;strokeWidth=2;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="980" y="174" as="sourcePoint" />
+            <mxPoint x="980" y="197" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="node-baseline" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E3EEFB;strokeColor=#7D9FC7;strokeWidth=2.5;" value="" vertex="1">
+          <mxGeometry height="18" width="18" x="191" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="node-incident" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2.5;" value="" vertex="1">
+          <mxGeometry height="18" width="18" x="575" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="node-followup" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E5F3E9;strokeColor=#83B69A;strokeWidth=2.5;" value="" vertex="1">
+          <mxGeometry height="18" width="18" x="970" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="separator-left" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#D7DEE7;strokeWidth=5.5;endArrow=none;fontSize=13;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350" y="218" as="sourcePoint" />
+            <mxPoint x="350" y="383" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="separator-right" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#D7DEE7;strokeWidth=5.5;endArrow=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=13;fontColor=default;labelBackgroundColor=default;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="845" y="218" as="sourcePoint" />
+            <mxPoint x="845" y="383" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="baseline-content-heading" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=22;fontColor=#172B4D;fontStyle=1;resizable=1;movable=1;editable=1;locked=0;" value="Customer reference" vertex="1">
+          <mxGeometry height="34" width="260" x="62" y="216" as="geometry" />
+        </mxCell>
+        <mxCell id="baseline-item-1" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#43566C;fontStyle=0;resizable=1;movable=1;editable=1;locked=0;" value="•  Transaction activity" vertex="1">
+          <mxGeometry height="32" width="255" x="66" y="261" as="geometry" />
+        </mxCell>
+        <mxCell id="baseline-item-2" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#43566C;fontStyle=0;resizable=1;movable=1;editable=1;locked=0;" value="•  Cash inflows" vertex="1">
+          <mxGeometry height="32" width="255" x="66" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="baseline-item-3" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=19;fontColor=#43566C;fontStyle=0;resizable=1;movable=1;editable=1;locked=0;" value="•  Payroll receipts" vertex="1">
+          <mxGeometry height="32" width="255" x="66" y="339" as="geometry" />
+        </mxCell>
+        <mxCell id="incident-content-heading" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=22;fontColor=#92400E;fontStyle=1;resizable=1;movable=1;editable=1;locked=0;" value="Exposure and app failure" vertex="1">
+          <mxGeometry height="34" width="440" x="382" y="216" as="geometry" />
+        </mxCell>
+        <mxCell id="exposure-value" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=44;fontColor=#92400E;fontStyle=1;resizable=1;movable=1;editable=1;locked=0;" value="55%" vertex="1">
+          <mxGeometry height="62" width="135" x="390" y="258" as="geometry" />
+        </mxCell>
+        <mxCell id="exposure-label" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontColor=#43566C;fontStyle=0;resizable=1;movable=1;editable=1;locked=0;" value="of customers exposed to&lt;div&gt;the incident&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="135" x="390" y="321" as="geometry" />
+        </mxCell>
+        <mxCell id="incident-inner-divider" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;html=1;strokeColor=#E6D7B8;strokeWidth=1.5;endArrow=none;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="548" y="253" as="sourcePoint" />
+            <mxPoint x="548" y="380" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="attempt-rate-heading" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#43566C;fontStyle=1;resizable=1;movable=1;editable=1;locked=0;" value="Failure probability&amp;nbsp;&lt;div&gt;per app attempt&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="233" x="572" y="261" as="geometry" />
+        </mxCell>
+        <mxCell id="exposed-label" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#92400E;fontStyle=1;resizable=1;movable=1;editable=1;locked=0;" value="Exposed" vertex="1">
+          <mxGeometry height="30" width="78" x="572" y="322" as="geometry" />
+        </mxCell>
+        <mxCell id="exposed-track" parent="1" style="whiteSpace=wrap;html=1;fillColor=#EEF2F6;strokeColor=none;strokeWidth=0;rounded=1;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="12" width="126" x="655" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="exposed-bar" parent="1" style="whiteSpace=wrap;html=1;fillColor=#D99A2B;strokeColor=none;strokeWidth=0;rounded=1;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="12" width="113.4" x="655" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="exposed-value" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=19;fontColor=#92400E;fontStyle=1;resizable=1;movable=1;editable=1;locked=0;" value="45%" vertex="1">
+          <mxGeometry height="32" width="46" x="782" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="usual-label" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#43566C;fontStyle=1;resizable=1;movable=1;editable=1;locked=0;" value="Usual" vertex="1">
+          <mxGeometry height="30" width="78" x="572" y="365" as="geometry" />
+        </mxCell>
+        <mxCell id="usual-track" parent="1" style="whiteSpace=wrap;html=1;fillColor=#EEF2F6;strokeColor=none;strokeWidth=0;rounded=1;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="12" width="126" x="655" y="366" as="geometry" />
+        </mxCell>
+        <mxCell id="usual-bar" parent="1" style="whiteSpace=wrap;html=1;fillColor=#7D9FC7;strokeColor=none;strokeWidth=0;rounded=1;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="12" width="7.56" x="655" y="366" as="geometry" />
+        </mxCell>
+        <mxCell id="usual-value" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=19;fontColor=#172B4D;fontStyle=1;resizable=1;movable=1;editable=1;locked=0;" value="3%" vertex="1">
+          <mxGeometry height="32" width="46" x="782" y="363" as="geometry" />
+        </mxCell>
+        <mxCell id="followup-content-heading" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=22;fontColor=#23503B;fontStyle=1;resizable=1;movable=1;editable=1;locked=0;" value="Post-incident checks" vertex="1">
+          <mxGeometry height="34" width="250" x="870" y="216" as="geometry" />
+        </mxCell>
+        <mxCell id="followup-item-1" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#43566C;fontStyle=0;resizable=1;movable=1;editable=1;locked=0;" value="•  Channel switching" vertex="1">
+          <mxGeometry height="30" width="245" x="875" y="259" as="geometry" />
+        </mxCell>
+        <mxCell id="followup-item-2" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#43566C;fontStyle=0;resizable=1;movable=1;editable=1;locked=0;" value="•  Transaction recovery" vertex="1">
+          <mxGeometry height="30" width="245" x="875" y="292" as="geometry" />
+        </mxCell>
+        <mxCell id="followup-item-3" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#43566C;fontStyle=0;resizable=1;movable=1;editable=1;locked=0;" value="•  Login activity" vertex="1">
+          <mxGeometry height="30" width="245" x="875" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="followup-item-4" parent="1" style="whiteSpace=wrap;html=1;fontFamily=Arial;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontColor=#43566C;fontStyle=0;resizable=1;movable=1;editable=1;locked=0;" value="•  Inflows and payroll" vertex="1">
+          <mxGeometry height="30" width="245" x="875" y="358" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,70 +1,103 @@
 \chapter{Business Understanding and Data Generation}
 \section{Business Problem}
 
-\emph{When the app recovers, does the customer relationship recover too?}
-A customer can resume using the app while receiving less money into the account.
-Another customer may move transactions to an ATM or a branch and continue using
-the bank at the same level. These patterns call for different responses. The
-first warrants a closer look at the customer's relationship with the bank, while
-the second may call for better support across channels.
+\emph{Does customer banking activity recover when the app does?}
 
-The capstone aims to predict customer churn, segment customers by behavior, and
-use the two results to guide retention decisions. The analysis in this report
-examines how customers respond to a simulated service incident and which
-observations could inform those later tasks.
+After the app service is restored, customers may respond in different ways.
+Some may resume using the app even though the amount of money entering their
+accounts remains lower. Others may switch to ATMs or branches while continuing
+to use the bank as usual. The first pattern may indicate a change in how
+customers use their accounts, while the second may simply reflect a shift in
+transaction channels. These patterns should therefore be assessed separately.
+
+The project aims to predict customer churn, segment customers by behavior,
+and use both results to inform retention decisions. It examines how customers
+respond to a simulated app incident, focusing on changes in app use,
+transaction activity and incoming funds. These observations provide context
+for the churn analysis and customer segmentation presented in later chapters.
+
 
 \section{Key Performance Indicators}
 
-The project uses three distinct churn measures. The Kaggle label supports a
-static benchmark because its event date is unknown. Simulated Q1 and Q2 events
-provide dated outcomes for the forecasting exercise. Silent Churn describes a
-pattern of observed behavior in the simulation, defined by login and funding
-thresholds in Section~\ref{sec:behavioral-patterns}.
+The project uses two churn targets and separately tracks a pattern of
+customer behavior. The original Kaggle label is undated and serves as a
+static classification benchmark. Simulated Q1 and Q2 events provide dated
+outcomes for the forecasting and monitoring exercises. The analysis also
+tracks a behavioral pattern referred to as \emph{Silent Churn}, in which
+app logins recover while incoming funds remain low. Its definition and
+eligibility rules are given in Section~\ref{sec:behavioral-patterns}.
 
-\begin{table}[!htbp]
+\begin{table}[H]
   \centering\small
-  \caption{Business measures, denominators and periods. Campaign values use scenario assumptions.}
+  \caption{Definitions and scope of the main business measures.
+  Campaign values use simulation assumptions.}
   \label{tab:business-kpis}
-  \begin{tabular}{@{}p{0.21\linewidth}p{0.75\linewidth}@{}}
+  \setlength{\tabcolsep}{8pt}
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.70\linewidth}@{}}
     \toprule
     Measure & Definition and scope \\
     \midrule
-    Kaggle churn & Positive labels divided by customer profiles in the reported group. The overall rate is 2,037/10,000 (20.37\%) for the undated sample. \\
-    Quarterly churn & Simulated events divided by eligible customers in the corresponding quarter, scenario and split. Q1 has 1,286/10,000 (12.86\%) overall and 193/1,500 (12.87\%) on test. Q2 starts with 1,307 eligible test customers after Q1 events. Chapter~\ref{ch:monitoring} reports Q2 by scenario. \\
-    Silent Churn & Customers who meet both login and inflow thresholds for two consecutive months divided by eligible customers in the same incident group. The baseline is June--August and the follow-up is October--December 2024. \\
-    Customer lifetime value (CLV) & Present value of expected future net contribution in EUR per customer. For an existing customer, multiply the expected contribution conditional on remaining active in each period by the probability of reaching that period, discount it and sum across the chosen horizon. \\
-    Retention contact cost & Number of contacts multiplied by EUR~6 per contact in the base case. Filling the 150-contact capacity costs EUR~900 in the simulated quarter. \\
-    One-quarter contribution & EUR~12 plus the quarterly margin times mean month-end balance over the last three months, per successfully retained customer. The base margin is 0.25\%. \\
+    Kaggle churn &
+    Share of customer profiles with a positive label in the original
+    dataset. The label is undated; the overall rate is
+    2,037/10,000 (20.37\%). \\
+    \tablerowseparator
+    Quarterly churn &
+    Share of eligible customers with a simulated churn event in the
+    corresponding quarter, scenario and split. Q1 has 1,286/10,000
+    (12.86\%) events overall and 193/1,500 (12.87\%) in the test set.
+    After Q1 events, 1,307 test customers remain eligible for Q2.
+    Chapter~\ref{ch:monitoring} reports Q2 results by scenario. \\
+    \tablerowseparator
+    Silent Churn &
+    Share of eligible customers in each incident group whose logins
+    reach at least 90\% of baseline while inflows remain at or below
+    60\% for two consecutive months in October--December 2024.
+    See Section~\ref{sec:behavioral-patterns} for eligibility rules. \\
+    \tablerowseparator
+    App failure rate &
+    Failed app transactions divided by attempted app transactions. \\
+    \tablerowseparator
+    Retention contact cost &
+    Number of contacts multiplied by EUR~6 per contact.
+    Contacting all 150 customers costs EUR~900 in the base case. \\
+    \tablerowseparator
+    One-quarter contribution &
+    EUR~12 plus the quarterly margin multiplied by the customer's
+    average month-end balance over the previous three months.
+    The base-case margin is 0.25\%. \\
+
     \bottomrule
   \end{tabular}
 \end{table}
 
-Estimating CLV would require contribution histories, a tenure or survival
-estimate, a valuation horizon and a discount rate. The campaign evaluates
-one-quarter contribution and stated outreach costs under simulated assumptions
-(Section~\ref{sec:retention-economics}). App failure rate is failed app
-transactions divided by attempted app transactions. Switching and recovery use
-customer-level transaction baselines and the thresholds in Chapter~2.
+The project does not estimate customer lifetime value (CLV). Instead,
+the campaign analysis uses one-quarter contribution and outreach costs
+under the stated assumptions (Section~\ref{sec:retention-economics}).
+Channel switching and transaction recovery are measured against each
+customer's June--August transaction baseline, using the rules in
+Section~\ref{sec:behavioral-patterns}.
+
 
 \section{Data Sources}
 
-The Kaggle \href{https://www.kaggle.com/datasets/gauravtopre/bank-customer-churn-dataset}{\emph{Bank Customer Churn Prediction}} dataset contains one row per
-customer and 12 fields. It provides demographics, account attributes, an
-activity indicator, and a binary churn label. The label is undated, so the
-dataset supports a static classification benchmark. Evaluating prediction
-for a future quarter requires dated churn outcomes.
+The Kaggle
+\href{https://www.kaggle.com/datasets/gauravtopre/bank-customer-churn-dataset}
+{\emph{Bank Customer Churn Prediction}} dataset contains 10,000 customer
+records with 12 fields, including demographics, account attributes, activity
+status and a binary churn label. Because the label has no recorded event date,
+it serves as a static classification benchmark rather than a target for
+future-quarter prediction.
 
-The synthetic data use the same 10,000 customer IDs and contain monthly
-observations from January through December 2024. The transaction table records
-successful transactions by channel, transaction amounts, cash inflow and
-outflow, and month-end balance. The behavior table records app activity, failed
-attempts, and support requests. The two tables join on customer ID and month.
-Each clean table contains 120,000 customer-month observations. The quarterly
-labels join at customer level within each quarter and scenario. The 2025
-continuation reuses the customer-month key and the same monthly table structure.
-Table~\ref{tab:study-inputs} summarizes the analytical units and periods.
+To add monthly behavioral and financial information, the study generates
+synthetic records for the same 10,000 customer IDs. The 2024 transaction
+and app/support tables each contain 120,000 customer-month records and are
+joined by customer ID and month. Quarterly outcomes are linked by customer,
+quarter and scenario. The monthly records are extended through June 2025
+to support the Q2 monitoring analysis. Table~\ref{tab:study-inputs}
+summarizes the data sources, units and periods.
 
-\begin{table}[!htbp]
+\begin{table}[H]
   \centering\small
   \caption{Data sources used in the study.}
   \label{tab:study-inputs}
@@ -72,34 +105,65 @@ Table~\ref{tab:study-inputs} summarizes the analytical units and periods.
     \toprule
     Source & Unit and period & Contents and purpose \\
     \midrule
-    Kaggle profiles & One row per customer, undated & 10,000 profiles with demographics, account characteristics, activity status and the original churn label. \\
-    Simulated transactions & One row per customer and month, January--December 2024 & Three channels, cash inflow and outflow, balances and payroll receipt. \\
-    Simulated app and support & One row per customer and month, January--December 2024 & Incident assignment, app attempts and failures, logins, support requests and backlog. \\
-    Simulated extension and outcomes & Customer-month histories and customer-quarter labels, January--June 2025 & Continuation of balances and activity, first simulated event month, Q2 monitoring scenarios and eligibility at scoring and evaluation. \\
+    Kaggle profiles &
+    One row per customer, undated &
+    10,000 profiles with demographics, account attributes,
+    activity status and the original churn label. \\
+    \tablerowseparator
+    Simulated transactions &
+    One row per customer-month, January--December 2024 &
+    Successful transactions across three channels, transaction
+    amounts, cash inflows and outflows, month-end balances
+    and payroll receipts. \\
+    \tablerowseparator
+    Simulated app and support &
+    One row per customer-month, January--December 2024 &
+    Incident assignment, app attempts and failures, logins,
+    support requests and ticket backlog. \\
+    \tablerowseparator
+    2025 monthly extension &
+    One row per customer-month, January--June 2025 &
+    Continuation of customer balances and activity. \\
+    \tablerowseparator
+    Quarterly outcome labels &
+    One row per eligible customer-quarter within each scenario, Q1–Q2 2025 &
+    First simulated event month, Q2 monitoring scenarios
+    and eligibility at scoring and evaluation. \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \section{Synthetic Data and Data Dictionary}
 
-We use seed 42 for the main analysis. Customer attributes help set the
-initial level of activity and channel preferences. The simulation adds
-individual differences and seasonality to produce monthly activity.
-Figure~\ref{fig:incident-timeline} shows the study windows and the simulated
-response to the app incident. The disruption can persist into later months
-depending on its severity and outstanding support requests. The original
-Kaggle churn label is reserved for analysis.
+The main analysis uses seed 42. The simulation keeps the original 10,000
+customer IDs and uses the Kaggle profile attributes to set each customer's
+starting balance, activity level and channel preferences. It then generates
+monthly transactions, app activity and support activity with customer-level
+variation and seasonality.
 
-\begin{figure}[!htbp]
+Figure~\ref{fig:incident-timeline} summarizes the study windows and the
+simulated September app incident. June--August 2024 provides the customer
+baseline for transaction activity and inflows. In September, 55\% of customers
+are randomly assigned to the exposed group. For exposed customers, each app
+attempt has a 45\% failure probability, compared with the usual 3\% rate.
+After the incident, customers may shift transactions to other channels,
+recover gradually, or continue to show lower financial activity. The original
+Kaggle churn label is not used to generate these monthly histories; it is
+retained only for the separate benchmark analysis.
+
+\begin{figure}[H]
   \centering
-  \includegraphics[width=\linewidth]{assets/diagrams/incident-timeline.pdf}
-  \caption{The 2024 app incident and follow-up windows. In September, 55\% of customers are randomly exposed. The 45\% probability applies to app attempts by exposed customers. The usual probability is 3\% per app attempt.}
+  \includegraphics[width=1.1\linewidth]{assets/diagrams/incident-timeline.pdf}
+  \caption{Study timeline and simulated app incident, showing
+    the June--August baseline, September exposure and
+    October--December recovery monitoring.}
   \label{fig:incident-timeline}
 \end{figure}
 
-The ledger uses the Kaggle balance as a simulated January opening balance.
-Each month's closing balance is its opening balance plus inflow minus outflow,
-and it becomes the next month's opening balance. The July login recording gap
-and the October transaction replays are injected after simulating customer
-behavior. Appendix~\ref{app:data-monitoring} gives the field definitions,
-generation rules, valid ranges and missing-value conventions.
+The Kaggle balance is used as the simulated opening balance for January 2024.
+Each month's ending balance equals opening balance plus inflow minus outflow,
+and becomes the next month's opening balance. After the monthly histories are
+generated, the July login-recording gap and the October transaction replays are
+injected as data-quality issues for the cleaning stage. Appendix~\ref{app:data-monitoring}
+documents the field definitions, generation rules, valid ranges and
+missing-value conventions.

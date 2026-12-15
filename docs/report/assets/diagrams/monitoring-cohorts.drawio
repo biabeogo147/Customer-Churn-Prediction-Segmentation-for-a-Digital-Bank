@@ -1,0 +1,156 @@
+<mxfile host="app.diagrams.net" agent="ChatGPT">
+  <diagram id="monitoring-cohorts-large-v2" name="Monitoring Cohorts">
+    <mxGraphModel dx="1327" dy="1619" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1120" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="date_dec_bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#EAF2FA;strokeColor=#8BA6BD;strokeWidth=1.5;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="46" width="230" x="55" y="158" as="geometry" />
+        </mxCell>
+        <mxCell id="date_dec_txt" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=23;fontColor=#315B80;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:23px;font-weight:700;color:#315B80;text-align:center;line-height:1.14;letter-spacing:0.5px;&quot;&gt;DECEMBER 2024&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="214" x="63" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="date_mar_bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#F8F0DF;strokeColor=#C4A66D;strokeWidth=1.5;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="46" width="205" x="310" y="158" as="geometry" />
+        </mxCell>
+        <mxCell id="date_mar_txt" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=23;fontColor=#76551E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:23px;font-weight:700;color:#76551E;text-align:center;line-height:1.14;letter-spacing:0.5px;&quot;&gt;MARCH 2025&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="189" x="318" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="date_apr_bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#F3F5F7;strokeColor=#CBD2D9;strokeWidth=1.5;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="46" width="470" x="540" y="158" as="geometry" />
+        </mxCell>
+        <mxCell id="date_apr_txt" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=23;fontColor=#586574;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:23px;font-weight:700;color:#586574;text-align:center;line-height:1.14;letter-spacing:0.5px;&quot;&gt;APRIL–MAY 2025&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="454" x="548" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="date_jun_bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#E9F3ED;strokeColor=#83A994;strokeWidth=1.5;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="46" width="310" x="1035" y="158" as="geometry" />
+        </mxCell>
+        <mxCell id="date_jun_txt" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=23;fontColor=#386B4E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:23px;font-weight:700;color:#386B4E;text-align:center;line-height:1.14;letter-spacing:0.5px;&quot;&gt;JUNE 2025&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="294" x="1043" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="dec_card" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#FFFFFF;strokeColor=#8BA6BD;strokeWidth=2;arcSize=16;" value="" vertex="1">
+          <mxGeometry height="500" width="230" x="55" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="dec_kicker" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=22;fontColor=#315B80;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:22px;font-weight:700;color:#315B80;text-align:left;line-height:1.14;&quot;&gt;REFERENCE&lt;/div&gt;" vertex="1">
+          <mxGeometry height="32" width="184" x="78" y="248" as="geometry" />
+        </mxCell>
+        <mxCell id="dec_train_bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#EAF2FA;strokeColor=none;strokeWidth=0;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="140" width="184" x="78" y="318" as="geometry" />
+        </mxCell>
+        <mxCell id="dec_train_num" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=42;fontColor=#315B80;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:42px;font-weight:700;color:#315B80;text-align:center;line-height:1.14;&quot;&gt;7,000&lt;/div&gt;" vertex="1">
+          <mxGeometry height="55" width="164" x="88" y="329" as="geometry" />
+        </mxCell>
+        <mxCell id="dec_train_desc" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=22;fontColor=#315B80;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:22px;font-weight:400;color:#315B80;text-align:center;line-height:1.14;&quot;&gt;Training cohort&lt;br&gt;Drift reference&lt;/div&gt;" vertex="1">
+          <mxGeometry height="65" width="164" x="88" y="384" as="geometry" />
+        </mxCell>
+        <mxCell id="dec_test_bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#EAF2FA;strokeColor=none;strokeWidth=0;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="140" width="184" x="78" y="515" as="geometry" />
+        </mxCell>
+        <mxCell id="dec_test_num" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=42;fontColor=#315B80;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:42px;font-weight:700;color:#315B80;text-align:center;line-height:1.14;&quot;&gt;1,500&lt;/div&gt;" vertex="1">
+          <mxGeometry height="55" width="164" x="88" y="526" as="geometry" />
+        </mxCell>
+        <mxCell id="dec_test_desc" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=22;fontColor=#315B80;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:22px;font-weight:400;color:#315B80;text-align:center;line-height:1.14;&quot;&gt;Test cohort&lt;br&gt;Q1 evaluation&lt;/div&gt;" vertex="1">
+          <mxGeometry height="65" width="164" x="88" y="581" as="geometry" />
+        </mxCell>
+        <mxCell id="mar_card" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#FFFFFF;strokeColor=#C4A66D;strokeWidth=2;arcSize=16;" value="" vertex="1">
+          <mxGeometry height="500" width="205" x="310" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="mar_kicker" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=22;fontColor=#76551E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:22px;font-weight:700;color:#76551E;text-align:left;line-height:1.14;&quot;&gt;Q2 SCORING&lt;/div&gt;" vertex="1">
+          <mxGeometry height="32" width="161" x="332" y="248" as="geometry" />
+        </mxCell>
+        <mxCell id="mar_count_bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#F8F0DF;strokeColor=none;strokeWidth=0;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="150" width="161" x="332" y="318" as="geometry" />
+        </mxCell>
+        <mxCell id="mar_count" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=50;fontColor=#76551E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:50px;font-weight:700;color:#76551E;text-align:center;line-height:1.14;&quot;&gt;1,307&lt;/div&gt;" vertex="1">
+          <mxGeometry height="68" width="141" x="342" y="333" as="geometry" />
+        </mxCell>
+        <mxCell id="mar_count_desc" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=22;fontColor=#76551E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:22px;font-weight:700;color:#76551E;text-align:center;line-height:1.14;&quot;&gt;Fixed Q2 scores&lt;/div&gt;" vertex="1">
+          <mxGeometry height="48" width="141" x="342" y="401" as="geometry" />
+        </mxCell>
+        <mxCell id="mar_note_bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#FCF8EF;strokeColor=none;strokeWidth=0;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="105" width="161" x="332" y="535" as="geometry" />
+        </mxCell>
+        <mxCell id="mar_note" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=22;fontColor=#76551E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:22px;font-weight:700;color:#76551E;text-align:center;line-height:1.14;&quot;&gt;Reused in all&lt;br&gt;3 scenarios&lt;/div&gt;" vertex="1">
+          <mxGeometry height="85" width="141" x="342" y="545" as="geometry" />
+        </mxCell>
+        <mxCell id="scenario_outer" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#FFFFFF;strokeColor=#CBD2D9;strokeWidth=2;arcSize=16;" value="" vertex="1">
+          <mxGeometry height="500" width="470" x="540" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="scenario_title" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=24;fontColor=#586574;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:24px;font-weight:700;color:#586574;text-align:left;line-height:1.14;&quot;&gt;SCENARIOS&lt;/div&gt;" vertex="1">
+          <mxGeometry height="38" width="420" x="565" y="244" as="geometry" />
+        </mxCell>
+        <mxCell id="normal_bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#E9F3ED;strokeColor=#B7D1C0;strokeWidth=1.5;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="100" width="420" x="565" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="normal_title" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=25;fontColor=#386B4E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:25px;font-weight:700;color:#386B4E;text-align:left;line-height:1.14;&quot;&gt;NORMAL&lt;/div&gt;" vertex="1">
+          <mxGeometry height="34" width="376" x="587" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="normal_body" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=23;fontColor=#386B4E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:23px;font-weight:400;color:#386B4E;text-align:left;line-height:1.14;&quot;&gt;Seeded continuation&lt;/div&gt;" vertex="1">
+          <mxGeometry height="42" width="376" x="587" y="337" as="geometry" />
+        </mxCell>
+        <mxCell id="telemetry_bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#EAF2FA;strokeColor=#B8CAD9;strokeWidth=1.5;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="145" width="420" x="565" y="405" as="geometry" />
+        </mxCell>
+        <mxCell id="telemetry_title" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=25;fontColor=#315B80;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:25px;font-weight:700;color:#315B80;text-align:left;line-height:1.14;&quot;&gt;TELEMETRY&lt;/div&gt;" vertex="1">
+          <mxGeometry height="34" width="376" x="587" y="416" as="geometry" />
+        </mxCell>
+        <mxCell id="telemetry_body" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=22;fontColor=#315B80;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:22px;font-weight:400;color:#315B80;text-align:left;line-height:1.14;&quot;&gt;Mask Apr–May logins for 20%&lt;br&gt;of the Q2 risk set.&lt;br&gt;Transactions and events unchanged.&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="376" x="587" y="453" as="geometry" />
+        </mxCell>
+        <mxCell id="financial_bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#F8F0DF;strokeColor=#DCC99E;strokeWidth=1.5;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="145" width="420" x="565" y="565" as="geometry" />
+        </mxCell>
+        <mxCell id="financial_title" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=25;fontColor=#76551E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:25px;font-weight:700;color:#76551E;text-align:left;line-height:1.14;&quot;&gt;FINANCIAL&lt;/div&gt;" vertex="1">
+          <mxGeometry height="34" width="376" x="587" y="576" as="geometry" />
+        </mxCell>
+        <mxCell id="financial_body" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=21;fontColor=#76551E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:21px;font-weight:400;color:#76551E;text-align:left;line-height:1.14;&quot;&gt;Stop payroll from April for 15%&lt;br&gt;of eligible customers (2+ Q1 receipts).&lt;br&gt;Other inflows also change.&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="376" x="587" y="613" as="geometry" />
+        </mxCell>
+        <mxCell id="jun_card" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#FFFFFF;strokeColor=#83A994;strokeWidth=2;arcSize=16;" value="" vertex="1">
+          <mxGeometry height="500" width="310" x="1035" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="jun_kicker" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=22;fontColor=#386B4E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:22px;font-weight:700;color:#386B4E;text-align:left;line-height:1.14;&quot;&gt;EVALUATION&lt;/div&gt;" vertex="1">
+          <mxGeometry height="32" width="260" x="1060" y="248" as="geometry" />
+        </mxCell>
+        <mxCell id="jun_heading" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=30;fontColor=#20384F;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:30px;font-weight:700;color:#20384F;text-align:left;line-height:1.14;&quot;&gt;June survivors&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="260" x="1060" y="282" as="geometry" />
+        </mxCell>
+        <mxCell id="jun_normal_bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#E9F3ED;strokeColor=none;strokeWidth=0;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="125" width="260" x="1060" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="jun_normal_num" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=46;fontColor=#386B4E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:46px;font-weight:700;color:#386B4E;text-align:center;line-height:1.14;&quot;&gt;1,137&lt;/div&gt;" vertex="1">
+          <mxGeometry height="62" width="230" x="1075" y="368" as="geometry" />
+        </mxCell>
+        <mxCell id="jun_normal_desc" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=22;fontColor=#386B4E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:22px;font-weight:400;color:#386B4E;text-align:center;line-height:1.14;&quot;&gt;Normal &amp;amp; telemetry&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="230" x="1075" y="431" as="geometry" />
+        </mxCell>
+        <mxCell id="jun_fin_bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#F2F8F4;strokeColor=none;strokeWidth=0;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="115" width="260" x="1060" y="505" as="geometry" />
+        </mxCell>
+        <mxCell id="jun_fin_num" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=42;fontColor=#386B4E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:42px;font-weight:700;color:#386B4E;text-align:center;line-height:1.14;&quot;&gt;1,133&lt;/div&gt;" vertex="1">
+          <mxGeometry height="58" width="230" x="1075" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="jun_fin_desc" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=22;fontColor=#386B4E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:22px;font-weight:400;color:#386B4E;text-align:center;line-height:1.14;&quot;&gt;Financial&lt;/div&gt;" vertex="1">
+          <mxGeometry height="38" width="230" x="1075" y="566" as="geometry" />
+        </mxCell>
+        <mxCell id="jun_footer" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=23;fontColor=#386B4E;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:23px;font-weight:700;color:#386B4E;text-align:center;line-height:1.14;&quot;&gt;Drift &amp;amp; rescoring&lt;/div&gt;" vertex="1">
+          <mxGeometry height="48" width="260" x="1060" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="e_drift_reference" edge="1" parent="1" source="dec_card" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=3;strokeColor=#8BA6BD;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=1;dashed=1;dashPattern=10 7;" target="jun_card" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="170" y="785" />
+              <mxPoint x="1190" y="785" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="drift_label_bg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;shadow=0;fillColor=#FFFFFF;strokeColor=#8BA6BD;strokeWidth=1.5;arcSize=12;" value="" vertex="1">
+          <mxGeometry height="60" width="560" x="420" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="drift_label" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=23;fontColor=#315B80;" value="&lt;div style=&quot;font-family:Arial,sans-serif;font-size:23px;font-weight:700;color:#315B80;text-align:center;line-height:1.14;&quot;&gt;December training cohort = drift reference&lt;/div&gt;" vertex="1">
+          <mxGeometry height="46" width="524" x="438" y="762" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
