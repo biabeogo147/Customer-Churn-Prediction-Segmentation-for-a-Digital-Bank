@@ -1,92 +1,163 @@
-# Hướng dẫn làm việc với Capstone Project
+# AGENTS.md — Coding Agent Guide
 
-Các thư mục pipeline đánh số liên tục từ `00_` theo thứ tự xử lý.
+This document explains how AI coding agents should read, navigate, reproduce, modify, and verify the **Customer Churn Prediction & Segmentation for a Digital Bank** capstone repository (IT4063E — Group 17).
 
-## Chạy Silent Churn v2
+---
 
-Chạy từ thư mục `Capstone_Project`. Cần Python 3, NumPy, pandas và Matplotlib. Bộ kiểm thử dùng pytest.
+## 1. Repository Map & Reading Order
+
+Pipeline directories are numbered sequentially from `00_` to `06_` in execution order. When orienting yourself in this codebase, read these anchor files first before modifying code:
+
+1. [README.md](README.md) — Project overview, verified seed-42 metrics, and quickstart commands.
+2. [data/data_dictionary.md](data/data_dictionary.md) — Schema, composite keys (`customer_id` + `month`), ledger equations, and Silent Churn v2 simulation assumptions.
+3. [03_feature_engineering/output/FEATURE_DICTIONARY.md](03_feature_engineering/output/FEATURE_DICTIONARY.md) — Definitions and cutoff boundaries of the 29 engineered predictors.
+4. [04_model_development/output/audit/README.md](04_model_development/output/audit/README.md) — Index of classification, segmentation, feature ablation, and 27-scenario retention audits.
+5. [05_model_deployment/README.md](05_model_deployment/README.md) & [06_model_monitoring/README.md](06_model_monitoring/README.md) — Serving architecture, runtime OOD contract (`05_model_deployment/ood.py`), and Q2 monitoring methodology.
+6. [docs/PROGRESS.md](docs/PROGRESS.md) & [docs/project-management/BACKLOG.md](docs/project-management/BACKLOG.md) — Current module status and task ownership.
+7. [docs/report/TERMINOLOGY.md](docs/report/TERMINOLOGY.md) — Controlled vocabulary required for any edits to the report or presentation slides.
+
+| Directory | Responsibility |
+|---|---|
+| `00_data_generation/` | Silent Churn v2 synthetic panel generator (`generate_synthetic.py`), seeded from `data/Bank Customer Churn Prediction.csv` |
+| `01_eda/` | Raw pilot incident EDA (`analyze_raw_pilot.py`) and Kaggle profile EDA (`analyze_kaggle_profiles.py`) |
+| `02_data_cleaning/` | Deterministic deduplication, ledger reconciliation, and `QUALITY.md` generation (`clean_data.py`) |
+| `03_feature_engineering/` | 29 cutoff-safe behavioral & financial snapshot features (`build_features.py`) |
+| `04_model_development/` | Experiment A/B classifiers (`train_classifiers.py`), K-Means segmentation (`segment.py`), retention policy matrix (`build_retention.py`), and deep audit scripts (`audit_*.py`) |
+| `05_model_deployment/` | FastAPI backend (`api.py`), 4-tier OOD guardrail (`ood.py`), Streamlit 4-tab UI (`dashboard*.py`), and AWS/Caddy deploy scripts (`cloud/`) |
+| `06_model_monitoring/` | Q2 continuation simulator (`continuation.py`), drift & migration monitoring (`run_monitoring.py`), and executed `monitoring_report.ipynb` |
+| `docs/` | Standalone LaTeX report (`docs/report/`), HUST Blue Beamer & PPTX slides (`docs/presentation/`), and project plans |
+| `infra/aws/` | Terraform IaC for the AWS Ohio (`us-east-2`) `t3.small` deployment |
+| `tests/` | Automated `pytest` verification suite covering data, models, audits, API/OOD, dashboard, and monitoring |
+
+---
+
+## 2. Environment Setup (Python 3.12 Required)
+
+All scripts, serialized `joblib` models, Docker images, and GitHub Actions CI run on **Python 3.12** (tested on **3.12.3**). Do **not** retrain or serialize artifacts on Python 3.13+, because pinned wheels in [requirements.txt](requirements.txt) (`numpy==1.26.4`, `scikit-learn==1.4.2`, `numba==0.60.0`, `pyarrow==15.0.2`) target Python 3.12.
 
 ```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+`requirements.txt` aggregates:
+- `04_model_development/requirements.txt` (modeling, SHAP, XGBoost, pytest)
+- `05_model_deployment/requirements-api.txt` (FastAPI, Pydantic, Uvicorn)
+- `05_model_deployment/requirements-dashboard.txt` (Streamlit, Altair, PyArrow)
+- `httpx==0.28.1` (required by `fastapi.testclient.TestClient` in tests)
+
+---
+
+## 3. Reproducing the Project End-to-End
+
+Always execute commands from the **repository root**.
+
+### Core Pipeline (Modules 1–5 & Module 7)
+```bash
+# 1. Data generation (Seed 42 primary dataset), EDA, and data cleaning
 python 00_data_generation/generate_synthetic.py --seed 42
 python 01_eda/analyze_raw_pilot.py
 python 01_eda/analyze_kaggle_profiles.py
 python 02_data_cleaning/clean_data.py
 python 01_eda/analyze_raw_pilot.py --compare-with data/clean --output-dir 02_data_cleaning/eda
-python -m pytest -q
-```
 
-- Dữ liệu Kaggle nằm tại `data/Bank Customer Churn Prediction.csv`. Script ghi hai CSV giả lập vào `data/raw/`. Dùng `--output-dir` để thử seed khác ở thư mục riêng.
-- EDA đọc từ `data/raw/` và ghi báo cáo cùng biểu đồ vào `01_eda/pilot/`. Báo mức đội giao dịch trên bản thô trước khi dùng bản đọc một dòng mỗi khóa cho phân tích hành vi. Dùng `--input-dir` và `--output-dir` để phân tích một lần sinh riêng.
-- EDA hồ sơ Kaggle dùng một dòng mỗi khách và nhãn gốc. Kết quả theo nhóm, thống kê phân phối và hình nằm trong `01_eda/kaggle/`.
-- Script làm sạch xuất hai CSV và `QUALITY.md` vào `data/clean/`. Khi chạy một lần sinh riêng, truyền `--input-dir`, `--output-dir` và `--injection-log` tương ứng.
-- EDA với `--compare-with data/clean` chạy cả hai bản và ghi báo cáo đối chiếu cùng biểu đồ vào `02_data_cleaning/eda/`.
-- Hai bảng dùng khóa `customer_id` + `month`. Từ điển cột nằm ở `data/data_dictionary.md`.
-- Seed 42 là dữ liệu chính. Chạy seed 43 và 44 ở thư mục riêng khi kiểm tra độ nhạy. Commit `36e5dd5` lưu bản v1.
-
-## Chạy Module 4–5
-
-Tạo môi trường Python 3.12 riêng, rồi chạy từ gốc Capstone:
-
-```bash
-python -m pip install -r 04_model_development/requirements.txt
+# 2. Feature engineering, classification, segmentation, and retention matrix
 python 03_feature_engineering/build_features.py
 python 04_model_development/train_classifiers.py
 python 04_model_development/segment.py
 python 04_model_development/build_retention.py
+
+# 3. Q2 post-deployment monitoring scenarios (normal, telemetry, financial)
+python 06_model_monitoring/run_monitoring.py
 ```
 
-- Bảng đặc trưng và từ điển nằm trong `03_feature_engineering/output/`. Nhãn Q1 mô phỏng và split theo khách nằm riêng trong `04_model_development/output/`.
-- Giữ benchmark A trên nhãn Kaggle và thí nghiệm B trên nhãn mô phỏng thành hai kết quả riêng. Không học tham số làm sạch đặc trưng, hiệu chỉnh hoặc phân cụm trên tập test.
-- Giữ bảng điểm, mô hình, hồ sơ cụm và ma trận giữ chân trong thư mục đầu ra Module 5. Khi chạy pipeline trên bộ dữ liệu khác, dùng các tùy chọn đường dẫn của script để tránh ghi đè kết quả chính.
+**Expected deterministic seed-42 parity:**
+- Experiment A (Kaggle benchmark, calibrated Random Forest): `AP = 0.661`, `Lift@10% = 3.87x`
+- Experiment B (Simulated Q1 2025, calibrated Logistic Regression): `AP = 0.177`, `Lift@10% = 1.71x`
+- Segmentation: 10,000 customers assigned to 5 K-Means clusters (bootstrap ARI `0.952`)
+- Monitoring: 1,307 eligible holdout customers across 3 scenarios (`normal`: 170 events / 1 alert; `telemetry`: 170 events / 2 alerts; `financial`: 174 events / 3 alerts)
 
-### Kiểm chứng sâu Module 4–5
-
-Chạy từ gốc `Capstone_Project` sau khi có mô hình A/B, phân cụm và ma trận giữ chân chính.
-
+### Deep Verification Audits (Modules 4–5)
+Run after the core pipeline has produced primary models, segments, and retention outputs:
 ```bash
 python 04_model_development/audit_features.py
 python 04_model_development/audit_classification.py
-python 04_model_development/audit_segments.py --history-43 04_model_development/output/audit/history/seed_43/customer_features.csv --history-44 04_model_development/output/audit/history/seed_44/customer_features.csv
+python 04_model_development/audit_segments.py \
+  --history-43 04_model_development/output/audit/history/seed_43/customer_features.csv \
+  --history-44 04_model_development/output/audit/history/seed_44/customer_features.csv
 python 04_model_development/audit_retention.py
 python docs/report/build_audit_evidence.py
+```
+- Pass `--reuse-histories` to `audit_classification.py` if `04_model_development/output/audit/history/seed_{43,44}` already exist.
+- When running alternate seeds (`43`, `44`) or custom experiments, always pass script path flags (`--input-dir`, `--output-dir`, `--injection-log`) to avoid overwriting the primary seed-42 outputs.
+
+### Automated Verification
+```bash
 python -m pytest -q
+bash 05_model_deployment/cloud/test-deploy.sh
 ```
 
-- `audit_classification.py` chạy lại bước sinh, làm sạch và tạo đặc trưng của lịch sử seed 43 và 44. Bước tạo dữ liệu trung gian dùng thư mục tạm. Bảng đặc trưng theo seed nằm ở `output/audit/history`. Dùng `--reuse-histories` khi các lịch sử thay thế đã có sẵn.
-- Giữ phân hoạch 7.000/1.500/1.500 cố định và dùng đúng mô hình đã lưu trong đánh giá test. Dùng cùng fold cho các biến thể ablation, học tiền xử lý trong mỗi fold. Bảng theo nhóm giữ mẫu số của từng nhóm và danh sách ưu tiên chung.
-- Ghi rõ tham số giả định khi trình bày kinh tế giữ chân. Báo riêng số ca quan sát trong danh sách và lợi ích ròng kỳ vọng. [Chỉ mục kết quả](04_model_development/output/audit/README.md)
+---
 
-## Chạy demo và monitoring Module 6–7
+## 4. Local Serving & Runtime Verification
 
-Chạy từ gốc `Capstone_Project`, với Docker Desktop đang chạy.
-
+### Docker Compose (Production-Like Stack)
 ```bash
 docker compose up --build -d --wait
 docker compose run --rm monitor
 ```
+- Dashboard: `http://localhost:8501`
+- API OpenAPI docs: `http://localhost:8000/docs`
+- `compose.yaml` mounts `data/clean/` read-only and serves the saved Experiment B classifier and K-Means pipeline.
 
-- Dashboard ở [localhost:8501](http://localhost:8501), đặc tả API ở [localhost:8000/docs](http://localhost:8000/docs). Demo dùng điểm B và K-means đã lưu. Compose đọc dữ liệu sạch 2024 qua mount chỉ đọc.
-- Giữ chung snapshot chốt 31/03 và tập khách còn đủ điều kiện cho cả ba kịch bản Q2. Chỉ tính AP và Recall khi có nhãn quý. Giữ `NA` cho login thiếu và phân biệt cảnh báo dữ liệu với cảnh báo mô hình.
-- Job `monitor` ghi kết quả vào `06_model_monitoring/output/`. Thư mục `histories/` chứa nối tiếp mô phỏng có thể tái tạo. [Hướng dẫn demo](05_model_deployment/README.md) · [Phương pháp monitoring](06_model_monitoring/README.md)
-
-## Quy ước dữ liệu và tiến độ
-
-- Giữ hai CSV thô làm mốc. Lưu số liệu đối chiếu vào báo cáo chất lượng và báo cáo EDA trước–sau.
-- Loại các bản sao hoàn toàn trong bảng giao dịch và báo lỗi khi khóa trùng có xung đột. Giữ `app_logins` thiếu dưới dạng NA và cờ `app_logins_missing`. Dùng `data/reference/injection_log.csv` để đối chiếu số bản sao và các khóa thiếu.
-- Dùng nhãn `churn` Kaggle cho phân tích và đánh giá sau khi sinh dữ liệu. Khi thay đổi quy tắc mô phỏng, ghi lại giả định, tham số và seed trong từ điển dữ liệu.
-- Kiểm tra khóa duy nhất trước khi cài lỗi, tổng giao dịch theo kênh, số lượt thử app, cân đối yêu cầu hỗ trợ và cân đối dòng tiền đến cent khi thay đổi generator. Báo cáo EDA ghi mẫu số, mốc so sánh và giới hạn của dữ liệu mô phỏng.
-
-## Báo cáo và phối hợp công việc
-
-- Theo dõi từng việc trong [backlog](docs/project-management/BACKLOG.md). Khi nhận việc, điền tên người phụ trách và đổi trạng thái. Khi hoàn thành, gắn kết quả hoặc tệp kiểm chứng.
-- Ghi việc nhiều bước trong [thư mục plan](docs/project-management/plans/README.md) theo mẫu `YYYY-MM-DD-<task>.md`. Gắn mã backlog và cập nhật các bước sau mỗi thay đổi có ảnh hưởng đến kế hoạch.
-- Cập nhật [PROGRESS.md](docs/PROGRESS.md) theo module khi có kết quả đã xác minh. Ghi đường dẫn đầu ra, trạng thái và phần việc còn lại.
-- Mã báo cáo tiếng Anh nằm trong [docs/report](docs/report/README.md). Chạy các lệnh sau từ gốc repo để tạo [docs/report/main.pdf](docs/report/main.pdf). Cấu hình latexmk lưu tệp trung gian trong `docs/report/build/`.
-- Ưu tiên sơ đồ Draw.io cho quy trình, mốc thời gian và nhánh quyết định. Ưu tiên bảng cho điều kiện, so sánh, mẫu số và hành động. Dùng văn xuôi cho diễn giải, giả định và giới hạn cần giải thích. Khi đã đưa thông tin vào sơ đồ hoặc bảng, dùng dẫn chiếu nội bộ để tránh lặp lại đoạn mô tả.
-- Lưu nguồn `.drawio` cùng bản PDF vector dùng để build. Mỗi hình và bảng có chú thích, đơn vị và mẫu số khi cần. Kiểm tra ảnh trang A4 sau khi build để bảo đảm chữ đọc được và hướng mũi tên rõ ràng.
-- Chỉ dùng thuật ngữ chuyên môn đã có trong [TERMINOLOGY.md](docs/report/TERMINOLOGY.md), kể cả nhãn sơ đồ, tiêu đề, bảng, chú thích và phụ lục. Dùng cách gọi tiếng Anh tự nhiên, phổ biến trong ngành. Bổ sung và định nghĩa thuật ngữ trước khi đưa vào báo cáo. Báo cáo PDF chứa đủ nội dung để đọc độc lập và dùng dẫn chiếu nội bộ cho bằng chứng.
-
+### Pure Python (Without Docker)
 ```bash
-cd docs/report
-latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
+python -m uvicorn api:app --app-dir 05_model_deployment --host 127.0.0.1 --port 8000
+CAPSTONE_API_URL=http://127.0.0.1:8000 python -m streamlit run 05_model_deployment/dashboard.py --server.address=127.0.0.1 --server.port=8501
 ```
+
+### Runtime OOD Smoke Check (`POST /score`)
+- `POST /score` enforces strict Pydantic domain bounds (rejecting invalid ranges or extra fields with HTTP `422`) and classifies inputs into 4 tiers (`in_distribution`, `warning_ood`, `degraded_telemetry`, `severe_ood`) fitted strictly on the 7,000-customer training split.
+- On API startup, `api.py` verifies exact score parity (`atol=1e-12`) against saved test scores before serving traffic.
+
+---
+
+## 5. Engineering & Analytical Invariants
+
+When editing code, preserve these non-negotiable project contracts:
+
+1. **Data Integrity & Cleaning**
+   - Keep raw CSVs in `data/raw/` unchanged as the baseline; reconcile cleaning counts against `data/reference/injection_log.csv` in `data/clean/QUALITY.md`.
+   - Remove exact duplicate `(customer_id, month)` rows in transactions and **raise an error** on conflicting duplicate keys.
+   - Preserve missing `app_logins` as `NA` with explicit `app_logins_missing` indicator — never impute missing logins as `0`.
+   - Any change to `generate_synthetic.py` must pass unique-key checks before fault injection, channel transaction sums, app attempt counts, support ticket reconciliation, and cash-flow balance reconciliation to the cent.
+2. **Leakage Prevention & Evaluation Hygiene**
+   - Keep **Experiment A** (Kaggle `churn` label) and **Experiment B** (simulated Q1 2025 target) strictly separate.
+   - Maintain the frozen 7,000 / 1,500 / 1,500 customer-level split (`04_model_development/output/splits.csv`).
+   - Never fit preprocessing, calibration, clustering, or OOD thresholds on the validation or test splits. In CV ablations, fit all preprocessing strictly inside each fold.
+   - In retention economics, always state explicit economic assumptions and report observed churners captured separately from expected net benefit.
+3. **Monitoring Hygiene**
+   - Hold the March 31 snapshot and the 1,307 eligible holdout cohort fixed across all three Q2 scenarios.
+   - Compute AP and Recall only when quarterly labels are available; keep `NA` for missing logins and separate **data/telemetry alerts** from **model/financial shift alerts**.
+4. **Deployment Safety**
+   - Containers run as non-root (`uid 10001`). Do not hardcode credentials; CI deploys via GitHub OIDC + AWS SSM (`05_model_deployment/cloud/deploy.sh`).
+
+---
+
+## 6. Report, Slides & Documentation Standards
+
+- **Report build:** Source lives in [docs/report/](docs/report/README.md). Build from the repo root:
+  ```bash
+  (cd docs/report && latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex)
+  ```
+- **Presentation build:** Source lives in `docs/presentation/slides_v2.tex` (HUST Blue 16:9 Beamer) alongside the editable PowerPoint deliverable `docs/presentation/slides.pptx`:
+  ```bash
+  (cd docs/presentation && latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build slides_v2.tex && cp build/slides_v2.pdf slides_v2.pdf)
+  ```
+- **Terminology & visual discipline:**
+  - Use only industry-standard terms defined in [docs/report/TERMINOLOGY.md](docs/report/TERMINOLOGY.md) across prose, tables, captions, and diagrams; define new terms there before introducing them.
+  - Store `.drawio` source files alongside exported vector PDFs for process/architecture diagrams; prefer tables for comparisons/denominators and prose for assumptions/limitations.
+  - Keep the PDF report self-contained with internal cross-references; avoid duplicating long descriptions already shown in tables or figures.
+- **Tracking:** Update [docs/project-management/BACKLOG.md](docs/project-management/BACKLOG.md), multi-step plans in [docs/project-management/plans/](docs/project-management/plans/README.md) (`YYYY-MM-DD-<task>.md`), and [docs/PROGRESS.md](docs/PROGRESS.md) whenever verified outputs change.

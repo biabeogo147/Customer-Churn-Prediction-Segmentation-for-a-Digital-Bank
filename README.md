@@ -42,34 +42,84 @@ An end-to-end Business Analytics capstone project covering synthetic banking dat
 
 ## Quickstart & Reproduction
 
-### 1. Run Data, EDA, Cleaning, Modeling & Monitoring Pipeline (Python 3.12)
+### Prerequisites
+- **Python 3.12** (tested on **Python 3.12.3**). The pinned packages in [requirements.txt](requirements.txt) (`numpy==1.26.4`, `scikit-learn==1.4.2`, `numba==0.60.0`, `pyarrow==15.0.2`, `xgboost-cpu==2.1.4`) target **Python 3.12** and match the production Docker image and CI environment. Do not use Python 3.13+.
+- **Docker Desktop / Docker Engine** *(optional)* — for running the containerized API, Dashboard, and monitoring job locally.
+- **TeX Live (`xelatex`, `latexmk`)** *(optional)* — for recompiling the LaTeX report and Beamer slides from source.
+
+### 1. Environment Setup (Python 3.12)
 ```bash
+# Clone the repository (skip if working from the unzipped archive)
+git clone https://github.com/biabeogo147/Customer-Churn-Prediction-Segmentation-for-a-Digital-Bank.git
+cd Customer-Churn-Prediction-Segmentation-for-a-Digital-Bank
+
+# Create and activate a dedicated Python 3.12 virtual environment
+python3.12 -m venv .venv
+source .venv/bin/activate              # Linux / macOS
+# .venv\Scripts\Activate.ps1           # Windows PowerShell
+
+# Install all pipeline, API, dashboard, and test dependencies
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
+```
+
+### 2. Reproduce Full Data, Modeling & Monitoring Pipeline (Seed 42)
+Run all commands from the repository root with the Python 3.12 environment active:
+```bash
+# Modules 1–3: Synthetic data generation, EDA, data cleaning, and before/after comparison
 python 00_data_generation/generate_synthetic.py --seed 42
 python 01_eda/analyze_raw_pilot.py
 python 01_eda/analyze_kaggle_profiles.py
 python 02_data_cleaning/clean_data.py
 python 01_eda/analyze_raw_pilot.py --compare-with data/clean --output-dir 02_data_cleaning/eda
+
+# Modules 4–5: Feature engineering, classification (Exp A & B), segmentation, and retention policy
 python 03_feature_engineering/build_features.py
 python 04_model_development/train_classifiers.py
 python 04_model_development/segment.py
 python 04_model_development/build_retention.py
+
+# Module 7: Q2 post-deployment continuation & drift monitoring
 python 06_model_monitoring/run_monitoring.py
+
+# Verification: Run full automated test suite
 python -m pytest -q
 ```
 
-### 2. Run Local Deployment & Q2 Monitoring (Docker)
+*(Optional)* Reproduce the deep statistical & sensitivity audits (feature ablation, multi-seed histories 43/44, bootstrap ARI, 27-scenario retention sensitivity):
+```bash
+python 04_model_development/audit_features.py
+python 04_model_development/audit_classification.py
+python 04_model_development/audit_segments.py \
+  --history-43 04_model_development/output/audit/history/seed_43/customer_features.csv \
+  --history-44 04_model_development/output/audit/history/seed_44/customer_features.csv
+python 04_model_development/audit_retention.py
+python docs/report/build_audit_evidence.py
+```
+
+### 3. Run Local API & Dashboard
+
+**Option A — Docker Compose (Recommended):**
 ```bash
 docker compose up --build -d --wait
 docker compose run --rm monitor
 ```
+
+**Option B — Local Python 3.12 (without Docker):**
+```bash
+# Terminal 1: FastAPI scoring & monitoring backend
+python -m uvicorn api:app --app-dir 05_model_deployment --host 127.0.0.1 --port 8000
+
+# Terminal 2: Streamlit 4-tab dashboard
+CAPSTONE_API_URL=http://127.0.0.1:8000 python -m streamlit run 05_model_deployment/dashboard.py --server.address=127.0.0.1 --server.port=8501
+```
 - Local Dashboard: `http://localhost:8501`
 - Local API Docs: `http://localhost:8000/docs` (includes `POST /score` for live OOD testing)
 
-### 3. Build Report & Presentation Slides (XeLaTeX / latexmk)
+### 4. Build Report & Presentation Slides (XeLaTeX / latexmk)
 ```bash
 (cd docs/report && latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex)
-(cd docs/presentation && latexmk -xelatex -interaction=nonstopmode -halt-on-error slides_v2.tex)
+(cd docs/presentation && latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build slides_v2.tex && cp build/slides_v2.pdf slides_v2.pdf)
 ```
 
 ---
