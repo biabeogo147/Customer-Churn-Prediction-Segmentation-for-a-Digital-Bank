@@ -68,7 +68,7 @@ docker compose run --rm monitor
 ### 3. Build Report & Presentation Slides (XeLaTeX / latexmk)
 ```bash
 (cd docs/report && latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex)
-(cd docs/presentation && latexmk -xelatex -interaction=nonstopmode -halt-on-error slides.tex)
+(cd docs/presentation && latexmk -xelatex -interaction=nonstopmode -halt-on-error slides_v2.tex)
 ```
 
 ---

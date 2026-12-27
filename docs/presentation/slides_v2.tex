@@ -441,7 +441,7 @@
   \vspace{0.12cm}
   \footnotesize
   \textbf{Public access:} Caddy HTTPS reverse proxy on AWS Ohio (\texttt{t3.small}) serves Streamlit (\href{https://churn.recruitai.io.vn/}{\texttt{churn.recruitai.io.vn}}) and FastAPI (\href{https://churn.recruitai.io.vn/api/docs}{\texttt{/api/docs}}).\\[4pt]
-  \textbf{Release and hardening:} GitHub Actions runs 90 pytest checks and deploys via OIDC and AWS SSM; containers run as unprivileged \texttt{uid 10001} with capability drops, 64 KB body cap, startup score verification (\texttt{atol=1e-12}), release pruning, and automatic rollback.
+  \textbf{Release and hardening:} GitHub Actions builds and deploys via OIDC and AWS SSM; containers run as unprivileged \texttt{uid 10001} with capability drops, 64 KB body cap, startup score verification (\texttt{atol=1e-12}), release pruning, and automatic rollback.
 \end{frame}
 
 % =========================================================================
@@ -547,7 +547,7 @@
     \node[lcbox, fill=boxbluefill, draw=boxbluedraw, right=of s2] (s3) {\textbf{3. Train and Audit}\\[2pt]
       CV tuning, OOF calibration, bootstrap CI, ARI check.};
     \node[lcbox, fill=boxbluefill, draw=boxbluedraw, right=of s3] (s4) {\textbf{4. Package and CI}\\[2pt]
-      Freeze joblib + splits; 90 pytest + score check (\texttt{1e-12}).};
+      Freeze joblib + splits; verify score parity (\texttt{1e-12}) in CI.};
 
     \node[lcbox, fill=boxtealfill, draw=boxtealdraw, below=of s4] (s5) {\textbf{5. Serve with OOD}\\[2pt]
       FastAPI + Streamlit via Caddy; 4 tier OOD screening.};
