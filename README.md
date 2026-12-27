@@ -79,8 +79,8 @@ docker compose run --rm monitor
 
 | Member | Student ID | Role | Owned Deliverables |
 |---|---|---|---|
-| **Lê Nguyễn Phước Thành** | 20235561 | **Team Lead — Core Modeling, Deployment & Integration** | Classification pipeline & deep audit (`MOD-01`, `MOD-03`), FastAPI + OOD guardrails, Docker/AWS/CI-CD deployment (`DEP-01`, `DEP-02`), final report integration (`DOC-02`) |
-| **Trần Quang Hưng** | 20235502 | **ML Engineer — Feature Engineering & Monitoring** | 29-feature snapshot & paired ablation (`FE-01`, `FE-02`), Q2 monitoring, data-shift triggers & notebook (`MON-01`), defense presentation slides (`DOC-03`) |
-| **Nguyễn Hải Dương** | 20235492 | **Data Analyst — EDA & Retention Economics** | Incident/Silent Churn EDA (`EDA-01`), Kaggle profile EDA (`EDA-02`), 27-scenario retention simulation (`MOD-05`), diagrams & terminology QA (`DOC-04`) |
-| **Trương Minh Phúc** | 20235545 | **Data Engineer — Synthetic Data & Cleaning** | Silent Churn v2 generator & data dictionary (`DATA-01`), KPI specification (`BA-01`), cleaning & ledger reconciliation (`CLN-01`) |
-| **Đỗ Hoàng Nam Khánh** | 20235511 | **ML Engineer — Segmentation & Report Architecture** | K-Means/Ward segmentation & persona profiling (`MOD-02`), cluster stability & E6 audit (`MOD-04`), LaTeX report architecture & draft (`DOC-01`) |
+| **Lê Nguyễn Phước Thành** | 20235561 | ML Modeling & MLOps | Classification pipeline & deep audit (`MOD-01`, `MOD-03`), FastAPI + OOD guardrails, Docker/AWS/CI-CD deployment (`DEP-01`, `DEP-02`), final report integration (`DOC-02`) |
+| **Trần Quang Hưng** | 20235502 | Feature Engineering & Monitoring | 29-feature snapshot & paired ablation (`FE-01`, `FE-02`), Q2 monitoring, data-shift triggers & notebook (`MON-01`), defense presentation slides (`DOC-03`) |
+| **Nguyễn Hải Dương** | 20235492 | Data Analysis & Retention Economics | Incident/Silent Churn EDA (`EDA-01`), Kaggle profile EDA (`EDA-02`), 27-scenario retention simulation (`MOD-05`), diagrams & terminology QA (`DOC-04`) |
+| **Trương Minh Phúc** | 20235545 | Data Engineering & Cleaning | Silent Churn v2 generator & data dictionary (`DATA-01`), KPI specification (`BA-01`), cleaning & ledger reconciliation (`CLN-01`) |
+| **Đỗ Hoàng Nam Khánh** | 20235511 | Segmentation & Report Structure | K-Means/Ward segmentation & persona profiling (`MOD-02`), cluster stability & E6 audit (`MOD-04`), LaTeX report structure & draft (`DOC-01`) |

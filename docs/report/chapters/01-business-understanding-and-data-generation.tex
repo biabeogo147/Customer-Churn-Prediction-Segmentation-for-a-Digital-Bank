@@ -168,35 +168,30 @@ injected as data-quality issues for the cleaning stage. Appendix~\ref{app:data-m
 documents the field definitions, generation rules, valid ranges and
 missing-value conventions.
 
-\section{Project Organization and Team Contributions}
+\section{Project Organization and Responsibilities}
 
-Work across the eight modules was divided among five team members aligned
-with standard analytics engineering roles (Table~\ref{tab:team-contributions}).
-Lê Nguyễn Phước Thành served as Team Lead, owning core classification
-modeling, cloud deployment with runtime OOD guardrails and final report
-integration, while the remaining four members led data engineering, EDA and
-retention economics, feature engineering and monitoring, and customer
-segmentation.
+Work across the eight modules was divided among the five team members according
+to standard analytics engineering roles (Table~\ref{tab:team-contributions}).
 
 \begin{table}[H]
   \centering\small
   \setlength{\tabcolsep}{4pt}
   \begin{threeparttable}
-    \caption{Team roles, primary module ownership and contribution share.}
+    \caption{Team roles and module responsibilities.}
     \label{tab:team-contributions}
-    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.40\linewidth}r@{}}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.44\linewidth}@{}}
       \toprule
-      Member (ID) & Role & Primary Modules and Deliverables & Share \\
+      Member (ID) & Role & Primary Modules and Deliverables \\
       \midrule
-      Lê Nguyễn Phước Thành (20235561) & Team Lead, Core Modeling \& MLOps & Classification A/B \& audit (Mod.~5), FastAPI + OOD guardrails, Docker/AWS CI/CD (Mod.~6), final report integration (Mod.~8) & 25\% \\
+      Lê Nguyễn Phước Thành (20235561) & ML Modeling \& MLOps & Classification A/B \& audit (Mod.~5), FastAPI + OOD guardrails, Docker/AWS CI/CD (Mod.~6), final report integration (Mod.~8) \\
       \tablerowseparator
-      Trần Quang Hưng (20235502) & ML Engineer --- Features \& Monitoring & 29-feature snapshot \& paired ablation (Mod.~4), Q2 monitoring, data-shift triggers \& notebook (Mod.~7), defense slides (Mod.~8) & 20\% \\
+      Trần Quang Hưng (20235502) & Feature Engineering \& Monitoring & 29-feature snapshot \& paired ablation (Mod.~4), Q2 monitoring, data-shift triggers \& notebook (Mod.~7), defense slides (Mod.~8) \\
       \tablerowseparator
-      Nguyễn Hải Dương (20235492) & Data Analyst --- EDA \& Economics & Incident/Silent Churn \& Kaggle EDA (Mod.~2), 27-scenario retention policy simulation (Mod.~5), diagrams \& terminology QA (Mod.~8) & 19\% \\
+      Nguyễn Hải Dương (20235492) & Data Analysis \& Economics & Incident/Silent Churn \& Kaggle EDA (Mod.~2), 27-scenario retention policy simulation (Mod.~5), diagrams \& terminology QA (Mod.~8) \\
       \tablerowseparator
-      Trương Minh Phúc (20235545) & Data Engineer --- Data \& Cleaning & Silent Churn v2 generator, KPI definitions \& data dictionaries (Mod.~1), data cleaning \& ledger reconciliation (Mod.~3) & 18\% \\
+      Trương Minh Phúc (20235545) & Data Engineering \& Cleaning & Silent Churn v2 generator, KPI definitions \& data dictionaries (Mod.~1), data cleaning \& ledger reconciliation (Mod.~3) \\
       \tablerowseparator
-      Đỗ Hoàng Nam Khánh (20235511) & ML Engineer --- Segmentation \& Report & K-means/Ward clustering \& persona profiling (Mod.~5), cluster stability \& E6 audit (Mod.~5), LaTeX report architecture (Mod.~8) & 18\% \\
+      Đỗ Hoàng Nam Khánh (20235511) & Segmentation \& Report & K-means/Ward clustering \& persona profiling (Mod.~5), cluster stability \& E6 audit (Mod.~5), LaTeX report structure (Mod.~8) \\
       \bottomrule
     \end{tabular}
   \end{threeparttable}

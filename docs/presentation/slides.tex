@@ -4,8 +4,8 @@
 % Configure HUST theme geometry BEFORE loading beamerthemeHUST
 \def\slideContentLeftMargin{0.85cm}
 \def\slideContentRightMargin{0.85cm}
-\def\slideContentTopPadding{0.0cm}
-\def\hustHeaderHeight{1.08cm}
+\def\slideContentTopPadding{0.08cm}
+\def\hustHeaderHeight{1.15cm}
 \def\titlePageTitleX{-1.75cm}
 \def\titlePageTitleY{-0.55cm}
 
@@ -22,10 +22,10 @@
 \usetikzlibrary{arrows.meta,positioning,calc}
 \usepackage{hyperref}
 
-\setsansfont[Scale=0.94]{DejaVu Sans}
-\setmonofont[Scale=0.84]{DejaVu Sans Mono}
+\setsansfont[Scale=0.95]{DejaVu Sans}
+\setmonofont[Scale=0.85]{DejaVu Sans Mono}
 
-% Restrained domain palette aligned with HUST red
+% Domain palette aligned with HUST red
 \definecolor{hustred}{HTML}{CE1628}
 \definecolor{slate}{HTML}{14233E}
 \definecolor{tealbank}{HTML}{0F766E}
@@ -37,7 +37,7 @@
 \definecolor{softamber}{HTML}{FFFBEB}
 \definecolor{rulegray}{HTML}{CBD5E1}
 
-\setbeamerfont{frametitle}{size=\fontsize{11.5}{13.5}\selectfont,series=\bfseries}
+\setbeamerfont{frametitle}{size=\fontsize{13.5}{15.5}\selectfont,series=\bfseries}
 \setbeamercolor{normal text}{fg=slate}
 \setbeamercolor{itemize item}{fg=hustred}
 \setbeamercolor{structure}{fg=slate}
@@ -51,33 +51,19 @@
 }
 
 \tikzset{
-  lcstage/.style={draw=#1, fill=#1!8, rounded corners=3pt, minimum height=1.48cm,
-                  text width=2.72cm, align=left, inner sep=4.5pt, font=\scriptsize},
-  lcgate/.style={font=\fontsize{6.6}{7.8}\selectfont\bfseries, text=muted},
-  lcarr/.style={-{Latex[length=2.1mm]}, thick, color=slate}
+  lcstage/.style={draw=#1, fill=#1!8, rounded corners=3pt, minimum height=1.55cm,
+                  text width=2.72cm, align=left, inner sep=5pt, font=\scriptsize},
+  lcgate/.style={font=\fontsize{6.8}{8}\selectfont\bfseries, text=muted},
+  lcarr/.style={-{Latex[length=2.2mm]}, thick, color=slate}
 }
 
-% Compact reusable UI helpers
 \newcommand{\kpi}[3]{%
   \begin{tikzpicture}
-    \node[draw=rulegray, fill=softbg, rounded corners=3pt, inner sep=5pt,
-          text width=\linewidth-12pt, align=left] {%
-      {\fontsize{15}{17}\selectfont\bfseries\color{#1}#2}\\[2pt]
+    \node[draw=rulegray, fill=softbg, rounded corners=3pt, inner sep=6pt,
+          text width=\linewidth-14pt, align=left] {%
+      {\fontsize{14.2}{16.5}\selectfont\bfseries\color{#1}#2}\\[2pt]
       {\scriptsize\color{slate}#3}
     };
-  \end{tikzpicture}%
-}
-
-\newcommand{\pill}[2]{%
-  \colorbox{#1!14}{\scriptsize\bfseries\color{#1}\,#2\,}%
-}
-
-% Fixed bottom-margin footnote sitting cleanly above the HUST bottom red line
-\newcommand{\slidefoot}[1]{%
-  \begin{tikzpicture}[remember picture, overlay]
-    \node[anchor=south west, xshift=1.25cm, yshift=0.58cm, text width=13.7cm, align=left]
-      at (current page.south west)
-      {\fontsize{7}{8.4}\selectfont\color{muted}#1};
   \end{tikzpicture}%
 }
 
@@ -85,20 +71,23 @@
 \renewcommand{\hustSubtitleAlign}{\alignLeft}
 \renewcommand{\hustAuthorAlign}{\alignLeft}
 \renewcommand{\hustInstAlign}{\alignLeft}
-\renewcommand{\hustAuthorLabel}{Project Team (IT4063E · Faculty Advisor: Bùi Quốc Trung)}
+\renewcommand{\hustAuthorLabel}{Project Team · Faculty Advisor: Bùi Quốc Trung}
 
 \title{Customer Churn Prediction \& Segmentation for a Digital Bank}
-\subtitle{From Silent Churn Simulation to OOD-Guarded AWS Production \& Model Lifecycle Governance}
+\subtitle{IT4063E — Business Analytics Capstone Project}
 \institute{School of Information and Communications Technology — HUST}
 \author{%
-  \textbf{Lê Nguyễn Phước Thành} (20235561, Team Lead) \quad·\quad Trần Quang Hưng (20235502) \\[2pt]
-  Nguyễn Hải Dương (20235492) \quad·\quad Trương Minh Phúc (20235545) \quad·\quad Đỗ Hoàng Nam Khánh (20235511)%
+  \begin{tabular}{@{}l@{\qquad}l@{}}
+    Lê Nguyễn Phước Thành (20235561) & Trần Quang Hưng (20235502) \\[2pt]
+    Nguyễn Hải Dương (20235492) & Trương Minh Phúc (20235545) \\[2pt]
+    Đỗ Hoàng Nam Khánh (20235511) & \\
+  \end{tabular}%
 }
 
 \begin{document}
 
 % =========================================================================
-% SLIDE 1: COVER
+% SLIDE 1: TITLE
 % =========================================================================
 \hidePageNumber
 \husttitlepage
@@ -106,9 +95,66 @@
 \resetPageCount
 
 % =========================================================================
-% SLIDE 2: BUSINESS PROBLEM + BIG NUMBERS + TIMELINE
+% SLIDE 2: AGENDA
 % =========================================================================
-\begin{frame}[t]{App logins recover after an outage, but cash inflows stay depressed --- exposing Silent Churn}
+\begin{frame}[t]{Agenda}
+  \vspace{0.05cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{tikzpicture}
+        \node[draw=rulegray, fill=softbg, rounded corners=3pt, inner sep=7.5pt, text width=\linewidth-17pt, align=left] {%
+          {\color{hustred}\bfseries\small 01 \quad Business Problem \& Data Pipeline}\\[2pt]
+          {\footnotesize Silent Churn simulation, KPIs, and ledger-reconciled data cleaning.}
+        };
+      \end{tikzpicture}
+      \vspace{0.18cm}
+
+      \begin{tikzpicture}
+        \node[draw=rulegray, fill=softbg, rounded corners=3pt, inner sep=7.5pt, text width=\linewidth-17pt, align=left] {%
+          {\color{hustred}\bfseries\small 02 \quad EDA \& Feature Engineering}\\[2pt]
+          {\footnotesize Behavioral patterns, 29 cutoff-safe features, paired ablation, and feature roadmap.}
+        };
+      \end{tikzpicture}
+      \vspace{0.18cm}
+
+      \begin{tikzpicture}
+        \node[draw=rulegray, fill=softbg, rounded corners=3pt, inner sep=7.5pt, text width=\linewidth-17pt, align=left] {%
+          {\color{hustred}\bfseries\small 03 \quad Churn Modeling \& Segmentation}\\[2pt]
+          {\footnotesize Experiment A vs B, calibration, K-Means personas, and stability audit.}
+        };
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{tikzpicture}
+        \node[draw=rulegray, fill=softbg, rounded corners=3pt, inner sep=7.5pt, text width=\linewidth-17pt, align=left] {%
+          {\color{hustred}\bfseries\small 04 \quad Retention Economics \& Deployment}\\[2pt]
+          {\footnotesize Policy simulation under fixed budget and live AWS HTTPS architecture.}
+        };
+      \end{tikzpicture}
+      \vspace{0.18cm}
+
+      \begin{tikzpicture}
+        \node[draw=rulegray, fill=softbg, rounded corners=3pt, inner sep=7.5pt, text width=\linewidth-17pt, align=left] {%
+          {\color{hustred}\bfseries\small 05 \quad OOD, Data Shift \& Model Lifecycle}\\[2pt]
+          {\footnotesize Runtime OOD abstention, Q2 monitoring, data-shift taxonomy, and 7-stage lifecycle.}
+        };
+      \end{tikzpicture}
+      \vspace{0.18cm}
+
+      \begin{tikzpicture}
+        \node[draw=rulegray, fill=softbg, rounded corners=3pt, inner sep=7.5pt, text width=\linewidth-17pt, align=left] {%
+          {\color{hustred}\bfseries\small 06 \quad Conclusion \& Next Steps}\\[2pt]
+          {\footnotesize Key findings, limitations, and three-arm randomized pilot design.}
+        };
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 3: BUSINESS PROBLEM & SILENT CHURN
+% =========================================================================
+\begin{frame}[t]{Business Problem \& Silent Churn}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{0.32\textwidth}
       \kpi{hustred}{6.1\% vs 2.6\%}{Silent Churn rate: exposed (319/5,238) vs comparison (112/4,261)}
@@ -121,26 +167,25 @@
     \end{column}
   \end{columns}
 
-  \vspace{0.25cm}
+  \vspace{0.35cm}
   \begin{center}
-    \includegraphics[width=0.90\textwidth,height=4.0cm,keepaspectratio]{../report/assets/diagrams/incident-timeline.pdf}
+    \includegraphics[width=0.92\textwidth,height=4.3cm,keepaspectratio]{../report/assets/diagrams/incident-timeline.pdf}
   \end{center}
-
-  \slidefoot{Base: 10,000 Kaggle customer profiles + 12-month Silent Churn v2 panel (seed 42, 2024). Goal: rank next-quarter churn risk, segment behavior, and allocate a fixed 150-contact budget.}
 \end{frame}
 
 % =========================================================================
-% SLIDE 3: DATA ARCHITECTURE & CLEANING (2-ZONE COMPARISON)
+% SLIDE 4: DATA CLEANING & RECONCILIATION
 % =========================================================================
-\begin{frame}[t]{Cleaning removes 120 replay duplicates (+2.1\% inflation) without erasing 502 missing logins}
+\begin{frame}[t]{Data Cleaning \& Reconciliation}
   \setlength{\tabcolsep}{4pt}
+  \vspace{0.1cm}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{0.48\textwidth}
-      \textbf{\color{hustred}Raw Ingested Panel (Before Cleaning)}\\[5pt]
+      \textbf{\color{hustred}Raw Panel (Before Cleaning)}\\[6pt]
       \footnotesize
       \begin{tabular}{@{}p{0.62\linewidth}r@{}}
         \toprule
-        Check / Artifact & Raw Value \\
+        Field / Check & Raw Value \\
         \midrule
         Monthly transaction rows & 120,120 \\
         Duplicate Oct keys (exposed) & \textbf{\color{hustred}120} \\
@@ -152,13 +197,13 @@
       \end{tabular}
     \end{column}
     \begin{column}{0.49\textwidth}
-      \textbf{\color{tealbank}Reconciled Production Panel (After Cleaning)}\\[5pt]
+      \textbf{\color{tealbank}Cleaned Panel (After Cleaning)}\\[6pt]
       \footnotesize
       \begin{tabular}{@{}p{0.60\linewidth}r@{}}
         \toprule
-        Control Rule Enforced & Verified Result \\
+        Control Rule & Verified Result \\
         \midrule
-        Exact duplicate drop & \textbf{\color{tealbank}120,000 rows} \\
+        Exact duplicate removal & \textbf{\color{tealbank}120,000 rows} \\
         Conflicting key duplicates & Hard fail (0 found) \\
         Missing login handling & Keep \texttt{NA} + flag \\
         Zero vs missing separation & \texttt{0} $\neq$ \texttt{NA} preserved \\
@@ -169,56 +214,54 @@
     \end{column}
   \end{columns}
 
-  \vspace{0.35cm}
+  \vspace{0.45cm}
   \begin{tikzpicture}
-    \node[fill=softteal, draw=tealbank!45, rounded corners=3pt, inner sep=7pt, text width=\textwidth-16pt] {%
-      \footnotesize\textbf{\color{tealbank}Design principle:} Never impute missing telemetry as zero. 468 of the 502 customers with missing July logins completed app transactions in the same month --- proving a logging outage rather than inactivity.
+    \node[fill=softteal, draw=tealbank!45, rounded corners=3pt, inner sep=8pt, text width=\textwidth-18pt] {%
+      \footnotesize\textbf{\color{tealbank}Key Takeaway:} Never impute missing telemetry as zero. 468 of the 502 customers with missing July logins completed app transactions in the same month --- confirming a logging gap rather than inactivity.
     };
   \end{tikzpicture}
-
-  \slidefoot{Source: \texttt{data/clean/QUALITY.md} and \texttt{02\_data\_cleaning/eda/EDA\_BEFORE\_AFTER.md}. Reconciled against \texttt{data/reference/injection\_log.csv}.}
 \end{frame}
 
 % =========================================================================
-% SLIDE 4: EDA VISUAL EVIDENCE
+% SLIDE 5: EXPLORATORY DATA ANALYSIS
 % =========================================================================
-\begin{frame}[t]{Silent Churn exposes hidden outflow while static Kaggle churn tracks age and products}
+\begin{frame}[t]{Exploratory Data Analysis}
+  \vspace{0.1cm}
   \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.55\textwidth}
-      \includegraphics[width=\textwidth,height=5.2cm,keepaspectratio]{../report/assets/silent_churn.pdf}
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\textwidth,height=5.6cm,keepaspectratio]{../report/assets/silent_churn.pdf}
     \end{column}
-    \begin{column}{0.43\textwidth}
-      \textbf{\color{slate}Two Distinct Churn Signals}\\[6pt]
+    \begin{column}{0.42\textwidth}
+      \textbf{\color{slate}Two Distinct Churn Signals}\\[8pt]
       \footnotesize
       \textbf{\color{hustred}1. Behavioral Silent Churn (2024 Panel)}
-      \begin{itemize}\setlength\itemsep{3pt}
-        \item 431 flagged customers maintain logins ($\ge$90\% baseline) while inflows fall $\le$60\% for two consecutive months.
+      \begin{itemize}\setlength\itemsep{4pt}
+        \item 431 flagged customers keep logging in ($\ge$90\% baseline) while inflows stay $\le$60\% for two consecutive months.
         \item 2-month payroll absence rises from \textbf{3.2\%} (comparison) to \textbf{19.7\%} (exposed).
       \end{itemize}
-      \vspace{0.25cm}
-      \textbf{\color{slate}2. Undated Kaggle Profile (20.4\% churn)}
-      \begin{itemize}\setlength\itemsep{3pt}
+      \vspace{0.35cm}
+      \textbf{\color{slate}2. Kaggle Profile Base (20.4\% Churn)}
+      \begin{itemize}\setlength\itemsep{4pt}
         \item Age 50--59 churns at \textbf{56.0\%} vs \textbf{7.6\%} for age 18--29.
         \item 3--4 products churn at \textbf{82.7\%--100\%}; zero-balance accounts churn less (\textbf{13.8\%}) than positive balances (\textbf{24.1\%}).
       \end{itemize}
     \end{column}
   \end{columns}
-
-  \slidefoot{Left: 431 Silent Churn customers (319 exposed + 112 comparison). Right: 10,000 Kaggle customer profiles (2,037 churn events).}
 \end{frame}
 
 % =========================================================================
-% SLIDE 5: FEATURE ENGINEERING & PAIRED ABLATION
+% SLIDE 6: FEATURE ENGINEERING & ABLATION
 % =========================================================================
-\begin{frame}[t]{Financial features lift Q1 Average Precision by +0.0293 in 15 of 15 paired folds}
+\begin{frame}[t]{Feature Engineering \& Ablation}
   \setlength{\tabcolsep}{4pt}
+  \vspace{0.1cm}
   \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.56\textwidth}
-      \includegraphics[width=\textwidth,height=5.25cm,keepaspectratio]{../../04_model_development/output/audit/features/paired_ap_deltas.png}
+    \begin{column}{0.57\textwidth}
+      \includegraphics[width=\textwidth,height=5.6cm,keepaspectratio]{../../04_model_development/output/audit/features/paired_ap_deltas.png}
     \end{column}
-    \begin{column}{0.42\textwidth}
-      \textbf{\color{slate}29 Cutoff-Safe Predictors (31 Dec 2024)}\\[4pt]
-      \scriptsize
+    \begin{column}{0.41\textwidth}
+      \textbf{\color{slate}29 Cutoff-Safe Features (31 Dec 2024)}\\[5pt]
+      \footnotesize
       \begin{tabular}{@{}p{0.78\linewidth}r@{}}
         \toprule
         Feature Family & Count \\
@@ -230,68 +273,66 @@
         Financial inflows, balance \& payroll & 5 \\
         \bottomrule
       \end{tabular}
-      \vspace{0.22cm}
+      \vspace{0.28cm}
       \footnotesize
-      \textbf{\color{tealbank}Key Audit Findings (7,000 train):}
-      \begin{itemize}\setlength\itemsep{2.5pt}
-        \item Imputers, scalers, and encoders fit strictly inside each training fold.
-        \item 3 redundant pairs ($|\rho|\ge 0.90$); pruning preserves performance.
-        \item Adding 3 financial predictors lifts Exp.~B AP by \textbf{+0.0293} (15/15 folds), vs \textbf{$-$0.0019} on Exp.~A.
+      \textbf{\color{tealbank}Paired 15-Fold CV Audit (7,000 Train):}
+      \begin{itemize}\setlength\itemsep{3pt}
+        \item Imputers, scalers, and encoders fit strictly inside each fold.
+        \item 3 redundant pairs ($|\rho|\ge 0.90$); pruning keeps signal intact.
+        \item Financial predictors lift Exp.~B AP by \textbf{+0.0293} (15/15 folds), vs \textbf{$-$0.0019} on Exp.~A.
       \end{itemize}
     \end{column}
   \end{columns}
-
-  \slidefoot{Paired CV: 5 stratified folds $\times$ 3 seeds (42, 43, 44) with fixed Logistic Regression ($C=1$). Targets and splits stay outside the feature table.}
 \end{frame}
 
 % =========================================================================
-% SLIDE 6: FEATURE EXPANSION ROADMAP (ANSWERS PROFESSOR'S FEEDBACK!)
+% SLIDE 7: PRODUCTION FEATURE ROADMAP
 % =========================================================================
-\begin{frame}[t]{Six production feature families capture liquidity exit and app friction before balances fall}
+\begin{frame}[t]{Production Feature Roadmap}
   \setlength{\tabcolsep}{4pt}
-  \renewcommand{\arraystretch}{1.12}
+  \renewcommand{\arraystretch}{1.18}
+  \vspace{0.05cm}
   \scriptsize
   \begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}@{}}
     \toprule
     \textbf{Candidate Family} & \textbf{Concrete Features} & \textbf{Early-Churn Mechanism} & \textbf{Leakage Guard} \\
     \midrule
-    External Fund Transfers & Outbound share to rival banks/e-wallets; new external IBANs in 60d & Direct proof of liquidity migration before account closure & Settlement date $\le$ cutoff \\
-    \addlinespace[3pt]
+    External Fund Transfers & Outbound share to rival banks/e-wallets; new external IBANs in 60d & Direct proof of liquidity migration before closure & Settlement date $\le$ cutoff \\
+    \addlinespace[4pt]
     Card \& Merchant Breadth & Active MCC entropy; share of canceled recurring subscriptions & Primary bank shrinks into passive storage & Posted txn date $\le$ cutoff \\
-    \addlinespace[3pt]
+    \addlinespace[4pt]
     Deposit \& Product Maturity & Days to term-deposit maturity; early redemptions; canceled mandates & High-balance exit spikes right after lock-up ends & Core event time $\le$ cutoff \\
-    \addlinespace[3pt]
+    \addlinespace[4pt]
     App Session Friction & Median latency, crash rate, failed OTP/biometric logins, abandoned flows & Detects technical frustration missed by completed counts & Paired with coverage flag \\
-    \addlinespace[3pt]
+    \addlinespace[4pt]
     Engagement Depth & Balance-check logins / payment sessions; push opt-out & Separates Silent Churn checks from active banking & Pre-cutoff app logs only \\
-    \addlinespace[3pt]
+    \addlinespace[4pt]
     Voice of Customer & Ticket first-response time, 7d repeat-contact rate, post-ticket CSAT & Unresolved outage friction drives fast defection & Exclude post-cutoff surveys \\
     \bottomrule
   \end{tabular}
 
-  \vspace{0.22cm}
+  \vspace{0.28cm}
   \begin{tikzpicture}
-    \node[fill=softbg, draw=rulegray, rounded corners=3pt, inner sep=6pt, text width=\textwidth-14pt] {%
-      \scriptsize\textbf{\color{slate}Why not in v2 yet?} The current 29 predictors exhaust all non-leaking signals in Kaggle + monthly aggregates. Productionizing these 6 families requires event-level payment rail, card-switch, and mobile APM logs from the bank's warehouse.
+    \node[fill=softbg, draw=rulegray, rounded corners=3pt, inner sep=7pt, text width=\textwidth-16pt] {%
+      \scriptsize\textbf{\color{slate}Scope boundary:} The 29 implemented predictors exhaust all non-leaking fields in Kaggle + monthly aggregates. Adding these six families requires event-level payment rail, card-switch, and mobile telemetry tables from a live bank warehouse.
     };
   \end{tikzpicture}
-
-  \slidefoot{Roadmap for v3 feature store; every candidate feature enforces point-in-time joins ($\text{event\_ts} \le \text{cutoff}$) and explicit coverage flags.}
 \end{frame}
 
 % =========================================================================
-% SLIDE 7: MODELING & EVALUATION
+% SLIDE 8: CHURN CLASSIFICATION
 % =========================================================================
-\begin{frame}[t]{Leakage-free evaluation separates Kaggle (AP 0.661) from noisy Q1 churn (AP 0.177)}
+\begin{frame}[t]{Churn Classification}
   \setlength{\tabcolsep}{4pt}
+  \vspace{0.1cm}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{0.53\textwidth}
-      \includegraphics[width=\textwidth,height=5.25cm,keepaspectratio]{../report/assets/diagrams/model-evaluation.pdf}
+      \includegraphics[width=\textwidth,height=5.6cm,keepaspectratio]{../report/assets/diagrams/model-evaluation.pdf}
     \end{column}
     \begin{column}{0.45\textwidth}
-      \scriptsize
-      \textbf{\color{slate}\footnotesize Holdout Performance (1,500 Test Customers)}\\[4pt]
-      \begin{tabular}{@{}p{0.46\linewidth}rr@{}}
+      \textbf{\color{slate}\footnotesize Holdout Evaluation (1,500 Test Customers)}\\[6pt]
+      \footnotesize
+      \begin{tabular}{@{}p{0.48\linewidth}rr@{}}
         \toprule
         Metric & Exp.~A (RF) & Exp.~B (LR) \\
         \midrule
@@ -304,67 +345,65 @@
         \bottomrule
       \end{tabular}
 
-      \vspace{0.22cm}
+      \vspace{0.32cm}
       \begin{tikzpicture}
-        \node[fill=softamber, draw=amberwarn!50, rounded corners=3pt, inner sep=6pt, text width=\linewidth-14pt] {%
+        \node[fill=softamber, draw=amberwarn!50, rounded corners=3pt, inner sep=7pt, text width=\linewidth-16pt] {%
           \scriptsize\textbf{\color{amberwarn}Why is Exp.~B ROC-AUC 0.545?}\\[2pt]
-          Q1 hazard includes customer noise $\sigma=0.75$ + monthly $\sigma=0.40$ (latent $R^2=13.8\%$). The theoretical \textbf{Bayes ceiling is ROC-AUC 0.549 / AP 0.178} --- Model B is near-optimal for this noisy DGP.
+          Q1 hazard includes customer noise $\sigma=0.75$ + monthly $\sigma=0.40$ (latent $R^2=13.8\%$). The theoretical \textbf{Bayes ceiling is ROC-AUC 0.549 / AP 0.178}; 9-seed AP stays stable in 0.165--0.206.
         };
       \end{tikzpicture}
     \end{column}
   \end{columns}
-
-  \slidefoot{Shared 7,000 / 1,500 / 1,500 customer split. Out-of-fold sigmoid calibration on train; 9-seed Exp.~B AP spans 0.165--0.206.}
 \end{frame}
 
 % =========================================================================
-% SLIDE 8: SEGMENTATION & PERSONA PLAYBOOK
+% SLIDE 9: CUSTOMER SEGMENTATION
 % =========================================================================
-\begin{frame}[t]{Five stable K-Means segments (ARI 0.952) place 102 of 150 top-risk contacts in Payroll Interruption}
+\begin{frame}[t]{Customer Segmentation}
   \setlength{\tabcolsep}{4pt}
-  \renewcommand{\arraystretch}{1.12}
-  \scriptsize
-  \begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}p{0.21\textwidth}rr>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}@{}}
+  \renewcommand{\arraystretch}{1.18}
+  \vspace{0.08cm}
+  \footnotesize
+  \begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}p{0.22\textwidth}rr>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}@{}}
     \toprule
-    \textbf{Segment ($K=5$)} & \textbf{Test $n$} & \textbf{Churn} & \textbf{Defining Signal} & \textbf{Targeted Retention Action} \\
+    \textbf{Segment ($K=5$)} & \textbf{Test $n$} & \textbf{Churn} & \textbf{Defining Signal} & \textbf{Retention Action} \\
     \midrule
     \color{hustred}0 · Payroll interruption & \textbf{105} & \textbf{\color{hustred}25.7\%} & Inflow $-83.9\%$; 102/150 top-risk & Verify salary routing; assist restoring direct deposit \\
-    \addlinespace[3pt]
+    \addlinespace[4pt]
     1 · Established active & 799 & 11.4\% & 38 Q4 txns; high balance & Maintain service; targeted card/savings offer \\
-    \addlinespace[3pt]
-    2 · Regular account use & 211 & 12.8\% & 30 Q4 txns; \textbf{€0 median bal.} & Low-cost monitoring; escalate only on flow drop \\
-    \addlinespace[3pt]
+    \addlinespace[4pt]
+    2 · Regular account use & 211 & 12.8\% & 30 Q4 txns; \textbf{€0 median bal.} & Standard monitoring; escalate on flow drop \\
+    \addlinespace[4pt]
     3 · Low recent engagement & 334 & 11.7\% & 13 Q4 txns; 7d recency & Guided digital reactivation within 30 days \\
-    \addlinespace[3pt]
+    \addlinespace[4pt]
     4 · Support backlog & 51 & 17.6\% & $\ge 1$ open Dec ticket & Resolve open case first; follow up after closure \\
     \bottomrule
   \end{tabular}
 
-  \vspace{0.26cm}
+  \vspace{0.35cm}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{0.48\textwidth}
-      \kpi{tealbank}{ARI = 0.952}{Median stability across 50 training bootstraps on the same 1,500 validation customers.}
+      \kpi{tealbank}{Bootstrap ARI = 0.952}{Median partition stability across 50 training resamples on the 1,500 validation customers.}
     \end{column}
     \begin{column}{0.49\textwidth}
-      \kpi{slate}{$\Delta$AP = $-$0.0001}{Adding cluster IDs as features to Model B (E6) adds no predictive gain --- clusters guide \emph{action}, not score.}
+      \kpi{slate}{E6 Test: $\Delta$AP = $-$0.0001}{Adding cluster IDs to Model B yields no predictive gain --- clusters guide \emph{action}, not risk score.}
     \end{column}
   \end{columns}
-
-  \slidefoot{K-Means fitted strictly on 7,000 training customers (10 behavioral features). Cross-seed switching (54\%) reflects re-randomized events, not algorithmic instability.}
 \end{frame}
 
 % =========================================================================
-% SLIDE 9: RETENTION ECONOMICS
+% SLIDE 10: RETENTION ECONOMICS
 % =========================================================================
-\begin{frame}[t]{Positive-net selection doubles expected return (€1,139.84 vs €505.54) in 24 of 27 scenarios}
+\begin{frame}[t]{Retention Economics}
   \setlength{\tabcolsep}{3.5pt}
+  \vspace{0.1cm}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{0.52\textwidth}
-      \includegraphics[width=\textwidth,height=5.25cm,keepaspectratio]{../../04_model_development/output/audit/retention/retention_sensitivity.pdf}
+      \includegraphics[width=\textwidth,height=5.6cm,keepaspectratio]{../../04_model_development/output/audit/retention/retention_sensitivity.pdf}
     \end{column}
     \begin{column}{0.46\textwidth}
-      \scriptsize
-      \textbf{\color{slate}\footnotesize Base Case (150 Contacts, €6, 20\% Uplift)}\\[4pt]
+      \textbf{\color{slate}\footnotesize Base Case (150 Contacts, €6/Contact, 20\% Uplift)}\\[6pt]
+      \footnotesize
       \begin{tabular}{@{}lrrr@{}}
         \toprule
         Policy & Contacts & Churners & Net (€) \\
@@ -376,93 +415,90 @@
         \bottomrule
       \end{tabular}
 
-      \vspace{0.22cm}
+      \vspace{0.3cm}
       \footnotesize
-      \textbf{\color{slate}Decision Insights:}
-      \begin{itemize}\setlength\itemsep{2.5pt}
-        \item Lists share 62 IDs: top-risk maximizes \textbf{churners found} (33); positive-net maximizes \textbf{margin protected} (break-even balance €75,200).
+      \textbf{\color{slate}Sensitivity Findings (27 Scenarios):}
+      \begin{itemize}\setlength\itemsep{3.5pt}
+        \item Lists share 62 IDs: top-risk maximizes \textbf{churners captured} (33); positive-net maximizes \textbf{margin protected} (break-even balance €75,200).
         \item Positive-net wins \textbf{24/27} scenarios; 3 scenarios (at 5\% uplift) select \textbf{no contact}.
-        \item At €12/contact, positive-net shrinks cleanly to \textbf{97 contacts} (€265.03 net).
+        \item At €12/contact, positive-net shrinks to \textbf{97 contacts} (€265.03 net).
       \end{itemize}
     \end{column}
   \end{columns}
-
-  \slidefoot{Value proxy per prevented churn: $€12 + 0.0025 \times \text{avg\_ending\_balance\_3m}$. Realized uplift must be measured in a controlled pilot (Slide 16).}
 \end{frame}
 
 % =========================================================================
-% SLIDE 10: CLOUD DEPLOYMENT & HARDENING
+% SLIDE 11: CLOUD DEPLOYMENT
 % =========================================================================
-\begin{frame}[t]{Keyless GitHub OIDC deploys non-root API and Streamlit apps behind Caddy HTTPS}
+\begin{frame}[t]{Cloud Deployment}
+  \vspace{0.1cm}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{0.60\textwidth}
-      \includegraphics[width=\textwidth,height=5.25cm,keepaspectratio]{../report/assets/diagrams/aws-deployment.pdf}
+      \includegraphics[width=\textwidth,height=5.6cm,keepaspectratio]{../report/assets/diagrams/aws-deployment.pdf}
     \end{column}
     \begin{column}{0.38\textwidth}
       \footnotesize
-      \textbf{\color{tealbank}Production Live Endpoints:}
-      \begin{itemize}\setlength\itemsep{2pt}
-        \item \href{https://churn.recruitai.io.vn/}{\texttt{churn.recruitai.io.vn}} (4 tabs)
+      \textbf{\color{tealbank}Live Endpoints (AWS Ohio, \texttt{t3.small}):}
+      \begin{itemize}\setlength\itemsep{3pt}
+        \item \href{https://churn.recruitai.io.vn/}{\texttt{churn.recruitai.io.vn}} (Streamlit)
         \item \href{https://churn.recruitai.io.vn/api/docs}{\texttt{/api/docs}} (FastAPI OpenAPI)
       \end{itemize}
-      \vspace{0.18cm}
-      \textbf{\color{slate}Security \& Reliability Controls:}
-      \begin{itemize}\setlength\itemsep{2.5pt}
-        \item \textbf{Keyless CI/CD:} OIDC $\to$ SSM (no SSH); SHA smoke check on \texttt{X-Capstone-Commit}.
-        \item \textbf{Hardened runtime:} Non-root (\texttt{uid 10001}), \texttt{cap\_drop: ALL}, memory/PID caps, HSTS + 64 KB cap.
-        \item \textbf{Integrity \& uptime:} Startup reproduces holdout scores (\texttt{atol=1e-12}); automatic release/image pruning prevents 20 GB disk fill; failed readiness triggers rollback.
+      \vspace{0.25cm}
+      \textbf{\color{slate}Engineering \& Security Controls:}
+      \begin{itemize}\setlength\itemsep{3.5pt}
+        \item \textbf{Keyless CI/CD:} GitHub OIDC $\to$ AWS SSM (no SSH); verifies \texttt{X-Capstone-Commit} SHA.
+        \item \textbf{Hardened containers:} Non-root (\texttt{uid 10001}), \texttt{cap\_drop: ALL}, memory/PID limits, IMDSv2 (\texttt{hop\_limit=1}), HSTS + 64 KB cap.
+        \item \textbf{Reliability:} Startup score verification (\texttt{atol=1e-12}), release/image pruning, and automatic rollback.
       \end{itemize}
     \end{column}
   \end{columns}
-
-  \slidefoot{AWS Ohio (\texttt{us-east-2}), single \texttt{t3.small} EC2 with IMDSv2 (\texttt{hop\_limit=1}) and encrypted 20 GB \texttt{gp3} volume provisioned via Terraform.}
 \end{frame}
 
 % =========================================================================
-% SLIDE 11: RUNTIME OOD HANDLING (DIRECTLY ANSWERS PROFESSOR!)
+% SLIDE 12: OUT-OF-DISTRIBUTION (OOD) HANDLING
 % =========================================================================
-\begin{frame}[t]{When inputs fall Out-of-Distribution, \texttt{POST /api/score} winsorizes edge cases and abstains on severe OOD}
+\begin{frame}[t]{Out-of-Distribution (OOD) Handling}
   \setlength{\tabcolsep}{3.5pt}
-  \renewcommand{\arraystretch}{1.12}
+  \renewcommand{\arraystretch}{1.18}
+  \vspace{0.05cm}
   \scriptsize
   \begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}@{}}
     \toprule
-    \textbf{Tier / Status} & \textbf{Trigger (Fitted on 7k Train)} & \textbf{Exact API Return} & \textbf{Operational Action} \\
+    \textbf{Tier / Status} & \textbf{Trigger (Fitted on 7k Train)} & \textbf{API Return (\texttt{POST /api/score})} & \textbf{Operational Action} \\
     \midrule
-    \color{hustred}Domain / Schema Error & Age $<18$, share $\notin[0,1]$, neg.~balance, \texttt{NaN/Inf}, unknown cat. & \textbf{HTTP 422} validation error (never enters model) & Reject payload; alert upstream data producer \\
-    \addlinespace[3pt]
+    \color{hustred}Domain / Schema Error & Age $<18$, share $\notin[0,1]$, neg.~balance, \texttt{NaN/Inf}, unknown cat. & \textbf{HTTP 422} validation error (never enters model) & Reject payload; alert data producer \\
+    \addlinespace[4pt]
     \color{tealbank}\texttt{in\_distribution} & All features $\in[p_1,p_{99}]$ and centroid dist.~$\le p_{95}$ & Calibrated \texttt{served\_probability}, \texttt{cluster\_id}, persona & \texttt{automated\_scoring}; eligible for ranking \\
-    \addlinespace[3pt]
+    \addlinespace[4pt]
     \color{amberwarn}\texttt{warning\_ood} & 1--2 features outside $[p_1,p_{99}]$ or centroid dist.~$\in(p_{95},p_{99.5}]$ & Winsorize skewed ratios to $[p_1,p_{99}]$; return clipped + raw score & \texttt{score\_with\_review\_flag}; verify context \\
-    \addlinespace[3pt]
-    \color{amberwarn}\texttt{degraded\_telemetry} & $\ge 2$ key behavioral ratios missing or $\ge 4$ optional inputs missing & \texttt{served\_probability = null}; \texttt{fallback = 0.129}; raw logged & \texttt{manual\_review}; pause outreach until logs recover \\
-    \addlinespace[3pt]
+    \addlinespace[4pt]
+    \color{amberwarn}\texttt{degraded\_telemetry} & $\ge 2$ key behavioral ratios missing or $\ge 4$ optional inputs missing & \texttt{served\_probability = null}; \texttt{fallback = 0.129}; raw logged & \texttt{manual\_review}; hold outreach until logs recover \\
+    \addlinespace[4pt]
     \color{hustred}\texttt{severe\_ood} & $\ge 3$ features outside $[p_{0.5},p_{99.5}]$, $>3\times$IQR ext., or dist.~$>p_{99.5}$ & \textbf{\texttt{served\_probability = null}}, \texttt{cluster\_id = null}, \texttt{fallback = 0.129} & \textbf{\texttt{abstain\_\allowbreak route\_to\_analyst}}; exclude from ranking, log OOD \\
     \bottomrule
   \end{tabular}
 
-  \vspace{0.18cm}
+  \vspace{0.25cm}
   \begin{tikzpicture}
-    \node[fill=softred, draw=hustred!40, rounded corners=3pt, inner sep=5.5pt, text width=\textwidth-14pt] {%
-      \scriptsize\textbf{\color{hustred}Why abstain instead of extrapolating?} A linear log-odds model outputs extreme probabilities on unclipped ratios, displacing genuine high-risk customers inside a fixed 150-contact budget.
+    \node[fill=softred, draw=hustred!40, rounded corners=3pt, inner sep=6.5pt, text width=\textwidth-16pt] {%
+      \scriptsize\textbf{\color{hustred}Why abstain on severe OOD?} Unclipped extreme ratios cause linear log-odds extrapolation, allowing corrupted records to displace valid high-risk customers inside a fixed 150-contact budget.
     };
   \end{tikzpicture}
-
-  \slidefoot{Implemented in \texttt{05\_model\_deployment/ood.py} and exposed via \texttt{POST /api/score} + \texttt{GET /api/customers/\{id\}}; verified by automated pytest tests.}
 \end{frame}
 
 % =========================================================================
-% SLIDE 12: Q2 MONITORING EVIDENCE
+% SLIDE 13: POST-DEPLOYMENT MONITORING (Q2)
 % =========================================================================
-\begin{frame}[t]{Q2 monitoring separates a 21.2\% login outage from financial shocks (71 payroll migrations)}
+\begin{frame}[t]{Post-Deployment Monitoring (Q2)}
   \setlength{\tabcolsep}{3.5pt}
+  \vspace{0.1cm}
   \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.55\textwidth}
-      \includegraphics[width=\textwidth,height=5.2cm,keepaspectratio]{../report/assets/monitoring_distributions.pdf}
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\textwidth,height=5.55cm,keepaspectratio]{../report/assets/monitoring_distributions.pdf}
     \end{column}
-    \begin{column}{0.43\textwidth}
-      \scriptsize
-      \textbf{\color{slate}\footnotesize Fixed 31 Mar Risk Set (1,307 Eligible)}\\[4pt]
+    \begin{column}{0.42\textwidth}
+      \textbf{\color{slate}\footnotesize Fixed 31 Mar Risk Set (1,307 Eligible)}\\[5pt]
+      \footnotesize
       \begin{tabular}{@{}lrrr@{}}
         \toprule
         Q2 Scenario & Events & AP & Recall@10\% \\
@@ -473,62 +509,59 @@
         \bottomrule
       \end{tabular}
 
-      \vspace{0.24cm}
+      \vspace{0.3cm}
       \footnotesize
-      \textbf{\color{slate}Diagnostic Contrast:}
-      \begin{itemize}\setlength\itemsep{3pt}
-        \item \textbf{\color{amberwarn}Telemetry scenario:} 277/1,307 (21.2\%) Apr logins missing, yet app txns stay identical (\textbf{5.14/cust}) $\to$ \textbf{fix logging, do not retrain}.
-        \item \textbf{\color{hustred}Financial scenario:} Payroll loss jumps from \textbf{0.39\%} to \textbf{13.89\%}; \textbf{71} survivors migrate into Cluster~0 (vs \textbf{2} normal).
+      \textbf{\color{slate}Scenario Contrast:}
+      \begin{itemize}\setlength\itemsep{4pt}
+        \item \textbf{\color{amberwarn}Telemetry outage:} 277/1,307 (21.2\%) Apr logins missing, while app txns stay flat (\textbf{5.14/cust}) $\to$ \textbf{fix ETL, do not retrain}.
+        \item \textbf{\color{hustred}Financial shock:} Payroll loss rises from \textbf{0.39\%} to \textbf{13.89\%}; \textbf{71} survivors migrate into Cluster~0 (vs \textbf{2} normal).
       \end{itemize}
     \end{column}
   \end{columns}
-
-  \slidefoot{Thresholds calibrated from 20 additional normal Q2 simulations (95th-percentile deviation). Executed outputs saved in \texttt{monitoring\_report.ipynb}.}
 \end{frame}
 
 % =========================================================================
-% SLIDE 13: DATA SHIFT TAXONOMY (DIRECTLY ANSWERS PROFESSOR!)
+% SLIDE 14: DATA SHIFT TAXONOMY
 % =========================================================================
-\begin{frame}[t]{Four banking data-shift regimes demand distinct responses --- never retrain on telemetry loss}
+\begin{frame}[t]{Data Shift Taxonomy}
   \setlength{\tabcolsep}{4pt}
-  \renewcommand{\arraystretch}{1.15}
-  \scriptsize
+  \renewcommand{\arraystretch}{1.22}
+  \vspace{0.1cm}
+  \footnotesize
   \begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
     \toprule
-    \textbf{Shift Regime} & \textbf{Statistical Mechanism} & \textbf{Production Diagnostic} & \textbf{Required Response} \\
+    \textbf{Shift Regime} & \textbf{Statistical Mechanism} & \textbf{Diagnostic Signal} & \textbf{Operational Response} \\
     \midrule
     \color{amberwarn}1. Telemetry / Pipeline Shift &
-    ETL or logging outage changes missingness/schema; customer behavior unchanged &
-    Missing logins spike (21.2\%) while completed app txns stay flat (5.14/cust) &
+    ETL or logging outage changes missingness/schema; behavior unchanged &
+    Missing logins spike (21.2\%) while app txns stay flat (5.14/cust) &
     \textbf{Do not retrain.} Trigger \texttt{degraded\_telemetry}, repair ETL, replay snapshot. \\
-    \addlinespace[4pt]
+    \addlinespace[5pt]
     \color{slate}2. Covariate Shift &
-    Input distribution $P(X)$ moves while $P(Y \mid X)$ remains stable &
-    Decile drift, rising K-Means centroid distance, elevated OOD rate, 71 segment migrations &
-    Enforce OOD abstention, audit segment migration, verify band calibration. \\
-    \addlinespace[4pt]
+    Input distribution $P(X)$ moves while $P(Y \mid X)$ stays stable &
+    Decile drift, rising centroid distance, elevated OOD rate, 71 migrations &
+    Enforce OOD abstention, audit segment migration, check band calibration. \\
+    \addlinespace[5pt]
     \color{tealbank}3. Prior / Label Shift &
-    Churn prevalence $P(Y)$ changes (e.g., rival promo wave) with stable $P(X \mid Y)$ &
-    Mean predicted prob.~diverges from observed rate while AP / ROC-AUC holds &
-    Recalibrate sigmoid intercept / Platt scaling first before full retraining. \\
-    \addlinespace[4pt]
+    Churn prevalence $P(Y)$ changes with stable $P(X \mid Y)$ &
+    Mean predicted prob.~diverges from observed rate while AP holds &
+    Recalibrate sigmoid intercept / Platt scaling before full retraining. \\
+    \addlinespace[5pt]
     \color{hustred}4. Concept Drift &
-    True relationship $P(Y \mid X)$ changes (drivers of churn evolve) &
-    AP $\le$ baseline and Recall@10\% $\le$ 10\% across \textbf{2 clean labeled quarters} &
-    Retrain candidate on rolling quarters; gate via shadow \& champion--challenger. \\
+    True relationship $P(Y \mid X)$ shifts (churn drivers change) &
+    AP $\le$ baseline and Recall@10\% $\le$ 10\% across \textbf{2 clean quarters} &
+    Retrain on rolling quarters; promote via shadow \& champion--challenger. \\
     \bottomrule
   \end{tabular}
-
-  \slidefoot{Separating data-quality alerts from model-degradation alerts prevents poisoning models by retraining on broken telemetry.}
 \end{frame}
 
 % =========================================================================
-% SLIDE 14: END-TO-END MODEL LIFECYCLE (HAND-BUILT TIKZ PIPELINE!)
+% SLIDE 15: END-TO-END MODEL LIFECYCLE
 % =========================================================================
-\begin{frame}[t]{A seven-stage gated lifecycle governs every model from ledger checks to rollback}
-  \vspace{0.05cm}
+\begin{frame}[t]{End-to-End Model Lifecycle}
+  \vspace{0.22cm}
   \begin{center}
-  \begin{tikzpicture}[node distance=1.05cm and 0.48cm]
+  \begin{tikzpicture}[node distance=1.08cm and 0.48cm]
     % Row 1: Stages 1 -> 2 -> 3 -> 4
     \node[lcstage=slate] (s1) {\textbf{\color{slate}1. Data Contract}\\[2pt]
       Deduplicate keys, keep \texttt{NA}+flag, cent-level ledger checks.};
@@ -559,110 +592,57 @@
     \node[lcgate, text=hustred, align=center] at ([yshift=0.22cm]$(s6.north west)!0.5!(s7.north east)$) {Concept\\drift};
     \draw[lcarr] (s7) -- (s8);
 
-    % Feedback loop 1: Stage 7 -> Stage 3 (retraining with new labeled quarters)
-    \draw[lcarr, dashed, color=tealbank] (s7.north) -- ++(0,0.58) -| node[pos=0.25, above, lcgate, text=tealbank] {New labeled quarters} (s3.south);
+    % Feedback loop 1: Stage 7 -> Stage 3
+    \draw[lcarr, dashed, color=tealbank] (s7.north) -- ++(0,0.60) -| node[pos=0.25, above, lcgate, text=tealbank] {New labeled quarters} (s3.south);
 
-    % Feedback loop 2: Stage 6 -> Stage 1 (routed cleanly outside left margin, zero overlap)
-    \coordinate (etlb) at ($(s6.south)+(0,-0.40cm)$);
+    % Feedback loop 2: Stage 6 -> Stage 1
+    \coordinate (etlb) at ($(s6.south)+(0,-0.44cm)$);
     \coordinate (etll) at ($(s8.west)+(-0.34cm,0)$);
     \draw[lcarr, dashed, color=amberwarn] (s6.south) -- (etlb) -- (etlb -| etll) |- (s1.west);
     \node[lcgate, text=amberwarn, anchor=north] at ($(etlb)!0.5!(etlb -| etll)$)
       {Telemetry outage $\to$ fix upstream ETL (do not retrain)};
   \end{tikzpicture}
   \end{center}
-
-  \slidefoot{Every stage enforces an automated pass/fail gate: broken ledgers block publication, broken scores fail startup, and unhealthy deploys auto-rollback.}
 \end{frame}
 
 % =========================================================================
-% SLIDE 15: LIVE DEMO & VERIFICATION WALKTHROUGH
+% SLIDE 16: CONCLUSION & NEXT STEPS
 % =========================================================================
-\begin{frame}[t]{Live verification covers all four dashboard views and OOD abstention on \texttt{/api/docs}}
+\begin{frame}[t]{Conclusion \& Next Steps}
+  \vspace{0.1cm}
   \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.32\textwidth}
-      \begin{tikzpicture}
-        \node[draw=tealbank!60, fill=softteal, rounded corners=3pt, inner sep=8pt, text width=\linewidth-18pt, minimum height=4.65cm, align=left] {%
-          \pill{tealbank}{DEMO 1 · OVERVIEW \& 360}\\[8pt]
-          \footnotesize\textbf{URL:} \href{https://churn.recruitai.io.vn/}{\texttt{churn.recruitai.io.vn}}\\[6pt]
-          \scriptsize
-          \begin{itemize}\setlength\itemsep{4pt}
-            \item Verify all 5 segments display actionable guidance (zero \texttt{None} rows).
-            \item Inspect customer \textbf{\texttt{15619343}}: 12-month txn/inflow history, payroll interruption, and OOD status.
-          \end{itemize}
-        };
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \begin{tikzpicture}
-        \node[draw=slate!40, fill=softbg, rounded corners=3pt, inner sep=8pt, text width=\linewidth-18pt, minimum height=4.65cm, align=left] {%
-          \pill{slate}{DEMO 2 · PLANNER \& Q2}\\[8pt]
-          \footnotesize\textbf{Tabs:} Campaign \& Monitoring\\[6pt]
-          \scriptsize
-          \begin{itemize}\setlength\itemsep{4pt}
-            \item Base case (150, €6, 20\%): \textbf{€1,139.84} vs \textbf{€505.54}.
-            \item Raise cost to \textbf{€12} $\to$ drops cleanly to \textbf{97 contacts} (€265.03).
-            \item Compare Q2 \textbf{Telemetry} vs \textbf{Financial} alerts.
-          \end{itemize}
-        };
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \begin{tikzpicture}
-        \node[draw=hustred!50, fill=softred, rounded corners=3pt, inner sep=8pt, text width=\linewidth-18pt, minimum height=4.65cm, align=left] {%
-          \pill{hustred}{DEMO 3 · LIVE OOD API}\\[8pt]
-          \footnotesize\textbf{URL:} \href{https://churn.recruitai.io.vn/api/docs}{\texttt{/api/docs}}\\[6pt]
-          \scriptsize
-          \begin{itemize}\setlength\itemsep{4pt}
-            \item Call \texttt{POST /api/score} default $\to$ \texttt{in\_distribution}.
-            \item Send \texttt{inflow\_change: 25}, \texttt{unresolved\_issues: 50} $\to$ \textbf{\texttt{severe\_ood}}, \texttt{served\_probability: null}, \texttt{fallback: 0.129}.
-            \item Send \texttt{age: 12} $\to$ \textbf{HTTP 422}.
-          \end{itemize}
-        };
-      \end{tikzpicture}
-    \end{column}
-  \end{columns}
-
-  \slidefoot{Automated quality gate: 90 pytest tests (data, cleaning, features, models, audit, API, OOD, dashboard, monitoring) + deploy/rollback/pruning shell test.}
-\end{frame}
-
-% =========================================================================
-% SLIDE 16: NEXT STEP (PILOT) & TEAM OWNERSHIP — CONCRETE ACTION CLOSE
-% =========================================================================
-\begin{frame}[t]{Next step: validate uplift in a three-arm randomized pilot before scaling outreach}
-  \setlength{\tabcolsep}{3.5pt}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{0.49\textwidth}
-      \includegraphics[width=\textwidth,height=4.45cm,keepaspectratio]{../report/assets/diagrams/retention-pilot.pdf}
-      \vspace{0.12cm}
-
-      {\scriptsize\color{slate}\textbf{Decision rule:} Scale positive-net outreach only if incremental net contribution beats usual service with a positive confidence interval at quarter end.\par}
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \scriptsize
-      \textbf{\color{hustred}\footnotesize Team Ownership \& Contributions}\\[4pt]
-      \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.44\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}r@{}}
-        \toprule
-        Member & Primary Scope & Share \\
-        \midrule
-        \textbf{Lê Nguyễn Phước Thành} & \textbf{Team Lead}, Modeling, AWS/OOD, Report & \textbf{25\%} \\
-        Trần Quang Hưng & Features, Monitoring, Slides & 20\% \\
-        Nguyễn Hải Dương & EDA, Retention Sim, QA & 19\% \\
-        Trương Minh Phúc & Data Gen, KPIs, Cleaning & 18\% \\
-        Đỗ Hoàng Nam Khánh & Segmentation, LaTeX Draft & 18\% \\
-        \bottomrule
-      \end{tabular}
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{slate}\footnotesize Key Takeaways}\\[6pt]
+      \footnotesize
+      \begin{itemize}\setlength\itemsep{5pt}
+        \item \textbf{Financial signals matter:} Payroll interruption and inflow decline surface Silent Churn missed by login counts alone (+0.0293 AP in 15/15 folds).
+        \item \textbf{Value-aware targeting:} Positive-net selection more than doubles expected return (€1,139.84 vs €505.54) and adapts cleanly when outreach costs rise.
+        \item \textbf{Production resilience:} Live AWS deployment pairs 4-tier OOD abstention (\texttt{POST /api/score}) with telemetry-aware Q2 monitoring and a 7-stage gated lifecycle.
+        \item \textbf{Key limitation:} Q1/Q2 outcomes and 20\% uplift are simulated; real incremental effect requires a controlled bank pilot.
+      \end{itemize}
       \vspace{0.25cm}
       \begin{tikzpicture}
-        \node[fill=softbg, draw=hustred!40, rounded corners=3pt, inner sep=6pt, text width=\linewidth-14pt] {%
-          \scriptsize\textbf{\color{hustred}Live Artifacts Ready for Q\&A:}\\
-          Dashboard: \href{https://churn.recruitai.io.vn/}{\texttt{churn.recruitai.io.vn}} \quad·\quad
-          API: \href{https://churn.recruitai.io.vn/api/docs}{\texttt{/api/docs}}
+        \node[fill=softbg, draw=rulegray, rounded corners=3pt, inner sep=6pt, text width=\linewidth-14pt] {%
+          \scriptsize\textbf{\color{tealbank}Live Deployment:}\quad
+          \href{https://churn.recruitai.io.vn/}{\texttt{churn.recruitai.io.vn}} \quad·\quad
+          \href{https://churn.recruitai.io.vn/api/docs}{\texttt{/api/docs}}
         };
       \end{tikzpicture}
     \end{column}
-  \end{columns}
+    \begin{column}{0.49\textwidth}
+      \textbf{\color{slate}\footnotesize Proposed Randomized Pilot}\\[6pt]
+      \includegraphics[width=\textwidth,height=4.55cm,keepaspectratio]{../report/assets/diagrams/retention-pilot.pdf}
+      \vspace{0.15cm}
 
-  \slidefoot{HUST · SoICT · Course IT4063E · Faculty Advisor: Bùi Quốc Trung. Ready for live demo and defense questions.}
+      {\scriptsize\color{slate}\textbf{Promotion gate:} Scale positive-net outreach only if incremental net contribution beats usual service with a positive confidence interval on dated real outcomes.\par}
+    \end{column}
+  \end{columns}
 \end{frame}
+
+% =========================================================================
+% SLIDE 17: THANK YOU (OFFICIAL HUST END SLIDE)
+% =========================================================================
+\hidePageNumber
+\hustthankyou
 
 \end{document}
