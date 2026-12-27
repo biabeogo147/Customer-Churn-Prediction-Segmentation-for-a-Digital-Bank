@@ -13,7 +13,7 @@ Cập nhật ngày 10/12/2026. Bản Silent Churn v2 bổ sung dòng tiền và 
 | 5. Phát triển mô hình | Đã kiểm chứng trên v2 | Có baseline, khoảng bootstrap test, phân tích nhóm khách, kiểm tra seed, độ bền cụm và 27 kịch bản giữ chân. [Chỉ mục kết quả](../04_model_development/output/audit/README.md) |
 | 6. Triển khai | Đã xác minh AWS, OOD và CI/CD | Caddy phục vụ HTTPS (kèm security headers và giới hạn kích thước request) trên EC2 ở Ohio. API bổ sung endpoint `POST /score` có cơ chế sàng lọc OOD 4 mức và cache mô phỏng chiến dịch; container chạy non-root và `deploy.sh` tự dọn release/image cũ. [Dashboard](https://churn.recruitai.io.vn/) · [API](https://churn.recruitai.io.vn/api/docs) · [Hướng dẫn](../05_model_deployment/README.md) |
 | 7. Giám sát | Đã tái tạo Q2 và chạy lưu notebook | So sánh phân phối train với ba nhóm tháng 6, hiệu năng từ điểm chốt 31/03, phân loại data shift và cảnh báo dựa trên 20 lần chạy bình thường. Đã chạy và lưu sẵn đầu ra trong [Notebook](../06_model_monitoring/monitoring_report.ipynb). [Phương pháp và đầu ra](../06_model_monitoring/README.md) |
-| 8. Báo cáo và thuyết trình | Hoàn tất PDF báo cáo và slide Beamer | [PDF báo cáo](report/main.pdf) gồm bìa, Executive Summary, mục lục, 8 chương (bổ sung vòng đời mô hình, xử lý OOD, mở rộng đặc trưng, bảng phân công nhóm) và 2 phụ lục. Slide thuyết trình theo mẫu HUST Beamer nằm tại [slides.pdf](presentation/slides.pdf). |
+| 8. Báo cáo và thuyết trình | Hoàn tất PDF báo cáo và slide PPTX/PDF | [PDF báo cáo](report/main.pdf) gồm bìa, Executive Summary, mục lục, 8 chương (bổ sung vòng đời mô hình, xử lý OOD, mở rộng đặc trưng, bảng phân công nhóm) và 2 phụ lục. Slide thuyết trình theo mẫu HUST nằm tại [slides.pptx](presentation/slides.pptx) và [slides_v2.pdf](presentation/slides_v2.pdf). |
 
 ## Kết quả đã xác minh với seed 42
 
@@ -48,5 +48,5 @@ B và phân cụm dùng lịch sử cùng kỳ được tạo lại trong v2. K�
 ## Module 8
 
 - **Báo cáo tiếng Anh.** Đã build PDF đầy đủ (gồm trang bìa, Executive Summary, mục lục, Chương 1–8 có bổ sung phân công nhóm, mở rộng đặc trưng, xử lý OOD, vòng đời mô hình và hai phụ lục). Các số liệu chính được đối chiếu với EDA, ablation, các bảng phân cụm, kết quả chiến dịch và monitoring Q2. [Kế hoạch và bằng chứng](project-management/plans/2026-12-09-module-8-final-report.md)
-- **Slide thuyết trình.** Đã xây dựng bộ slide 16:9 theo chuẩn HUST Beamer tại [docs/presentation/slides.pdf](presentation/slides.pdf).
+- **Slide thuyết trình.** Đã xây dựng bộ slide 16:9 theo chuẩn HUST (định dạng PowerPoint có thể chỉnh sửa [docs/presentation/slides.pptx](presentation/slides.pptx) và bản PDF [docs/presentation/slides_v2.pdf](presentation/slides_v2.pdf)).
 - **Khuyến nghị giữ chân.** Chương 8 nối tín hiệu từng phân khúc với hành động và KPI, trình bày cách chia ngân sách và đề xuất thử nghiệm ngẫu nhiên ba nhóm để đo hiệu quả thực tế. [Nguồn Chương 8](report/chapters/08-final-report-and-presentation.tex)

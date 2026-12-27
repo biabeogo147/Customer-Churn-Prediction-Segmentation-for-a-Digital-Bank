@@ -116,8 +116,8 @@
           {\small Outreach policy simulation and AWS HTTPS deployment.}
         \item \textbf{OOD Handling, Monitoring and Lifecycle}\\
           {\small Runtime OOD contract, Q2 drift scenarios, data shift, and lifecycle gates.}
-        \item \textbf{Demonstration and Conclusion}\\
-          {\small Live verification steps, achievements, and limitations.}
+        \item \textbf{Demonstration, Future Work and Conclusion}\\
+          {\small Live verification, randomized pilot plan, achievements, and limitations.}
       \end{enumerate}
     \end{column}
   \end{columns}
@@ -605,7 +605,33 @@
 \end{frame}
 
 % =========================================================================
-% SLIDE 19: CONCLUSION AND LIMITATIONS
+% SLIDE 19: PROPOSED FUTURE WORK AND PILOT
+% =========================================================================
+\begin{frame}[t]{Proposed Future Work and Pilot}
+  \vspace{0.05cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.51\textwidth}
+      \includegraphics[width=\textwidth,height=4.45cm,keepaspectratio]{../report/assets/diagrams/retention-pilot.pdf}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \footnotesize
+      \textbf{\small Next steps before scaling outreach}
+      \vspace{3pt}
+      \begin{itemize}\setlength\itemsep{3pt}
+        \item \textbf{Dated real holdout:} validate ranking (AP, Recall@budget) and band calibration on real dated churn events.
+        \item \textbf{Three arm randomized pilot:} compare top risk and positive net arms against usual service under equal capacity.
+        \item \textbf{Segment uplift estimation:} replace the uniform 20\% assumption with measured per segment response and real cost.
+        \item \textbf{Feature store v3:} add event level external transfer, card breadth, deposit maturity, and mobile friction signals.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.10cm}
+  \footnotesize
+  \textbf{Promotion gate:} scale positive net outreach only when incremental net contribution beats usual service with a positive confidence interval at quarter end.
+\end{frame}
+
+% =========================================================================
+% SLIDE 20: CONCLUSION AND LIMITATIONS
 % =========================================================================
 \begin{frame}[t]{Conclusion and Limitations}
   \small
@@ -617,27 +643,13 @@
     \item \textbf{Monitoring and lifecycle:} Q2 simulation distinguishes telemetry outages from financial shocks inside a 7 stage gated lifecycle.
   \end{itemize}
   \vspace{0.12cm}
-  \textbf{Limitations:} quarterly churn labels and the 20\% intervention uplift are simulated; real incremental value must be verified in a three arm randomized pilot before scaling outreach.
+  \textbf{Limitations:} quarterly churn labels and the 20\% intervention uplift are simulated; real incremental value must be verified in the proposed randomized pilot before scaling outreach.
 \end{frame}
 
 % =========================================================================
-% SLIDE 20: THANK YOU (OFFICIAL HUST BLUE END SLIDE)
+% SLIDE 21: THANK YOU (OFFICIAL HUST BLUE END SLIDE)
 % =========================================================================
 \hidePageNumber
 \hustthankyou
-
-% =========================================================================
-% SLIDE 21: BACKUP
-% =========================================================================
-\showPageNumber
-\begin{frame}[t]{Backup: Proposed Randomized Pilot}
-  \vspace{0.08cm}
-  \begin{center}
-    \includegraphics[width=0.80\textwidth,height=4.25cm,keepaspectratio]{../report/assets/diagrams/retention-pilot.pdf}
-  \end{center}
-  \vspace{0.16cm}
-  \small
-  \textbf{Evaluation rule:} compare incremental churn reduction and net contribution against usual service across all assigned customers at quarter end. Scale positive net outreach only when the confidence interval stays positive.
-\end{frame}
 
 \end{document}

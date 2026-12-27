@@ -36,7 +36,7 @@ An end-to-end Business Analytics capstone project covering synthetic banking dat
 | **5. Model Development** | [04_model_development/](04_model_development/) | Experiment A/B classifiers, K-Means segmentation, 27-scenario retention policy audit ([audit index](04_model_development/output/audit/README.md)) |
 | **6. Model Deployment** | [05_model_deployment/](05_model_deployment/), [infra/aws/](infra/aws/) | FastAPI + OOD guardrails (`ood.py`), Streamlit 4-tab app, Docker Compose, Caddy HTTPS, Terraform EC2, GitHub OIDC CI/CD |
 | **7. Model Monitoring** | [06_model_monitoring/](06_model_monitoring/) | Q2 continuation simulator, drift & migration checks, executed [monitoring_report.ipynb](06_model_monitoring/monitoring_report.ipynb) |
-| **8. Report & Slides** | [docs/report/](docs/report/), [docs/presentation/](docs/presentation/) | Standalone LaTeX report ([main.pdf](docs/report/main.pdf)) and HUST Beamer defense slides ([slides.pdf](docs/presentation/slides.pdf)) |
+| **8. Report & Slides** | [docs/report/](docs/report/), [docs/presentation/](docs/presentation/) | Standalone LaTeX report ([main.pdf](docs/report/main.pdf)) and presentation slides ([slides.pptx](docs/presentation/slides.pptx), [slides_v2.pdf](docs/presentation/slides_v2.pdf)) |
 
 ---
 
