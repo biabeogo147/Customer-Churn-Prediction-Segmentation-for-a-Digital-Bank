@@ -1,0 +1,4 @@
+-r 04_model_development/requirements.txt
+-r 05_model_deployment/requirements-api.txt
+-r 05_model_deployment/requirements-dashboard.txt
+httpx==0.28.1

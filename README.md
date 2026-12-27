@@ -42,9 +42,9 @@ An end-to-end Business Analytics capstone project covering synthetic banking dat
 
 ## Quickstart & Reproduction
 
-### 1. Run Data, EDA, Cleaning & Modeling Pipeline (Python 3.12)
+### 1. Run Data, EDA, Cleaning, Modeling & Monitoring Pipeline (Python 3.12)
 ```bash
-python -m pip install -r 04_model_development/requirements.txt
+python -m pip install -r requirements.txt
 python 00_data_generation/generate_synthetic.py --seed 42
 python 01_eda/analyze_raw_pilot.py
 python 01_eda/analyze_kaggle_profiles.py
@@ -54,6 +54,7 @@ python 03_feature_engineering/build_features.py
 python 04_model_development/train_classifiers.py
 python 04_model_development/segment.py
 python 04_model_development/build_retention.py
+python 06_model_monitoring/run_monitoring.py
 python -m pytest -q
 ```
 
@@ -73,7 +74,7 @@ docker compose run --rm monitor
 
 ---
 
-## Team Members & Responsibilities (IT4063E — HUST / SoICT)
+## Team Members & Responsibilities (Group 17 · IT4063E — HUST / SoICT)
 
 **Faculty Advisor:** Bùi Quốc Trung
 
