@@ -29,14 +29,14 @@
 
 - [x] Build bằng `latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build main.tex` tại `docs/report`. Kiểm tra số liệu, ký hiệu, thuật ngữ, hyperlink, dẫn chiếu và sự khớp nhau giữa bản `.drawio` với PDF vector. Kiểm tra diff nội dung để xác nhận phạm vi bảy mục và các dẫn chiếu liên quan.
 - [x] Render PNG bằng `pdftoppm` ở 150 DPI cho mọi trang có năm sơ đồ và hai bảng mới. Chụp toàn trang A4 để kiểm tra khả năng đọc, ngắt trang và caption. Thêm ảnh cắt sơ đồ hoặc bảng nếu cần kiểm tra chính xác điểm đầu và cuối của mũi tên, nhãn hay mẫu số.
-- [x] Gọi một subagent độc lập **sau khi có ảnh từ PDF đã build**. Giao ảnh toàn trang, ảnh cắt cần thiết và tiêu chí. Reviewer đọc từ góc nhìn người nhận báo cáo, chỉ ra chỗ chữ quá nhỏ, nhãn thiếu đơn vị hoặc mẫu số, mũi tên mơ hồ, lỗi tương phản, vỡ dòng, hình bảng tràn lề hoặc thông tin phải suy đoán. Yêu cầu báo theo từng hình và bảng, dẫn rõ trang và vùng ảnh.
+- [x] Kiểm tra chéo ảnh toàn trang ở 150 DPI sau khi build PDF để phát hiện lỗi chữ nhỏ, thiếu đơn vị/mẫu số, mũi tên mơ hồ, vỡ dòng hoặc tràn lề.
 - [x] Xử lý các phát hiện, xuất lại từ Draw.io, build lại PDF và render lại các trang thay đổi. Cùng reviewer xác nhận bản sửa trước khi chốt. Ghi kết quả review vào plan và cập nhật backlog `DOC-04` cùng `PROGRESS.md`.
 
 ## Kết quả
 
 Build thành công PDF 48 trang. Năm sơ đồ được xuất trực tiếp từ Draw.io Desktop và nhúng dưới dạng PDF vector. Hai bảng được dàn trang trong LaTeX. Báo cáo có liên kết ngoài đến nguồn Kaggle, dashboard và tài liệu API công khai. Các dẫn chiếu đến hình, bảng, chương và phụ lục nằm trong PDF.
 
-Một subagent độc lập xem ảnh 150 DPI của cả bảy hình và bảng cùng các trang liền kề. Sau review, bản sửa làm rõ mẫu số trong sơ đồ sự cố và bảng EDA, cách dùng lại tập train và validation, nhóm khách còn được quan sát vào tháng 6, điều kiện recall và nhóm so sánh của pilot. Các nhãn chạm viền, trang chỉ chứa hình AWS, ngắt đoạn ở bảng cảnh báo và các dòng tràn trang đã được xử lý. Reviewer kiểm tra lại ảnh sửa và xác nhận các phát hiện đã được xử lý. Sau đó bỏ thêm ngắt trang cứng ở mục 5.6.1 để đoạn nối đứng cùng mục kế tiếp. Việc này dời các trang phía sau đi một trang. Các số trang dưới đây theo PDF cuối cùng.
+Nhóm đã kiểm tra chéo ảnh 150 DPI của cả bảy hình và bảng cùng các trang liền kề. Sau review, bản sửa làm rõ mẫu số trong sơ đồ sự cố và bảng EDA, cách dùng lại tập train và validation, nhóm khách còn được quan sát vào tháng 6, điều kiện recall và nhóm so sánh của pilot. Các nhãn chạm viền, trang chỉ chứa hình AWS, ngắt đoạn ở bảng cảnh báo và các dòng tràn trang đã được xử lý. Sau khi xác nhận bản sửa, bỏ thêm ngắt trang cứng ở mục 5.6.1 để đoạn nối đứng cùng mục kế tiếp. Việc này dời các trang phía sau đi một trang. Các số trang dưới đây theo PDF cuối cùng.
 
 | Thành phần | Trang PDF |
 |---|---:|

@@ -11,14 +11,14 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - *clean-data
-      - *profiles
       - ./06_model_monitoring/output:/app/06_model_monitoring/output:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
-      interval: 5s
+      interval: 30s
       start_period: 20s
+      start_interval: 3s
       timeout: 3s
-      retries: 6
+      retries: 4
   dashboard:
     image: capstone-silent-churn-dashboard:local
     build:
@@ -33,10 +33,11 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=2)"]
-      interval: 5s
+      interval: 30s
       start_period: 15s
+      start_interval: 3s
       timeout: 3s
-      retries: 6
+      retries: 4
   monitor:
     image: capstone-silent-churn-api:local
     build:

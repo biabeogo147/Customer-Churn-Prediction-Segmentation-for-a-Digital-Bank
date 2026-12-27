@@ -47,10 +47,13 @@ test results remain limited to the saved holdout.
       Holdout totals and segment profiles with observed rates. \\
 
       \texttt{GET /customers/\{id\}} &
-      Saved score, segment, behavioral observations and monthly history. \\
+      Saved score, segment, runtime OOD diagnostics, behavioral observations and monthly history. \\
+
+      \texttt{POST /score} &
+      Single-customer scoring with domain validation and four-tier OOD screening and fallback. \\
 
       \texttt{POST /retention/simulate} &
-      Expected returns and selected customer IDs under specified assumptions. \\
+      Expected returns and selected customer IDs under specified assumptions (cached per parameter set). \\
 
       \texttt{GET /monitoring} &
       Latest validated scenario results from Module 7. \\
@@ -107,11 +110,82 @@ for quarters with available outcome labels.
 }{}
 
 
+\section{Runtime Out-of-Distribution (OOD) Handling}
+
+Linear and centroid-based models can extrapolate unreliably when an incoming
+customer record contains corrupted values, severe telemetry gaps, extreme ratio
+spikes or an unseen behavioral regime. Rather than silently returning an
+overconfident probability and letting it consume retention budget, the API
+implements an explicit four-tier OOD screening layer in \texttt{POST /score}
+(and exposes diagnostics on \texttt{GET /customers/\{id\}}).
+
+All empirical OOD thresholds are fitted strictly on the 7,000-customer training
+partition at startup so no validation or holdout information leaks into runtime
+decisions. Specifically, the service computes training quantiles
+($p_{0.5}, p_{1}, p_{99}, p_{99.5}$) and interquartile ranges (IQR) for each
+continuous predictor, alongside the 95th and 99.5th percentiles of Euclidean
+distance to the nearest K-means centroid in standardized space. Incoming
+requests pass through the five-state decision contract in Table~\ref{tab:ood-contract}.
+
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{4pt}
+  \begin{threeparttable}
+    \caption{Runtime input validation and four-tier OOD response contract.}
+    \label{tab:ood-contract}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}@{}}
+      \toprule
+      Tier / Status & Detection Condition & Returned Score \& Segment & Operational Decision \\
+      \midrule
+      Domain / Schema Violation (HTTP~422) &
+      Invalid range (e.g., age $<18$, share $\notin [0,1]$, negative balance), \texttt{NaN}/\texttt{Inf}, or unseen category &
+      Rejected before model execution; structured validation error &
+      Block malformed payload; alert upstream data producer. \\
+      \tablerowseparator
+      {\footnotesize\texttt{in\_distribution}} &
+      All features inside training $[p_1, p_{99}]$ and centroid distance $\le p_{95}$ &
+      Calibrated probability, K-means cluster ID and persona &
+      {\footnotesize\texttt{automated\_scoring}}; eligible for campaign ranking. \\
+      \tablerowseparator
+      {\footnotesize\texttt{warning\_ood}} &
+      1--2 features outside $[p_1, p_{99}]$ or centroid distance in $(p_{95}, p_{99.5}]$ &
+      Skewed ratios winsorized to training $[p_1, p_{99}]$ before scoring; raw and clipped scores returned &
+      {\footnotesize\texttt{score\_with\_review\_flag}}; verify context before outreach. \\
+      \tablerowseparator
+      {\footnotesize\texttt{degraded\_telemetry}} &
+      $\ge 2$ key behavioral ratios missing or $\ge 4$ optional predictors missing &
+      {\footnotesize\texttt{served\_probability = null}}; training base-rate fallback ($0.129$); raw score logged for audit &
+      {\footnotesize\texttt{manual\_review}}; hold automated outreach until logging recovers. \\
+      \tablerowseparator
+      {\footnotesize\texttt{severe\_ood}} &
+      $\ge 3$ features outside $[p_{0.5}, p_{99.5}]$, extreme extrapolation ($>3\times\text{IQR}$ beyond $p_{99.5}$ or ratio $>10$), or centroid distance $> p_{99.5}$ &
+      {\footnotesize\texttt{served\_probability = null}}; {\footnotesize\texttt{cluster\_id = null}} (unassigned); fallback $= 0.129$; OOD feature list returned &
+      {\footnotesize\texttt{abstain\_\allowbreak route\_to\_analyst}}; exclude from automated ranking, log OOD rate, route to analyst. \\
+      \bottomrule
+    \end{tabular}
+    \begin{tablenotes}[flushleft]
+      \footnotesize\raggedright
+      \item[] \textit{Note.} Training base-rate fallback equals the observed Q1 prevalence on the
+      7,000-customer training partition. Abstention guarantees that extrapolated scores never
+      displace valid high-risk customers inside the fixed 150-contact budget.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
 \section{Docker and Cloud Deployment}
 
 Terraform provisions one \texttt{t3.small} EC2 instance
-in AWS Ohio under the AWS Free Plan. Caddy redirects
-HTTP requests to HTTPS. Figure~\ref{fig:aws-deployment}
+in AWS Ohio under the AWS Free Plan with IMDSv2 enforced
+(\texttt{http\_put\_response\_hop\_limit = 1}) and an encrypted
+20~GB \texttt{gp3} root volume. Both application containers run
+as an unprivileged non-root user (\texttt{uid 10001}) with Linux
+capabilities dropped, memory/PID limits, and 30-second health
+checks. Caddy redirects HTTP to HTTPS, sets security headers
+(HSTS, \texttt{nosniff}, \texttt{X-Frame-Options: DENY}), caps
+request bodies at 64~KB, and exposes the deployed commit SHA.
+The release script retains only the current and previous releases
+and prunes older Docker images and build cache after each healthy
+rollout to prevent disk exhaustion. Figure~\ref{fig:aws-deployment}
 summarizes the public access path and deployment process.
 
 \begin{figure}[H]

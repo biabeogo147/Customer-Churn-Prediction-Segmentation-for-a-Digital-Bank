@@ -2,9 +2,13 @@
 
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from functools import lru_cache
 from importlib import import_module
+import logging
 from math import isfinite
 from pathlib import Path
+import sys
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -15,10 +19,20 @@ import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from threadpoolctl import threadpool_limits
 
-from monitoring_endpoint import router as monitoring_router
-
-
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from monitoring_endpoint import router as monitoring_router
+from ood import (
+    OODReference,
+    fit_ood_reference,
+    score_with_ood_guardrails,
+    summarize_row_ood,
+)
+
+
+logger = logging.getLogger("capstone.api")
 retention = import_module("04_model_development.audit_retention")
 TRANSACTION_FIELDS = ["txn_count", "monthly_inflow", "app_txn", "salary_received"]
 BEHAVIOR_FIELDS = ["app_logins", "app_attempts", "app_failures", "tickets_opened", "tickets_closed", "tickets_open_eom"]
@@ -32,6 +46,10 @@ class Snapshot:
     monthly: pd.DataFrame
     metrics: pd.Series
     as_of_date: str
+    classifier: object
+    cluster_pipeline: object
+    profiles: pd.DataFrame
+    ood_reference: OODReference
 
 
 class CampaignParameters(BaseModel):
@@ -40,7 +58,7 @@ class CampaignParameters(BaseModel):
     margin: float = Field(retention.BASE[0], strict=True, ge=0, le=1, description="Quarterly margin as a fraction")
     relative_effect: float = Field(retention.BASE[1], strict=True, ge=0, le=1,
                                    description="Assumed relative churn-risk reduction as a fraction")
-    cost_eur: float = Field(retention.BASE[2], strict=True, ge=0, description="EUR per outreach")
+    cost_eur: float = Field(retention.BASE[2], strict=True, ge=0, le=100_000, description="EUR per outreach")
     budget: int = Field(retention.MAX_CONTACTS, strict=True, ge=0, le=retention.MAX_CONTACTS,
                         description="Maximum number of customers to contact")
 
@@ -49,6 +67,42 @@ class CampaignParameters(BaseModel):
         if not isfinite(self.cost_eur * self.budget):
             raise ValueError("The contact cost times the budget must be finite.")
         return self
+
+
+class ScoreRequest(BaseModel):
+    """Single-customer feature vector validated against domain bounds before scoring."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    age: float = Field(37.0, ge=18, le=100)
+    tenure: float = Field(5.0, ge=0, le=60)
+    credit_score: float = Field(651.0, ge=300, le=900)
+    products_number: float = Field(1.0, ge=1, le=10)
+    credit_card: Literal[0, 1] = 1
+    active_member: Literal[0, 1] = 1
+    balance: float = Field(97_450.0, ge=0)
+    estimated_salary: float = Field(100_989.0, ge=0)
+    recency_days: float = Field(2.0, ge=0, le=366)
+    transaction_count_3m: float = Field(29.0, ge=0)
+    transaction_amount_3m: float = Field(5_151.5, ge=0)
+    avg_transaction_value_3m: float | None = Field(149.6, ge=0)
+    transaction_count_1m: float = Field(10.0, ge=0)
+    transaction_trend_6m: float = Field(0.29)
+    inactive_months_3m: float = Field(0.0, ge=0, le=3)
+    transaction_change: float | None = Field(0.13, ge=-1.0)
+    login_change: float | None = Field(0.06, ge=-1.0)
+    app_share_3m: float | None = Field(0.53, ge=0.0, le=1.0)
+    app_share_change: float | None = Field(-0.03, ge=-1.0, le=1.0)
+    incident_failure_rate: float | None = Field(0.17, ge=0.0, le=1.0)
+    app_failure_rate_3m: float | None = Field(0.0, ge=0.0, le=1.0)
+    tickets_opened_3m: float = Field(0.0, ge=0)
+    unresolved_issues: float = Field(0.0, ge=0)
+    recovery_status: Literal["not_eligible", "recovered", "not_recovered"] = "not_eligible"
+    monthly_inflow_sum_3m: float = Field(2_716.3, ge=0)
+    inflow_change: float | None = Field(0.01, ge=-1.0)
+    avg_ending_balance_3m: float = Field(104_116.2, ge=0)
+    ending_balance_delta: float = Field(686.8)
+    salary_loss_flag: Literal[0, 1] | None = 0
 
 
 def keyed(frame, keys, source):
@@ -111,8 +165,24 @@ def load_snapshot(root):
         raise ValueError("Each predicted cluster requires a saved persona and action.")
 
     metrics = keyed(pd.read_csv(classification / "metrics.csv"), ["experiment"], "Saved model metrics").loc["B"]
-    return Snapshot(customers, customers.loc[test_ids].reset_index(), load_monthly(root, customers.index), metrics,
-                    as_of_dates[0])
+    train_ids = splits.index[splits.split.eq("train")]
+    q1_targets = pd.read_csv(output / "targets/simulated_q1_2025.csv").set_index("customer_id")
+    train_base_rate = float(q1_targets.loc[train_ids, "churn_next_quarter_simulated"].mean())
+    with threadpool_limits(limits=1):
+        ood_reference = fit_ood_reference(features.loc[train_ids], artifacts["features"], clusters, train_base_rate)
+    logger.info("Loaded frozen snapshot (%d customers, %d holdout, OOD p99.5=%.3f)",
+                len(customers), len(test_ids), ood_reference.centroid_distance_p995)
+    return Snapshot(
+        customers,
+        customers.loc[test_ids].reset_index(),
+        load_monthly(root, customers.index),
+        metrics,
+        as_of_dates[0],
+        classifier,
+        clusters,
+        profiles,
+        ood_reference,
+    )
 
 
 def records(frame):
@@ -158,8 +228,13 @@ def customer_insights(row):
     return insights
 
 
+@lru_cache(maxsize=256)
+def _cached_random_draws(cohort_size: int, budget: int):
+    return retention.make_random_draws(cohort_size, budget, retention.RANDOM_TRIALS, retention.RANDOM_SEED)
+
+
 def simulate_campaign(cohort, parameters):
-    draws = retention.make_random_draws(len(cohort), parameters.budget, retention.RANDOM_TRIALS, retention.RANDOM_SEED)
+    draws = _cached_random_draws(len(cohort), parameters.budget)
     summary, clusters, selections = retention.evaluate_policies(
         cohort, parameters.margin, parameters.relative_effect, parameters.cost_eur, parameters.budget, draws,
     )
@@ -226,19 +301,41 @@ def create_app(root: Path = ROOT):
         if customer_id not in snapshot.customers.index:
             raise HTTPException(status_code=404, detail="Customer not found in the December snapshot.")
         row = snapshot.customers.loc[customer_id]
+        with threadpool_limits(limits=1):
+            ood = summarize_row_ood(row, snapshot.ood_reference, snapshot.cluster_pipeline)
         return {
             "customer_id": customer_id, "as_of_date": snapshot.as_of_date, "split": row.split,
             "probability": float(row.probability), "actual_churn": None if pd.isna(row.actual_churn) else int(row.actual_churn),
             "cluster_id": int(row.cluster_id), "persona": row.persona, "action": row.action,
+            "ood": ood,
             "profile": {"country": row.country, "gender": row.gender, "age": int(row.age), "tenure": int(row.tenure),
                         "products_number": int(row.products_number), "credit_card": bool(row.credit_card),
                         "active_member": bool(row.active_member)},
             "insights": customer_insights(row), "monthly": records(snapshot.monthly.loc[customer_id].reset_index()),
         }
 
+    @application.post("/score")
+    def score_customer(payload: ScoreRequest, request: Request):
+        snapshot = request.app.state.snapshot
+        with threadpool_limits(limits=1):
+            return score_with_ood_guardrails(
+                payload.model_dump(),
+                snapshot.ood_reference,
+                snapshot.classifier,
+                snapshot.cluster_pipeline,
+                snapshot.profiles,
+            )
+
+    @lru_cache(maxsize=128)
+    def _cached_holdout_campaign(margin: float, relative_effect: float, cost_eur: float, budget: int):
+        params = CampaignParameters(margin=margin, relative_effect=relative_effect, cost_eur=cost_eur, budget=budget)
+        return simulate_campaign(application.state.snapshot.holdout, params)
+
     @application.post("/retention/simulate")
     def campaign(parameters: CampaignParameters, request: Request):
-        return simulate_campaign(request.app.state.snapshot.holdout, parameters)
+        return _cached_holdout_campaign(
+            parameters.margin, parameters.relative_effect, parameters.cost_eur, parameters.budget
+        )
 
     return application
 

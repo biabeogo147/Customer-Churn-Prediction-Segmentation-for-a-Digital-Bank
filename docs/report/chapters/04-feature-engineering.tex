@@ -273,3 +273,45 @@ consistency of feature removal results across different folds.
     horizontal scales.
   \end{minipage}
 \end{figure}
+
+\section{Candidate Features Beyond the Current Snapshot}
+
+The 29 implemented predictors are bounded by the Kaggle customer profile and
+monthly aggregate panel available in this study. In a live digital bank, Silent
+Churn often appears first in payment destinations, product maturities and
+mobile session friction before total transaction volume collapses.
+Table~\ref{tab:future-features} lists six additional feature families designed
+for a production feature store, together with their churn mechanism, source
+system and cutoff-leakage guard.
+
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{4pt}
+  \begin{threeparttable}
+    \caption{Production roadmap of candidate features beyond the 29 implemented predictors.}
+    \label{tab:future-features}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}@{}}
+      \toprule
+      Feature family & Concrete indicators & Early-churn mechanism & Source \& guard \\
+      \midrule
+      External fund transfers & Share of outbound transfers to rival banks or e-wallets; newly added external IBANs in 60 days & Direct evidence of liquidity migration before account closure & Payment rails; settlement date $\le$ cutoff \\
+      \tablerowseparator
+      Card \& merchant breadth & Active merchant category count (MCC entropy); share of recurring subscriptions canceled or moved & Primary-bank relationship shrinks to passive storage & Card switch; posted txn date $\le$ cutoff \\
+      \tablerowseparator
+      Deposit \& product maturity & Days to term-deposit maturity; early redemption count; auto-debit mandate cancellations & High-balance customers exit right after deposit lock-up ends & Core banking; event timestamp $\le$ cutoff \\
+      \tablerowseparator
+      App session friction & Median app latency, crash rate per session, failed biometric/OTP logins, abandoned transfer flows & Captures technical frustration missed by completed transaction counts & Mobile telemetry; paired with missingness flag \\
+      \tablerowseparator
+      Engagement depth & Ratio of passive balance-check logins to active payment sessions; push-notification opt-out & Distinguishes Silent Churn monitoring from genuine engagement & App analytics; exclude post-cutoff events \\
+      \tablerowseparator
+      Voice of customer & Time-to-first-response on tickets, repeat-contact rate within 7 days, post-ticket CSAT/NPS score & Unresolved friction drives rapid defection after an outage & CRM / support; exclude post-cutoff surveys \\
+      \bottomrule
+    \end{tabular}
+    \begin{tablenotes}[flushleft]
+      \footnotesize\raggedright
+      \item[] \textit{Note.} Every candidate feature requires strict point-in-time joins
+      (event timestamp $\le$ snapshot cutoff) and explicit coverage flags so telemetry
+      outages are never mistaken for behavioral inactivity.
+    \end{tablenotes}
+  \end{threeparttable}
+\end{table}

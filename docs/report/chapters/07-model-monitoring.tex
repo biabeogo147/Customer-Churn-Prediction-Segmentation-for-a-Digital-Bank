@@ -281,5 +281,99 @@ The simulation alerts are intended to prompt human
 review. Thresholds can be revised as observed data
 become available.
 
+\section{Data Shift Taxonomy and End-to-End Model Lifecycle}
+
+Effective post-deployment governance requires distinguishing \emph{why} a
+monitored distribution or metric changed before deciding whether to retrain.
+Table~\ref{tab:data-shift-taxonomy} maps the four data-shift regimes relevant
+to digital banking to their diagnostic signatures and required responses.
+
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{4pt}
+  \begin{threeparttable}
+    \caption{Data shift taxonomy and operational responses in digital banking.}
+    \label{tab:data-shift-taxonomy}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+      \toprule
+      Shift Regime & Statistical Definition & Diagnostic Signal & Correct Response \\
+      \midrule
+      Telemetry / Pipeline Shift &
+      Measurement or ETL failure alters missingness or schema without changing customer behavior &
+      High missing-login rate (e.g., 21.2\% in April) while completed app transactions stay stable (5.14/customer) &
+      \textbf{Do not retrain.} Trigger \texttt{degraded\_telemetry}, fix logging pipeline and replay snapshot. \\
+      \tablerowseparator
+      Covariate Shift &
+      Input distribution $P(X)$ shifts while $P(Y \mid X)$ remains stable (e.g., macro inflow shock or new cohort) &
+      Training decile shift, rising K-means centroid distance, elevated \texttt{warning\_ood} / \texttt{severe\_ood} rate, segment migration &
+      Inspect segment migration (e.g., 71 customers moving into payroll interruption); enforce OOD abstention; verify calibration by band. \\
+      \tablerowseparator
+      Prior / Label Shift &
+      Overall churn prevalence $P(Y)$ changes (e.g., competitor promo wave) with stable $P(X \mid Y)$ &
+      Predicted mean probability diverges systematically from observed quarterly churn rate while ranking (AP/ROC AUC) holds &
+      Recalibrate intercept / sigmoid mapping on recent labeled window before running full model retrain. \\
+      \tablerowseparator
+      Concept Drift &
+      Conditional relationship $P(Y \mid X)$ changes (e.g., payroll routing rules or retention offers alter churn drivers) &
+      AP and Recall@10\% degrade across two consecutive fully labeled quarters under clean telemetry &
+      Retrain candidate on rolling recent quarters; evaluate via shadow deployment and champion--challenger gate. \\
+      \bottomrule
+    \end{tabular}
+  \end{threeparttable}
+\end{table}
+
+To make ownership and safety gates explicit across time,
+Table~\ref{tab:model-lifecycle} defines the seven-stage end-to-end model
+lifecycle connecting Modules~1 through~7.
+
+\begin{table}[H]
+  \centering\small
+  \setlength{\tabcolsep}{4pt}
+  \begin{threeparttable}
+    \caption{Seven-stage end-to-end model lifecycle governance.}
+    \label{tab:model-lifecycle}
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}@{}}
+      \toprule
+      Lifecycle Stage & Key Activities & Verification Gate & Failure / Fallback Action \\
+      \midrule
+      1. Data \& Schema Contract &
+      Ingest profiles, transactions and behavior; deduplicate keys; preserve \texttt{NA} with coverage flags &
+      Zero key conflicts; cent-level ledger and ticket reconciliation &
+      Block pipeline publication; write failure manifest. \\
+      \tablerowseparator
+      2. Feature \& Target Governance &
+      Build cutoff-safe snapshot (29 predictors); separate target windows from feature cutoffs &
+      Zero post-cutoff leakage; coverage \& redundancy checks on train &
+      Reject snapshot if cutoff or column contract fails. \\
+      \tablerowseparator
+      3. Training, Calibration \& Audit &
+      Stratified CV tuning, out-of-fold sigmoid calibration, subgroup calibration, paired bootstrap, K-means stability &
+      Validation AP, Brier score, bootstrap CI, ARI $\ge 0.90$ &
+      Keep incumbent model; log audit report. \\
+      \tablerowseparator
+      4. Registry \& Artifact Packaging &
+      Freeze serialized pipelines, feature list, splits and reference scores in versioned Git commit + Docker image &
+      Full pytest suite + startup score reproduction (\texttt{atol=1e-12}) &
+      CI blocks deployment before AWS SSM call. \\
+      \tablerowseparator
+      5. Serving \& Runtime OOD Guardrails &
+      Serve FastAPI + Streamlit behind Caddy HTTPS; run four-tier OOD screening on \texttt{POST /score} &
+      Readiness health checks + \texttt{X-Capstone-Commit} SHA match &
+      Automatic rollback to previous healthy release; OOD abstention routes to analyst. \\
+      \tablerowseparator
+      6. Post-Deployment Monitoring &
+      Track telemetry coverage, feature decile shifts, OOD rate, segment migration and lagged quarterly AP/Recall@10\% &
+      Empirical Q2 drift tolerances and labeled-quarter volume ($\ge 20$/class) &
+      Separate data-quality alerts from model alerts; never retrain on telemetry gaps. \\
+      \tablerowseparator
+      7. Retraining, Promotion \& Rollback &
+      Trigger retrain after two degraded clean quarters; shadow score challenger; compare on later dated holdout &
+      Challenger beats champion on holdout AP, Recall@budget and Brier &
+      Retain champion or instantly revert symlink to prior release; retire old version. \\
+      \bottomrule
+    \end{tabular}
+  \end{threeparttable}
+\end{table}
+
 Figure~\ref{fig:local-monitoring} shows the local
 dashboard view of the missing-login scenario.

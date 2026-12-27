@@ -103,7 +103,9 @@ resource "aws_instance" "app" {
   }
 
   metadata_options {
-    http_tokens = "required"
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
   }
 
   user_data = "#cloud-config\n${yamlencode({

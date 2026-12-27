@@ -5,3 +5,5 @@ __pycache__/
 /infra/aws/*.tfstate*
 /infra/aws/*.tfplan
 /infra/aws/crash.log
+/docs/presentation/build/
+/docs/report/build/

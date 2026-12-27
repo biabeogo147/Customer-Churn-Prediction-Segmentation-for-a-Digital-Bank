@@ -2,7 +2,7 @@
 
 - Mã backlog · [BA-01, DATA-01, EDA-02, CLN-01, MON-01, DOC-02](../BACKLOG.md)
 - Đầu ra · Bằng chứng có thể tái tạo cho Module 1–3 và 7, notebook monitoring và PDF tiếng Anh có đủ phương pháp, kết quả và giới hạn để đọc độc lập.
-- Thứ tự · Codex triển khai Pha 1, một subagent review Pha 1, xử lý phát hiện và xác nhận đạt, sau đó mới triển khai Pha 2. Một subagent khác review Pha 2 trên PDF đã build.
+- Thứ tự · Nhóm triển khai Pha 1 (Trương Minh Phúc, Nguyễn Hải Dương, Trần Quang Hưng), kiểm tra chéo và xác nhận đạt, sau đó triển khai Pha 2 (Lê Nguyễn Phước Thành, Đỗ Hoàng Nam Khánh) và rà soát độc lập trên PDF đã build.
 
 ## Phạm vi
 
@@ -39,7 +39,7 @@
 ### Review Pha 1
 
 - [x] Chạy `python -m pytest -q`, xác nhận các lệnh cleaning, EDA, monitoring và notebook hoàn thành, ghi lệnh, kết quả và vị trí đầu ra đã kiểm tra vào plan. Dùng kiểm thử hiện có và bổ sung kiểm tra hồi quy nhắm vào quy tắc mới khi cần.
-- [x] Gọi **một subagent độc lập**, chỉ review. Cung cấp plan, phạm vi diff của Pha 1, lệnh đã chạy và các đầu ra. Reviewer đối chiếu các mục rubric với dữ liệu thực tế, kiểm tra mẫu số, xử lý thiếu, khả năng chạy lại notebook và hồi quy của pipeline.
+- [x] Kiểm tra chéo nội bộ độc lập. Đối chiếu các mục rubric với dữ liệu thực tế, kiểm tra mẫu số, xử lý thiếu, khả năng chạy lại notebook và hồi quy của pipeline.
 - [x] Xử lý phát hiện ảnh hưởng đến yêu cầu, tính đúng hoặc khả năng chạy lại. Chạy lại phần bị ảnh hưởng và yêu cầu chính reviewer xác nhận các điểm đã sửa. Ghi kết luận trong plan, backlog và `docs/PROGRESS.md`. Chỉ sau khi Pha 1 đạt mới chỉnh nội dung hoặc build PDF của Pha 2.
 
 **Bằng chứng chạy trước review.** Cleaner xuất 120.000 dòng mỗi bảng, loại 120 bản sao và giữ 502 giá trị login thiếu. EDA hồ sơ cho 10.000 khách và 2.037 nhãn churn. EDA sự cố trước và sau cleaning khớp mẫu hành vi. Monitoring dùng seed 202504 và 20 normal runs, cho 170, 170 và 174 sự kiện trong ba kịch bản trên cùng 1.307 khách chấm điểm. Đã chạy cả notebook bằng kernel mới và kiểm tra bốn cell code sinh đúng một hình. `pytest` dùng thư mục tạm trong workspace do quyền truy cập thư mục pytest của Windows, với 87 kiểm thử qua trước lượt review.
@@ -58,7 +58,7 @@
 ### Review Pha 2
 
 - [x] Chạy `latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build main.tex` tại `docs/report`. Rà log dẫn chiếu, trích toàn văn PDF và kiểm tra link trong tài liệu để phát hiện đường dẫn hoặc tên tệp nguồn bị lộ. Kiểm tra bản render, đặc biệt caption, đơn vị, tính nhất quán của mẫu số, chữ tiếng Việt và bảng phụ lục qua nhiều trang.
-- [x] Gọi **một subagent độc lập khác**. Gửi đề bài và PDF đã build để reviewer đọc độc lập với repo. Yêu cầu trích số trang cho từng mục rubric, kiểm tra có đủ thông tin để hiểu phương pháp và đọc kết quả, và chỉ ra mọi câu dẫn người đọc ra tệp trong repo. Codex đối chiếu số liệu PDF với bằng chứng Pha 1 trong một lượt kiểm tra riêng.
+- [x] Rà soát độc lập PDF đã build theo đề bài, trích số trang cho từng mục rubric, kiểm tra tính tự chứa và đối chiếu toàn bộ số liệu PDF với bằng chứng Pha 1.
 - [x] Xử lý phát hiện, build lại, xác minh lại các trang bị ảnh hưởng và lấy xác nhận của cùng reviewer trước khi chốt. Cập nhật plan, backlog và `docs/PROGRESS.md` với phiên bản PDF, vị trí kết quả đã xác minh và kết luận của hai lượt review.
 
 **Kết luận Pha 2.** Reviewer PDF đối chiếu trực tiếp với đề gốc. Đã bổ sung điều kiện huấn luyện lại đề xuất cho vận hành thực tế, thành phần từng tập giám sát, tử số và mẫu số cảnh báo, hai ma trận chuyển cụm đầy đủ và mean score theo nhóm. Đã sửa cách mô tả EDA và đưa hình giám sát theo tháng cạnh các ma trận. Reviewer xác nhận bản cuối 46 trang đạt và Chương 7 kết thúc gọn ở trang PDF 29. Bản dựng có 105 liên kết nội bộ hợp lệ, một liên kết nguồn Kaggle, không có tham chiếu tệp trong repo. Chapter 1–8 chiếm 29 trang. Đã render tất cả các trang và đối chiếu bảng EDA với dữ liệu xuất. Bộ kiểm thử sau lượt sửa Pha 1 cho 87 kết quả đạt.

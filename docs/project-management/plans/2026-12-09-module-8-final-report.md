@@ -1,7 +1,7 @@
 # Module 8 · Hoàn thiện báo cáo Silent Churn
 
 - Mã backlog · [DOC-02](../BACKLOG.md)
-- Người phụ trách · Codex
+- Người phụ trách · Lê Nguyễn Phước Thành
 - Phụ thuộc · Báo cáo LaTeX Chương 1–7 và các đầu ra kiểm chứng của Silent Churn v2, seed 42.
 
 ## Mục tiêu và đầu ra

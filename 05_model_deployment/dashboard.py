@@ -104,7 +104,7 @@ def overview():
             "Khách kiểm thử": row["test_customers"],
             "Ca churn": row["observed_churn_count"],
             "Tỷ lệ churn": percent(row["observed_churn_rate"]),
-            "Hướng xử lý": ACTIONS.get(row["cluster_id"], row["action"]),
+            "Hướng xử lý": ACTIONS.get(row["persona"], row["action"]),
         }
         for row in data["personas"]
     ])
@@ -179,7 +179,7 @@ def customer():
         ])
     else:
         st.caption("Chưa có tín hiệu cần xử lý riêng trong lịch sử hiển thị.")
-    action = ACTIONS.get(data["cluster_id"], data["action"])
+    action = ACTIONS.get(data["persona"], data["action"])
     if data["action"] and action:
         st.info(action)
 
@@ -232,7 +232,7 @@ def campaign_parameters():
             step=5.0, format="%.1f", key="campaign_effect",
         )
         cost = columns[2].number_input(
-            "Chi phí mỗi liên hệ (EUR)", min_value=0.0,
+            "Chi phí mỗi liên hệ (EUR)", min_value=0.0, max_value=10000.0,
             step=1.0, format="%.2f", key="campaign_cost",
         )
         budget = columns[3].number_input(

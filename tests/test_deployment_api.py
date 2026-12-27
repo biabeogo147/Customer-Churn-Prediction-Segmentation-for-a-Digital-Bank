@@ -141,3 +141,65 @@ def test_app_startup_fails_when_frozen_inputs_are_missing(api, tmp_path):
     with pytest.raises(FileNotFoundError, match="customer_features.csv"):
         with TestClient(api.create_app(tmp_path)):
             pytest.fail("A missing snapshot must prevent the API from becoming ready.")
+
+
+def test_customer_lookup_includes_ood_diagnostics(client):
+    response = client.get("/customers/15565706")
+    assert response.status_code == 200
+    ood = response.json()["ood"]
+    assert ood["status"] in {"in_distribution", "warning_ood", "severe_ood"}
+    assert ood["centroid_distance"] >= 0
+    assert ood["centroid_distance_p995"] >= ood["centroid_distance_p95"] > 0
+
+
+def test_score_endpoint_handles_in_distribution_and_ood_tiers(client):
+    in_dist = client.post("/score", json={})
+    assert in_dist.status_code == 200
+    body = in_dist.json()
+    assert body["ood_status"] == "in_distribution"
+    assert body["automated_action_allowed"] is True
+    assert body["decision"] == "automated_scoring"
+    assert 0.0 <= body["served_probability"] <= 1.0
+    assert body["cluster_id"] is not None
+
+    warning = client.post("/score", json={"age": 74.0})
+    assert warning.status_code == 200
+    warn_body = warning.json()
+    assert warn_body["ood_status"] == "warning_ood"
+    assert warn_body["decision"] == "score_with_review_flag"
+    assert warn_body["automated_action_allowed"] is True
+    assert warn_body["served_probability"] is not None
+    assert any(item["feature"] == "age" for item in warn_body["ood_features"])
+
+    degraded = client.post("/score", json={
+        "login_change": None,
+        "inflow_change": None,
+        "transaction_change": None,
+        "salary_loss_flag": None,
+    })
+    assert degraded.status_code == 200
+    deg_body = degraded.json()
+    assert deg_body["ood_status"] == "degraded_telemetry"
+    assert deg_body["automated_action_allowed"] is False
+    assert deg_body["served_probability"] is None
+    assert 0.0 < deg_body["fallback_probability"] < 1.0
+
+    severe = client.post("/score", json={
+        "inflow_change": 25.0,
+        "transaction_amount_3m": 5_000_000.0,
+        "unresolved_issues": 50.0,
+    })
+    assert severe.status_code == 200
+    sev_body = severe.json()
+    assert sev_body["ood_status"] == "severe_ood"
+    assert sev_body["decision"] == "abstain_route_to_analyst"
+    assert sev_body["automated_action_allowed"] is False
+    assert sev_body["served_probability"] is None
+    assert sev_body["cluster_id"] is None
+    assert sev_body["persona"] == "Out-of-distribution (unassigned)"
+    assert 0.0 < sev_body["fallback_probability"] < 1.0
+
+    # Hard domain violation must be rejected with HTTP 422 before reaching the model.
+    assert client.post("/score", json={"age": 12}).status_code == 422
+    assert client.post("/score", json={"app_share_3m": 1.5}).status_code == 422
+    assert client.post("/score", json={"recovery_status": "unknown_state"}).status_code == 422

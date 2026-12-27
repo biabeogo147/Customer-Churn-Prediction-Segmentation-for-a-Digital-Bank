@@ -44,4 +44,23 @@ fi
 before=$(wc -l < "$DOCKER_LOG")
 bash "$deploy" "$healthy"
 [[ $(wc -l < "$DOCKER_LOG") == "$before" ]]
-echo 'Healthy release, rollback and superseded commit checks passed.'
+
+git -C "$CAPSTONE_REPO" -c user.name='Deploy Test' -c user.email='deploy@example.invalid' \
+    commit -q --allow-empty -m release2
+release2=$(git -C "$CAPSTONE_REPO" rev-parse HEAD)
+unset UNHEALTHY_SHA
+bash "$deploy" "$release2"
+[[ $(readlink "$CAPSTONE_ROOT/current") == "$CAPSTONE_ROOT/releases/$release2" ]]
+
+git -C "$CAPSTONE_REPO" -c user.name='Deploy Test' -c user.email='deploy@example.invalid' \
+    commit -q --allow-empty -m release3
+release3=$(git -C "$CAPSTONE_REPO" rev-parse HEAD)
+bash "$deploy" "$release3"
+[[ $(readlink "$CAPSTONE_ROOT/current") == "$CAPSTONE_ROOT/releases/$release3" ]]
+[[ -d "$CAPSTONE_ROOT/releases/$release2" ]]
+[[ ! -d "$CAPSTONE_ROOT/releases/$healthy" ]]
+
+before=$(wc -l < "$DOCKER_LOG")
+bash "$deploy" "$release2"
+[[ $(wc -l < "$DOCKER_LOG") == "$before" ]]
+echo 'Healthy release, rollback, pruning, and superseded commit checks passed.'

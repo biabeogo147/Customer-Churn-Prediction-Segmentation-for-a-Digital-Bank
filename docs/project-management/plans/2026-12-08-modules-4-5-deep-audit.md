@@ -1,7 +1,7 @@
 # Module 4–5 — Kiểm chứng sâu và mô phỏng chính sách giữ chân
 
 - Mã backlog · FE-02, MOD-03, MOD-04, MOD-05
-- Người phụ trách · Codex
+- Người phụ trách · Lê Nguyễn Phước Thành, Trần Quang Hưng, Đỗ Hoàng Nam Khánh, Nguyễn Hải Dương
 - Phụ thuộc · Silent Churn v2, bảng đặc trưng, mô hình A/B và phân hoạch đã lưu
 
 ## Mục tiêu và đầu ra

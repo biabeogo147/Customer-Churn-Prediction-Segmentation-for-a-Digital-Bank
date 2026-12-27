@@ -111,3 +111,65 @@ def test_customer_lookup_uses_each_consecutive_submission(monkeypatch):
     assert not any(button.label == "Tra cứu" for button in app.button)
     assert looked_up == [15619343, 15565701, 1]
     assert app.warning
+
+
+def test_overview_renders_all_segment_actions_without_none(monkeypatch):
+    monkeypatch.syspath_prepend(str(DASHBOARD.parent))
+
+    def fake_urlopen(api_request, *, timeout):
+        if api_request.full_url.endswith("/overview"):
+            payload = {
+                "as_of_date": "2024-12-31",
+                "snapshot_customers": 10000,
+                "test_customers": 1500,
+                "observed_churn_count": 193,
+                "observed_churn_rate": 0.1287,
+                "model": "Logistic Regression",
+                "metrics": {
+                    "average_precision": 0.177,
+                    "roc_auc": 0.545,
+                    "brier": 0.111,
+                    "precision_at_10": 0.22,
+                    "recall_at_10": 0.171,
+                    "lift_at_10": 1.71,
+                },
+                "personas": [
+                    {
+                        "cluster_id": 0,
+                        "persona": "Payroll interruption",
+                        "action": "Check whether payroll routing changed.",
+                        "snapshot_customers": 635,
+                        "test_customers": 105,
+                        "mean_probability": 0.23,
+                        "observed_churn_count": 27,
+                        "observed_churn_rate": 0.257,
+                    },
+                    {
+                        "cluster_id": 1,
+                        "persona": "Established active customers",
+                        "action": "Maintain service.",
+                        "snapshot_customers": 5200,
+                        "test_customers": 780,
+                        "mean_probability": 0.11,
+                        "observed_churn_count": 88,
+                        "observed_churn_rate": 0.113,
+                    },
+                ],
+            }
+        else:
+            payload = {
+                "policies": [{"policy": "top_risk", "contacts": 150}],
+                "cluster_breakdown": [{"policy": "top_risk", "cluster_id": 0, "contacts": 102}],
+            }
+        return BytesIO(json.dumps(payload).encode())
+
+    monkeypatch.setattr(request, "urlopen", fake_urlopen)
+    app = AppTest.from_file(str(DASHBOARD))
+    app.session_state["dashboard_view"] = "overview"
+    app.run()
+    assert not app.exception
+    segment_table = app.dataframe[0].value
+    assert not segment_table["Hướng xử lý"].isna().any()
+    assert all(str(val).strip() not in ("", "None") for val in segment_table["Hướng xử lý"])
+    payroll_row = segment_table.loc[segment_table["Phân khúc"] == "Gián đoạn nhận lương"].iloc[0]
+    assert "nhận lương" in payroll_row["Hướng xử lý"]

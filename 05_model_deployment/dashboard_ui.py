@@ -25,11 +25,11 @@ PERSONAS = {
 }
 
 ACTIONS = {
-    0: None,
-    1: "Duy trì chất lượng dịch vụ và giới thiệu tính năng thẻ hoặc tiết kiệm phù hợp.",
-    2: "Duy trì dịch vụ hiện tại và theo dõi thay đổi trong cách dùng tài khoản.",
-    3: "Hỏi về trở ngại gần đây và hướng dẫn khách hàng sử dụng lại dịch vụ.",
-    4: "Phân công xử lý yêu cầu đang mở rồi chủ động liên hệ sau khi giải quyết.",
+    "Payroll interruption": "Kiểm tra xem khách có đổi tài khoản nhận lương và đề nghị hỗ trợ thiết lập lại.",
+    "Established active customers": "Duy trì chất lượng dịch vụ và giới thiệu tính năng thẻ hoặc tiết kiệm phù hợp.",
+    "Regular account use": "Duy trì dịch vụ hiện tại và theo dõi thay đổi trong cách dùng tài khoản.",
+    "Low recent engagement": "Hỏi về trở ngại gần đây và hướng dẫn khách hàng sử dụng lại dịch vụ.",
+    "Support backlog": "Phân công xử lý yêu cầu đang mở rồi chủ động liên hệ sau khi giải quyết.",
 }
 
 PAGES = {

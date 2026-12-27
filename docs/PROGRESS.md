@@ -6,14 +6,14 @@ Cập nhật ngày 10/12/2026. Bản Silent Churn v2 bổ sung dòng tiền và 
 
 | Module | Trạng thái | Kết quả hoặc phần việc còn lại |
 |---|---|---|
-| 1. Bài toán và sinh dữ liệu | Đã kiểm chứng KPI và từ điển | [Từ điển dữ liệu](../data/data_dictionary.md) mô tả dữ liệu 2024, tiếp nối 2025, nhãn và điều kiện Q1/Q2, cách tính churn, CLV và chi phí giữ chân. Hai CSV thô nằm trong [data/raw](../data/raw/). |
+| 1. Bài toán và sinh dữ liệu | Đã kiểm chứng KPI và từ điển | [Từ điển dữ liệu MD](../data/data_dictionary.md) và [Excel v2](../data/data_dictionary.xlsx) mô tả dữ liệu 2024, tiếp nối 2025, nhãn và điều kiện Q1/Q2, cách tính churn, CLV và chi phí giữ chân. Đã dọn toàn bộ tệp v1 cũ trong `00_data_generation/`. Hai CSV thô nằm trong [data/raw](../data/raw/). |
 | 2. EDA | Đã đối chiếu trước–sau và hồ sơ gốc | [EDA Kaggle](../01_eda/kaggle/EDA_KAGGLE.md) có phân phối, tương quan và tỷ lệ churn theo tuổi, sản phẩm và số dư. [EDA sự cố](../01_eda/pilot/EDA_RAW.md) và [đối chiếu](../02_data_cleaning/eda/EDA_BEFORE_AFTER.md) đo chuyển kênh, phục hồi và Silent Churn. |
 | 3. Làm sạch dữ liệu | Đã kiểm chứng trên hồ sơ và bản mẫu | [Báo cáo chất lượng](../data/clean/QUALITY.md) ghi kiểm tra khóa, danh mục, tuổi và số dư cho 10.000 hồ sơ Kaggle. Hai bảng sạch có 120.000 dòng mỗi bảng sau khi loại 120 bản sao và giữ 502 ô login thiếu có cờ. |
 | 4. Tạo đặc trưng | Đã kiểm chứng sâu | Bảng 10.000 khách tại 31/12/2024. Đã kiểm tra độ đầy đủ, tương quan và ablation trên train. [Từ điển đặc trưng](../03_feature_engineering/output/FEATURE_DICTIONARY.md) · [Báo cáo kiểm chứng](../04_model_development/output/audit/features/FEATURE_AUDIT.md) |
 | 5. Phát triển mô hình | Đã kiểm chứng trên v2 | Có baseline, khoảng bootstrap test, phân tích nhóm khách, kiểm tra seed, độ bền cụm và 27 kịch bản giữ chân. [Chỉ mục kết quả](../04_model_development/output/audit/README.md) |
-| 6. Triển khai | Đã xác minh AWS và CI/CD | Caddy phục vụ HTTPS trên một EC2 ở Ohio. Push lên `main` chạy test rồi triển khai qua GitHub OIDC và SSM. Đã xác minh API và cả bốn màn hình Streamlit từ bên ngoài AWS. [Dashboard](https://churn.recruitai.io.vn/) · [API](https://churn.recruitai.io.vn/api/docs) · [Hướng dẫn](../05_model_deployment/README.md) |
-| 7. Giám sát | Đã tái tạo Q2 và notebook | So sánh phân phối train với ba nhóm tháng 6, hiệu năng từ điểm chốt 31/03 và cảnh báo dựa trên 20 lần chạy bình thường. [Notebook](../06_model_monitoring/monitoring_report.ipynb) · [Phương pháp và đầu ra](../06_model_monitoring/README.md) |
-| 8. Báo cáo và thuyết trình | PDF đọc độc lập đã qua review | [PDF báo cáo](report/main.pdf) có Executive Summary, tám chương và hai phụ lục. DOC-04 thay bảy nhóm nội dung bằng năm sơ đồ Draw.io và hai bảng, chốt [danh mục thuật ngữ](report/TERMINOLOGY.md) và kiểm tra lại ảnh trang sau khi sửa. [Kết quả DOC-04](project-management/plans/2026-12-10-report-diagrams-and-terminology.md#kết-quả). Còn slide PPTX và demo thuyết trình. |
+| 6. Triển khai | Đã xác minh AWS, OOD và CI/CD | Caddy phục vụ HTTPS (kèm security headers và giới hạn kích thước request) trên EC2 ở Ohio. API bổ sung endpoint `POST /score` có cơ chế sàng lọc OOD 4 mức và cache mô phỏng chiến dịch; container chạy non-root và `deploy.sh` tự dọn release/image cũ. [Dashboard](https://churn.recruitai.io.vn/) · [API](https://churn.recruitai.io.vn/api/docs) · [Hướng dẫn](../05_model_deployment/README.md) |
+| 7. Giám sát | Đã tái tạo Q2 và chạy lưu notebook | So sánh phân phối train với ba nhóm tháng 6, hiệu năng từ điểm chốt 31/03, phân loại data shift và cảnh báo dựa trên 20 lần chạy bình thường. Đã chạy và lưu sẵn đầu ra trong [Notebook](../06_model_monitoring/monitoring_report.ipynb). [Phương pháp và đầu ra](../06_model_monitoring/README.md) |
+| 8. Báo cáo và thuyết trình | Hoàn tất PDF báo cáo và slide Beamer | [PDF báo cáo](report/main.pdf) gồm bìa, Executive Summary, mục lục, 8 chương (bổ sung vòng đời mô hình, xử lý OOD, mở rộng đặc trưng, bảng phân công nhóm) và 2 phụ lục. Slide thuyết trình theo mẫu HUST Beamer nằm tại [slides.pdf](presentation/slides.pdf). |
 
 ## Kết quả đã xác minh với seed 42
 
@@ -47,5 +47,6 @@ B và phân cụm dùng lịch sử cùng kỳ được tạo lại trong v2. K�
 
 ## Module 8
 
-- **Báo cáo tiếng Anh.** Đã build PDF 36 trang, gồm một trang Executive Summary và 25 trang Chương 1–8. Các số liệu chính được đối chiếu với EDA, ablation, các bảng phân cụm, kết quả chiến dịch và monitoring Q2. [Kế hoạch và bằng chứng](project-management/plans/2026-12-09-module-8-final-report.md)
+- **Báo cáo tiếng Anh.** Đã build PDF đầy đủ (gồm trang bìa, Executive Summary, mục lục, Chương 1–8 có bổ sung phân công nhóm, mở rộng đặc trưng, xử lý OOD, vòng đời mô hình và hai phụ lục). Các số liệu chính được đối chiếu với EDA, ablation, các bảng phân cụm, kết quả chiến dịch và monitoring Q2. [Kế hoạch và bằng chứng](project-management/plans/2026-12-09-module-8-final-report.md)
+- **Slide thuyết trình.** Đã xây dựng bộ slide 16:9 theo chuẩn HUST Beamer tại [docs/presentation/slides.pdf](presentation/slides.pdf).
 - **Khuyến nghị giữ chân.** Chương 8 nối tín hiệu từng phân khúc với hành động và KPI, trình bày cách chia ngân sách và đề xuất thử nghiệm ngẫu nhiên ba nhóm để đo hiệu quả thực tế. [Nguồn Chương 8](report/chapters/08-final-report-and-presentation.tex)

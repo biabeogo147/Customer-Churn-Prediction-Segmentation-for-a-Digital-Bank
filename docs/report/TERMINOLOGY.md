@@ -57,6 +57,8 @@ Use the terms below for specialist concepts in the English report, including hea
 | Data drift, feature drift, telemetry, telemetry loss, missing login records, financial disruption, normal operation | Changes in measurement or behavior. The normal simulation, missing-login scenario and financial disruption scenario are compared with distinct purposes. |
 | App login missing rate, successful app transactions, app failure rate, median inflow, payroll receipt rate, open-ticket rate, transaction reconciliation | Operational signals or checks used in monitoring. Read the exact denominator and measure in Chapter 7 or Appendix B. |
 | Alert, review trigger, tolerance, empirical threshold, retraining, rescoring, publication pause | A condition to investigate and an action in response. Retraining is a proposed response after the conditions in Chapter 7 are met. |
+| Out-of-distribution (OOD), OOD screening, abstention, fallback probability, winsorization | Runtime checks against training quantiles and K-means centroid distance. Severe OOD triggers abstention from automated ranking with a training base-rate fallback and analyst routing; boundary OOD clips extreme ratio features before scoring. |
+| Model lifecycle, data shift, telemetry shift, covariate shift, prior shift, concept drift, shadow deployment, champion–challenger | Governance across the seven stages from data contracts to retraining and rollback, distinguishing upstream logging failures from covariate, prevalence and relationship shifts. |
 
 ## Technology and presentation
 
@@ -81,4 +83,4 @@ Use the following spellings when discussing schema fields in a data dictionary o
 | Transaction inputs | `recency_days`, `transaction_count_3m`, `transaction_amount_3m`, `avg_transaction_value_3m`, `transaction_count_1m`, `transaction_trend_6m`, `inactive_months_3m`, `transaction_change` |
 | App and support inputs | `login_change`, `app_share_3m`, `app_share_change`, `incident_failure_rate`, `app_failure_rate_3m`, `tickets_opened_3m`, `unresolved_issues`, `recovery_status` |
 | Financial inputs | `monthly_inflow_sum_3m`, `inflow_change`, `avg_ending_balance_3m`, `ending_balance_delta`, `salary_loss_flag` |
-| API paths | `/health`, `/overview`, `/customers/{id}`, `/retention/simulate`, `/monitoring`, `/api`, `/api/docs` |
+| API paths | `/health`, `/overview`, `/customers/{id}`, `/score`, `/retention/simulate`, `/monitoring`, `/api`, `/api/docs` |

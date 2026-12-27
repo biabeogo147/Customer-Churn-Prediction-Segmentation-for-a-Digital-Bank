@@ -29,10 +29,10 @@ Run the Kaggle profile EDA and the standard monitoring job from the project root
 Edit the Draw.io sources and export the whole folder from this directory with Draw.io Desktop. Use the executable path for your installation in place of `draw.io` when needed.
 
 ```sh
-draw.io --export --format pdf --crop --border 5 --theme light --output assets/diagrams diagrams
+draw.io --export --format pdf --crop --border 5 --theme light --output assets/diagrams assets/diagrams
 ```
 
-The LaTeX build includes the exported vector PDFs. Keep the source and export together when updating a diagram, and use approved terminology for its labels and caption. [Editable diagrams](diagrams/) · [Approved terminology](TERMINOLOGY.md)
+The LaTeX build includes the exported vector PDFs. Keep the source and export together when updating a diagram, and use approved terminology for its labels and caption. [Editable diagrams](assets/diagrams/) · [Approved terminology](TERMINOLOGY.md)
 
 ## Regenerate Module 4–5 evidence
 

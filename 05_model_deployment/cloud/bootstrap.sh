@@ -18,7 +18,18 @@ Signed-By: /etc/apt/keyrings/docker.asc
 EOF
 apt-get -o Acquire::Retries=5 update
 apt-get -o Acquire::Retries=5 install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+install -d -m 0755 /etc/docker
+cat > /etc/docker/daemon.json <<'EOF'
+{
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "10m",
+    "max-file": "3"
+  }
+}
+EOF
 systemctl enable --now docker
+systemctl restart docker
 
 if ! test -f /swapfile; then
     fallocate -l 2G /swapfile

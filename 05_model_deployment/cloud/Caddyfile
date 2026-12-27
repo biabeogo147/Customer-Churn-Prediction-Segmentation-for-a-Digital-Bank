@@ -1,11 +1,27 @@
 churn.recruitai.io.vn {
-	header X-Capstone-Commit {$CAPSTONE_SHA}
+	header {
+		X-Capstone-Commit {$CAPSTONE_SHA}
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	request_body {
+		max_size 64KB
+	}
 
 	handle_path /api/* {
-		reverse_proxy api:8000
+		reverse_proxy api:8000 {
+			header_up X-Forwarded-For {remote_host}
+		}
 	}
 
 	handle {
-		reverse_proxy dashboard:8501
+		reverse_proxy dashboard:8501 {
+			header_up X-Forwarded-For {remote_host}
+		}
 	}
 }
